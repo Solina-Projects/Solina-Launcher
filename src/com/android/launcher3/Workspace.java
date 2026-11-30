@@ -147,7 +147,6 @@ import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
 import app.lawnchair.hotseat.HotseatPagedView;
-import app.lawnchair.gestures.PanToMoveController;
 import app.lawnchair.preferences2.PreferenceCacheExtensionsKt;
 import static app.lawnchair.util.LawnchairUtilsKt.toBitmap;
 import app.lawnchair.LawnchairApp;
@@ -339,13 +338,7 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
     private DragController.DragListener mAccessibilityDragListener;
 
     PreferenceManager2 mPreferenceManager2;
-    private PanToMoveController mPanToMoveController;
     PreferenceManager mPreferenceManger;
-
-    /**
-     * LC-Note: Always use default home page feature
-     */
-    private int mDefaultPage = -1;
 
     /**
      * Used to inflate the Workspace from XML.
@@ -371,7 +364,6 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
         mWallpaperManager = WallpaperManager.getInstance(context);
         mAllAppsIconSize = mLauncher.getDeviceProfile().getAllAppsProfile().getIconSizePx();
         mPreferenceManager2 = PreferenceManager2.getInstance(context);
-        mPanToMoveController = new PanToMoveController(context, this);
         mPreferenceManger = PreferenceManager.getInstance(context);
         mWallpaperOffset = new WallpaperOffsetInterpolator(this);
 
@@ -517,10 +509,6 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
         return r;
     }
 
-    /**
-     * Starts workspace drag handling and motion sensing, except for accessibility drags confined
-     * to a folder.
-     */
     @Override
     public void onDragStart(DragObject dragObject, DragOptions options) {
         if (ENFORCE_DRAG_EVENT_ORDER) {
@@ -569,9 +557,6 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
         if (mAccessibilityDragListener != null) {
             mAccessibilityDragListener.onDragStart(dragObject, options);
         }
-        if (!(options.isAccessibleDrag && dragObject.dragSource instanceof Folder)) {
-            mPanToMoveController.onDragStarted();
-        }
         if (!mLauncher.isInState(EDIT_MODE)) {
             mLauncher.getStateManager().goToState(SPRING_LOADED);
         }
@@ -588,9 +573,6 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
         mDeferRemoveExtraEmptyScreen = true;
     }
 
-    /**
-     * Ends workspace drag handling and unregisters motion sensors before clearing drag state.
-     */
     @Override
     public void onDragEnd() {
         if (ENFORCE_DRAG_EVENT_ORDER) {
@@ -614,7 +596,6 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
         if (mAccessibilityDragListener != null) {
             mAccessibilityDragListener.onDragEnd();
         }
-        mPanToMoveController.onDragEnded();
         mDragInfo = null;
         mDragSourceInternal = null;
     }
@@ -623,9 +604,6 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
      * Initializes various states for this workspace.
      */
     protected void initWorkspace() {
-        // LC-Note: Always use default home page feature
-        mDefaultPage = PreferenceCacheExtensionsKt.firstCached(mPreferenceManager2.getDefaultHomePage());
-        
         mCurrentPage = getDefaultPage();
         setClipToPadding(false);
 
@@ -1202,11 +1180,9 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
         // Now that we have removed some pages, ensure state description is up to date.
         updateAccessibilityViewPageDescription();
 
-        // LC-Note: Always use default home page feature touch this place!
         // Reset default home page if it's now out of range after page removal
-        int storedDefault = mDefaultPage >= 0 ? mDefaultPage
-                : PreferenceCacheExtensionsKt.firstCached(mPreferenceManager2.getDefaultHomePage());
-        if (getChildCount() > 0 && storedDefault >= getChildCount()) {
+        int storedDefault = PreferenceCacheExtensionsKt.firstCached(mPreferenceManager2.getDefaultHomePage());
+        if (storedDefault >= getChildCount()) {
             setDefaultPage(DEFAULT_PAGE);
         }
         persistCurrentScreenOrderSync();
@@ -1798,12 +1774,8 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
         mLauncher.getStateManager().addStateListener(mAccessibilityDropListener);
     }
 
-    /**
-     * Detaches the workspace and ensures motion sensors are unregistered with the view.
-     */
     protected void onDetachedFromWindow() {
         super.onDetachedFromWindow();
-        mPanToMoveController.onDragEnded();
         mWallpaperOffset.setWindowToken(null);
         mLauncher.getStateManager().removeStateListener(mAccessibilityDropListener);
     }
@@ -2375,12 +2347,8 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
     @Override
     public void prepareAccessibilityDrop() {}
 
-    /**
-     * Stops motion sensing before processing the final drop on the workspace.
-     */
     @Override
     public void onDrop(final DragObject d, DragOptions options) {
-        mPanToMoveController.onDragEnded();
         mDragViewVisualCenter = d.getVisualCenter(mDragViewVisualCenter);
         CellLayout dropTargetLayout = mDropToLayout;
 
@@ -2975,9 +2943,6 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
             if (layout == null) {
                 // Check visible pages
                 IntSet visiblePageIndices = getVisiblePageIndices();
-                if (isPageInTransition()) {
-                    visiblePageIndices.add(getNextPage());
-                }
                 for (int visiblePageIndex : visiblePageIndices) {
                     layout = verifyInsidePage(visiblePageIndex, d.x, d.y);
                     if (layout != null) break;
@@ -4067,13 +4032,7 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
      * Calls {@link #snapToPage(int)} on the {@link #DEFAULT_PAGE}, then requests focus on it.
      */
     public void moveToDefaultScreen() {
-        moveToScreen(getDefaultPage());
-    }
-
-    /**
-     * LC-Note: Calls {@link #snapToPage(int)} on {@code page}, then requests focus on it.
-     */
-    public void moveToScreen(int page) {
+        int page = getDefaultPage();
         if (!workspaceInModalState() && getNextPage() != page) {
             snapToPage(page);
         }
@@ -4084,37 +4043,14 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
     }
 
     /**
-     * LC-Note: Always use default home page feature
-     */
-    public boolean isDefaultHomePageEverywhereEnabled() {
-        return PreferenceCacheExtensionsKt.firstCached(
-                mPreferenceManager2.getAlwaysUseDefaultHomePage());
-    }
-
-    /**
      * Returns the validated default home page index from user preferences.
      * Falls back to {@link #DEFAULT_PAGE} if the stored page is out of range.
      */
     public int getDefaultPage() {
-        // LC-Note: Always use default home page feature touch this place!
-        int storedPage = mDefaultPage >= 0 ? mDefaultPage
-                : PreferenceCacheExtensionsKt.firstCached(mPreferenceManager2.getDefaultHomePage());
-        if (storedPage < 0) {
-            return DEFAULT_PAGE;
-        }
-        if (isDefaultHomePageEverywhereEnabled()) {
-            if (mLauncher != null && mLauncher.isWorkspaceLoading()) {
-                return storedPage;
-            }
-            int pageCount = getChildCount();
-            if (pageCount == 0 || storedPage < pageCount) {
-                return storedPage;
-            }
-        } else {
-            int pageCount = getChildCount();
-            if (storedPage < pageCount) {
-                return storedPage;
-            }
+        int storedPage = PreferenceCacheExtensionsKt.firstCached(mPreferenceManager2.getDefaultHomePage());
+        int pageCount = getChildCount();
+        if (storedPage >= 0 && storedPage < pageCount) {
+            return storedPage;
         }
         return DEFAULT_PAGE;
     }
@@ -4123,7 +4059,6 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
      * Sets the given page index as the default home page.
      */
     public void setDefaultPage(int pageIndex) {
-        mDefaultPage = pageIndex;
         com.patrykmichalik.opto.core.PreferenceExtensionsKt.setBlocking(mPreferenceManager2.getDefaultHomePage(), pageIndex);
     }
 
