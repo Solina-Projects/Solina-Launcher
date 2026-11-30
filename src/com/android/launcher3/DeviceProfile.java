@@ -920,7 +920,7 @@ public class DeviceProfile {
         boolean isLabelInDock = PreferenceCacheExtensionsKt.firstCached(preferenceManager2.getEnableLabelInDock());
         HotseatMode hotseatMode = PreferenceCacheExtensionsKt.firstCached(preferenceManager2.getHotseatMode());
         boolean isQsbEnable = hotseatMode.getLayoutResourceId() != R.layout.empty_view;
-        // LC-Note: Hidden dock labels need no text space; keep the minimum touch target.
+        // Ensure there is enough space for folder icons and vertical centering in dock cells.
         float rowSpaceFactor = PreferenceCacheExtensionsKt.firstCached(
                 preferenceManager2.getHotseatRowSpaceFactor());
         int baseHotseatCellHeightPx = app.lawnchair.util.DockCellSize.calculate(
