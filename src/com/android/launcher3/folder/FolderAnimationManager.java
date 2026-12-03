@@ -43,6 +43,7 @@ import com.android.launcher3.BubbleTextView;
 import com.android.launcher3.CellLayout;
 import com.android.launcher3.DeviceProfile;
 import com.android.launcher3.R;
+import com.android.launcher3.SolinaMotion;
 import com.android.launcher3.ShortcutAndWidgetContainer;
 import com.android.launcher3.Utilities;
 import com.android.launcher3.anim.PropertyResetListener;
@@ -110,7 +111,9 @@ public class FolderAnimationManager implements FolderAnimationCreator {
         mIsOpening = true;
 
         Resources res = mContent.getResources();
-        mDuration = res.getInteger(R.integer.config_materialFolderExpandDuration);
+        // Solina global animation speed (batch 2): folder expand scales with it.
+        mDuration = SolinaMotion.scaleDuration(mContext,
+                res.getInteger(R.integer.config_materialFolderExpandDuration));
         mDelay = res.getInteger(R.integer.config_folderDelay);
 
         mFolderOpenInterpolator = AnimationUtils.loadInterpolator(mContext,
