@@ -110,6 +110,7 @@ import app.lawnchair.ui.preferences.navigation.PreferenceRootRoute
 import app.lawnchair.ui.preferences.navigation.Quickstep
 import app.lawnchair.ui.preferences.navigation.Search
 import app.lawnchair.ui.preferences.navigation.Smartspace
+import app.lawnchair.ui.theme.isSelectedThemeDark
 import app.lawnchair.ui.util.addIf
 import app.lawnchair.util.isDefaultLauncher
 import app.lawnchair.util.restartLauncher
@@ -155,9 +156,10 @@ fun PreferencesDashboard(
     val launcherTheme by prefs.launcherTheme.observeAsState()
     val launcherThemeAdapter = prefs.launcherTheme.getAdapter()
     // Solina motion (d3motion Theme Switcher): the sun/moon icon spins 180 degrees
-    // with a spring when toggling dark/light.
+    // with a spring when toggling dark/light. The rotation follows the actual
+    // dark state, so it also reflects the sunrise/sunset auto theme.
     val themeIconRotation by animateFloatAsState(
-        targetValue = if (launcherTheme == "dark") 180f else 0f,
+        targetValue = if (isSelectedThemeDark) 180f else 0f,
         animationSpec = spring(
             dampingRatio = Spring.DampingRatioMediumBouncy,
             stiffness = Spring.StiffnessMediumLow,
