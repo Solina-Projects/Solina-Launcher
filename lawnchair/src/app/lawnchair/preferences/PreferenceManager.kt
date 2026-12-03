@@ -223,6 +223,7 @@ class PreferenceManager @Inject constructor(
     val smartspaceDatePillBadge = BoolPref("pref_smartspaceDatePillBadge", false, recreate)
     val smartspaceDateTextSizeScale = IntPref("pref_smartspaceDateTextSizeScale", 100, recreate)
     val drawerShowCategoryBar = BoolPref("pref_drawerShowCategoryBar", false, recreate)
+
     // Solina drawer tabs (Supernova borrow batch 5): All + user groups + Work as
     // swipeable tabs at the top of the drawer. On by default; when off, the drawer
     // behaves exactly as before (category bar only if pref_drawerShowCategoryBar).

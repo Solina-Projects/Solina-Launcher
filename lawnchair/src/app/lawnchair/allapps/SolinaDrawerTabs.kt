@@ -62,12 +62,11 @@ object SolinaDrawerTabs {
 
     fun isGroupTab(tabId: String): Boolean = tabId.startsWith(GROUP_TAB_PREFIX)
 
-    fun groupIdFromTabId(tabId: String): Int? =
-        if (isGroupTab(tabId)) {
-            tabId.substring(GROUP_TAB_PREFIX.length).toIntOrNull()
-        } else {
-            null
-        }
+    fun groupIdFromTabId(tabId: String): Int? = if (isGroupTab(tabId)) {
+        tabId.substring(GROUP_TAB_PREFIX.length).toIntOrNull()
+    } else {
+        null
+    }
 
     // -- horizontal swipe between tabs -------------------------------------------
 
@@ -189,22 +188,27 @@ object SolinaDrawerTabs {
                     showGroupNameDialog(context, groupId = null, list)
                     true
                 }
+
                 MENU_RENAME_GROUP -> {
                     if (groupId != null) showGroupNameDialog(context, groupId, list)
                     true
                 }
+
                 MENU_MANAGE_GROUP_APPS -> {
                     if (groupId != null) openGroupApps(context, groupId)
                     true
                 }
+
                 MENU_DELETE_GROUP -> {
                     if (groupId != null) showDeleteGroupDialog(context, groupId, list)
                     true
                 }
+
                 MENU_MANAGE_GROUPS -> {
                     openManageGroups(context)
                     true
                 }
+
                 else -> false
             }
         }

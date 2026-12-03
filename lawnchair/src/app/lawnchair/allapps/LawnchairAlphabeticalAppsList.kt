@@ -389,6 +389,7 @@ class LawnchairAlphabeticalAppsList<T>(
             SolinaDrawerTabs.PAGE_WORK -> {
                 selectedTabId = SolinaDrawerTabs.TAB_WORK
             }
+
             SolinaDrawerTabs.PAGE_MAIN -> {
                 if (selectedTabId == SolinaDrawerTabs.TAB_WORK) {
                     selectedTabId = SolinaDrawerTabs.TAB_ALL
@@ -399,8 +400,7 @@ class LawnchairAlphabeticalAppsList<T>(
     }
 
     /** Title of a drawer group, for the tab long-press dialogs. */
-    fun groupTitle(groupId: Int): String? =
-        folderList.firstOrNull { it.id == groupId }?.title
+    fun groupTitle(groupId: Int): String? = folderList.firstOrNull { it.id == groupId }?.title
 
     private fun switchDrawerPage(page: Int) {
         try {
