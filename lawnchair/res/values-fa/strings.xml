@@ -925,6 +925,17 @@ Solina Launcher فعالیت‌های شما را زیر نظر نمی‌گیر�
     <string name="smartspace_date_pill_badge_summary">برجسته‌سازی تاریخ با یک کپسول رنگی ظریف و مدرن</string>
     <string name="smartspace_date_text_scale_label">مقیاس اندازه فونت تاریخ و ساعت</string>
     <string name="all_apps_category_all">همه</string>
+    <string name="drawer_tabs_heading">تب‌های کشو</string>
+    <string name="drawer_tabs_label">تب‌های کشو</string>
+    <string name="drawer_tabs_summary">نمایش تب‌های «همه»، گروه‌ها و «کاری» در بالای کشوی برنامه‌ها — برای جابه‌جایی بین تب‌ها به چپ یا راست سوایپ کنید</string>
+    <string name="drawer_tab_work">کاری</string>
+    <string name="drawer_tab_new_group">گروه جدید</string>
+    <string name="drawer_tab_rename_group">تغییر نام گروه</string>
+    <string name="drawer_tab_delete_group">حذف گروه</string>
+    <string name="drawer_tab_manage_apps">مدیریت برنامه‌ها</string>
+    <string name="drawer_tab_manage_groups">مدیریت گروه‌ها</string>
+    <string name="drawer_tab_group_name">نام گروه</string>
+    <string name="drawer_tab_delete_confirm">گروه «%1$s» حذف شود؟ برنامه‌هایش در کشوی برنامه‌ها می‌مانند.</string>
     <string name="drawer_category_system_apps">برنامه‌های سیستمی</string>
     <string name="drawer_category_google_apps">برنامه‌های گوگل</string>
     <string name="drawer_caddy_and_cards_heading">نوار دسته‌بندی سریع و استایل کارت‌ها</string>

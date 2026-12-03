@@ -53,6 +53,7 @@ import app.lawnchair.ui.preferences.components.controls.WarningPreference
 import app.lawnchair.ui.preferences.components.layout.ExpandAndShrink
 import app.lawnchair.ui.preferences.components.layout.PreferenceGroup
 import app.lawnchair.ui.preferences.components.layout.PreferenceLayout
+import app.lawnchair.ui.preferences.navigation.AppDrawerFolder
 import app.lawnchair.ui.preferences.navigation.AppDrawerHiddenApps
 import app.lawnchair.ui.preferences.navigation.Predictions
 import com.android.launcher3.InvariantDeviceProfile
@@ -171,6 +172,21 @@ fun AppDrawerPreferences(
                         description = stringResource(id = R.string.drawer_apply_card_to_apps_summary),
                     )
                 }
+            }
+        }
+
+        val drawerTabsAdapter = prefs.drawerTabsEnabled.getAdapter()
+        PreferenceGroup(heading = stringResource(id = R.string.drawer_tabs_heading)) {
+            SwitchPreference(
+                adapter = drawerTabsAdapter,
+                label = stringResource(id = R.string.drawer_tabs_label),
+                description = stringResource(id = R.string.drawer_tabs_summary),
+            )
+            ExpandAndShrink(visible = drawerTabsAdapter.state.value) {
+                NavigationActionPreference(
+                    label = stringResource(id = R.string.drawer_tab_manage_groups),
+                    destination = AppDrawerFolder,
+                )
             }
         }
 

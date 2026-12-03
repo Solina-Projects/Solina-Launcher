@@ -2,9 +2,11 @@ package app.lawnchair.allapps
 
 import android.content.Context
 import android.util.Log
+import android.view.View
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.lifecycleScope
+import androidx.recyclerview.widget.RecyclerView
 import app.lawnchair.data.folder.FolderEntry
 import app.lawnchair.data.folder.service.FolderService
 import app.lawnchair.launcher
@@ -52,7 +54,8 @@ class LawnchairAlphabeticalAppsList<T>(
     private val folderedAppKeys = mutableSetOf<String>()
 
     private val categoryBar by lazy { AllAppsCategoryBar(context) }
-    private var selectedCategoryId: String = AllAppsCategoryBar.CATEGORY_ALL
+    private var selectedTabId: String = SolinaDrawerTabs.TAB_ALL
+    private var currentTabIds: List<String> = listOf(SolinaDrawerTabs.TAB_ALL)
 
     init {
         context.launcher.deviceProfile.inv.addOnChangeListener(this)
@@ -110,6 +113,13 @@ class LawnchairAlphabeticalAppsList<T>(
         val drawerListDefault = prefs.drawerList.get()
         val showCategoryBar = prefs.drawerShowCategoryBar.get()
         val caddyDisplayMode = prefs.drawerCaddyDisplayMode.get()
+        val tabsEnabled = prefs.drawerTabsEnabled.get()
+        val hasWorkTab = try {
+            context.launcher.appsView.shouldShowTabs()
+        } catch (e: Exception) {
+            Log.w(TAG, "Failed to read work-profile tab state", e)
+            false
+        }
         folderedAppKeys.clear()
         var position = startPosition
 
@@ -120,14 +130,15 @@ class LawnchairAlphabeticalAppsList<T>(
         val validApps = appList.filterNotNull()
         val categorizedApps = categorizeAppsWithSystemAndGoogle(validApps, context)
 
-        // Resolve custom/smart folders if any exist
-        val resolvedFolderEntries = mutableListOf<Pair<FolderEntry, List<AppInfo>>>()
-        val assignedFolderAppKeys = mutableSetOf<String>()
-        folderList.forEach { folderEntry ->
-            if (folderEntry.hide) return@forEach
-            val resolvedApps = folderEntry.itemComponentKeys
+        // Resolves one drawer folder to the apps it contains, skipping hidden apps
+        // and apps already claimed by an earlier folder (first folder wins).
+        fun resolveFolderApps(
+            folderEntry: FolderEntry,
+            claimedKeys: Set<String>,
+        ): List<AppInfo> {
+            return folderEntry.itemComponentKeys
                 .asSequence()
-                .filterNot { it in hiddenApps || it in assignedFolderAppKeys }
+                .filterNot { it in hiddenApps || it in claimedKeys }
                 .distinct()
                 .mapNotNull { keyString ->
                     val componentKey = ComponentKey.fromString(keyString)
@@ -136,6 +147,14 @@ class LawnchairAlphabeticalAppsList<T>(
                 }
                 .distinctBy { it.toComponentKey().toString() }
                 .toList()
+        }
+
+        // Resolve custom/smart folders if any exist
+        val resolvedFolderEntries = mutableListOf<Pair<FolderEntry, List<AppInfo>>>()
+        val assignedFolderAppKeys = mutableSetOf<String>()
+        folderList.forEach { folderEntry ->
+            if (folderEntry.hide) return@forEach
+            val resolvedApps = resolveFolderApps(folderEntry, assignedFolderAppKeys)
             if (resolvedApps.size > 1) {
                 resolvedFolderEntries.add(folderEntry to resolvedApps)
                 resolvedApps.forEach { app ->
@@ -143,6 +162,19 @@ class LawnchairAlphabeticalAppsList<T>(
                     assignedFolderAppKeys.add(key)
                     if (prefs.folderApps.get()) folderedAppKeys.add(key)
                 }
+            }
+        }
+
+        // Tabs show every visible group — even a 1-app or empty one — while the folder
+        // rendering below only folds groups of 2+ apps into a folder icon.
+        val tabGroupEntries = mutableListOf<Pair<FolderEntry, List<AppInfo>>>()
+        val tabClaimedKeys = mutableSetOf<String>()
+        folderList.forEach { folderEntry ->
+            if (folderEntry.hide) return@forEach
+            val resolvedApps = resolveFolderApps(folderEntry, tabClaimedKeys)
+            tabGroupEntries.add(folderEntry to resolvedApps)
+            resolvedApps.forEach { app ->
+                tabClaimedKeys.add(app.toComponentKey().toString())
             }
         }
 
@@ -156,7 +188,44 @@ class LawnchairAlphabeticalAppsList<T>(
             ),
         )
 
-        if (drawerListDefault && resolvedFolderEntries.isNotEmpty()) {
+        if (tabsEnabled) {
+            // Drawer tabs: All + user groups + smart categories + Work.
+            tabGroupEntries.forEach { (entry, apps) ->
+                val chipId = SolinaDrawerTabs.groupTabId(entry.id)
+                val displayTitle = AllAppsCardStyler.localizeCategoryTitle(context, entry.title)
+                categoryLookup[chipId] = displayTitle to apps
+                chips.add(
+                    DrawerCategoryChip(
+                        id = chipId,
+                        title = displayTitle,
+                        count = apps.size,
+                    ),
+                )
+            }
+            categorizedApps.forEach { (category, apps) ->
+                if (apps.isNotEmpty()) {
+                    val chipId = "cat:$category"
+                    val displayTitle = AllAppsCardStyler.localizeCategoryTitle(context, category)
+                    categoryLookup[chipId] = displayTitle to apps
+                    chips.add(
+                        DrawerCategoryChip(
+                            id = chipId,
+                            title = displayTitle,
+                            count = apps.size,
+                        ),
+                    )
+                }
+            }
+            if (hasWorkTab) {
+                chips.add(
+                    DrawerCategoryChip(
+                        id = SolinaDrawerTabs.TAB_WORK,
+                        title = context.getString(R.string.drawer_tab_work),
+                        count = 0,
+                    ),
+                )
+            }
+        } else if (drawerListDefault && resolvedFolderEntries.isNotEmpty()) {
             resolvedFolderEntries.forEach { (entry, apps) ->
                 val chipId = "folder:${entry.id}"
                 val displayTitle = AllAppsCardStyler.localizeCategoryTitle(context, entry.title)
@@ -186,29 +255,32 @@ class LawnchairAlphabeticalAppsList<T>(
             }
         }
 
-        if (selectedCategoryId != AllAppsCategoryBar.CATEGORY_ALL &&
-            selectedCategoryId !in categoryLookup
+        if (selectedTabId != SolinaDrawerTabs.TAB_ALL &&
+            selectedTabId !in chips.map { it.id }
         ) {
-            selectedCategoryId = AllAppsCategoryBar.CATEGORY_ALL
+            selectedTabId = SolinaDrawerTabs.TAB_ALL
         }
+        currentTabIds = chips.map { it.id }
 
-        if (showCategoryBar && chips.size > 1) {
+        val showTabBar = if (tabsEnabled) chips.size > 1 else showCategoryBar && chips.size > 1
+        if (showTabBar) {
             categoryBar.bindCategories(
                 chips = chips,
-                selectedId = selectedCategoryId,
-                onSelect = { newCategoryId ->
-                    if (selectedCategoryId != newCategoryId) {
-                        selectedCategoryId = newCategoryId
-                        updateAdapterItems()
-                    }
+                selectedId = selectedTabId,
+                onSelect = { newTabId -> onTabSelected(newTabId) },
+                onLongPress = { tabId ->
+                    SolinaDrawerTabs.showTabLongPressMenu(categoryBar, tabId, this)
                 },
             )
             mAdapterItems.add(AdapterItem.asCategoryBar(categoryBar))
             position++
         }
 
-        val filteredSelection = if (showCategoryBar && selectedCategoryId != AllAppsCategoryBar.CATEGORY_ALL) {
-            categoryLookup[selectedCategoryId]
+        val filteredSelection = if (showTabBar &&
+            selectedTabId != SolinaDrawerTabs.TAB_ALL &&
+            selectedTabId != SolinaDrawerTabs.TAB_WORK
+        ) {
+            categoryLookup[selectedTabId]
         } else {
             null
         }
@@ -270,5 +342,77 @@ class LawnchairAlphabeticalAppsList<T>(
 
     override fun onIdpChanged(modelPropertiesChanged: Boolean) {
         onAppsUpdated()
+    }
+
+    /** Switches the selected tab from a chip tap. */
+    private fun onTabSelected(newTabId: String) {
+        if (selectedTabId == newTabId) return
+        val oldIndex = currentTabIds.indexOf(selectedTabId)
+        val newIndex = currentTabIds.indexOf(newTabId)
+        val direction = if (oldIndex >= 0 && newIndex >= 0) {
+            newIndex.compareTo(oldIndex)
+        } else {
+            0
+        }
+        if (newTabId == SolinaDrawerTabs.TAB_WORK) {
+            selectedTabId = newTabId
+            updateAdapterItems()
+            switchDrawerPage(SolinaDrawerTabs.PAGE_WORK)
+            return
+        }
+        val wasOnWorkTab = selectedTabId == SolinaDrawerTabs.TAB_WORK
+        selectedTabId = newTabId
+        animateTabSwitch(direction)
+        updateAdapterItems()
+        if (wasOnWorkTab) {
+            switchDrawerPage(SolinaDrawerTabs.PAGE_MAIN)
+        }
+    }
+
+    /** Moves to the neighbouring tab. Called by [SolinaDrawerTabs] on a horizontal swipe. */
+    fun onSwipeTab(rawDirection: Int) {
+        if (!prefs.drawerTabsEnabled.get()) return
+        if (currentTabIds.size < 2) return
+        if (selectedTabId == SolinaDrawerTabs.TAB_WORK) return
+        // Swipe left moves to the visually-next tab; in RTL that is the previous index.
+        val isRtl = context.resources.configuration.layoutDirection == View.LAYOUT_DIRECTION_RTL
+        val direction = if (isRtl) -rawDirection else rawDirection
+        val currentIndex = currentTabIds.indexOf(selectedTabId).coerceAtLeast(0)
+        val nextIndex = (currentIndex + direction).coerceIn(0, currentTabIds.lastIndex)
+        if (nextIndex == currentIndex) return
+        onTabSelected(currentTabIds[nextIndex])
+    }
+
+    /** Keeps the tab bar in sync when the drawer pager changes page. */
+    fun syncTabWithPage(page: Int) {
+        when (page) {
+            SolinaDrawerTabs.PAGE_WORK -> {
+                selectedTabId = SolinaDrawerTabs.TAB_WORK
+            }
+            SolinaDrawerTabs.PAGE_MAIN -> {
+                if (selectedTabId == SolinaDrawerTabs.TAB_WORK) {
+                    selectedTabId = SolinaDrawerTabs.TAB_ALL
+                    updateAdapterItems()
+                }
+            }
+        }
+    }
+
+    /** Title of a drawer group, for the tab long-press dialogs. */
+    fun groupTitle(groupId: Int): String? =
+        folderList.firstOrNull { it.id == groupId }?.title
+
+    private fun switchDrawerPage(page: Int) {
+        try {
+            context.launcher.appsView.switchToTab(page)
+        } catch (e: Exception) {
+            Log.w(TAG, "Failed to switch drawer page to $page", e)
+        }
+    }
+
+    private fun animateTabSwitch(direction: Int) {
+        if (direction == 0) return
+        val recyclerView = categoryBar.parent as? RecyclerView ?: return
+        SolinaDrawerTabs.animateTabSwitch(recyclerView, direction, prefs.solimaMotion.get())
     }
 }
