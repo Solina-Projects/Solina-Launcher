@@ -88,8 +88,9 @@ data class IconAnimationData(
                 // Solina: a nested folder icon shows a folder preview, so its visual icon
                 // size is the workspace icon size, not the label view's icon size.
                 val baseIconSize = if (currentIcon is FolderIcon) {
-                    ActivityContext.lookupContext(currentIcon.context)
-                        .deviceProfile.iconSizePx.toFloat()
+                    val activityContext: ActivityContext =
+                        ActivityContext.lookupContext(currentIcon.context)
+                    activityContext.deviceProfile.iconSizePx.toFloat()
                 } else {
                     getBubbleTextView(currentIcon).iconSize.toFloat()
                 }
