@@ -236,16 +236,6 @@ class PreferenceManager @Inject constructor(
     // Solina motion: master switch for the d3motion-inspired animations
     // (icon press spring, folder icon stagger, drawer icon stagger, theme switch).
     val solimaMotion = BoolPref("pref_solimaMotion", true, recreate)
-
-    // Solina app-open animation style (batch 2): system (stock Launcher3 reveal),
-    // circle, adaptive_icon, reveal, slide_up, zoom, blink, slide_left.
-    // Default "system" preserves the current behavior.
-    val appOpenAnimationStyle = StringPref("pref_appOpenAnimationStyle", "system", recreate)
-
-    // Solina global animation speed (batch 2): "relaxed" (1.0x, default, current timing)
-    // or "fast" (0.6x). Read through SolinaMotion.scaleDuration so the factor lives in
-    // exactly one place.
-    val solinaAnimationSpeed = StringPref("pref_solinaAnimationSpeed", "relaxed", recreate)
     val drawerDockRiseFactor = FloatPref("pref_drawerDockRiseFactor", 0.56f, recreate)
     val drawerCascadeStaggerFactor = FloatPref("pref_drawerCascadeStaggerFactor", 1.0f, recreate)
     val drawerIconScaleBloom = BoolPref("pref_drawerIconScaleBloom", true, recreate)

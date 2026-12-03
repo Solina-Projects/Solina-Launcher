@@ -48,7 +48,6 @@ import androidx.annotation.VisibleForTesting;
 import com.android.launcher3.AbstractFloatingView;
 import com.android.launcher3.InsettableFrameLayout;
 import com.android.launcher3.R;
-import com.android.launcher3.SolinaMotion;
 import com.android.launcher3.Utilities;
 import com.android.launcher3.dragndrop.DragLayer;
 import com.android.launcher3.shortcuts.DeepShortcutView;
@@ -636,14 +635,13 @@ public abstract class ArrowPopup<T extends Context & ActivityContext>
 
     protected void animateOpen() {
         setVisibility(View.VISIBLE);
-        // Solina global animation speed (batch 2): popup open scales with it.
         mOpenCloseAnimator = getOpenCloseAnimator(
                         true,
-                        SolinaMotion.scaleDuration(getContext(), OPEN_DURATION_U),
+                        OPEN_DURATION_U,
                         OPEN_FADE_START_DELAY_U,
-                        SolinaMotion.scaleDuration(getContext(), OPEN_FADE_DURATION_U),
+                        OPEN_FADE_DURATION_U,
                         OPEN_CHILD_FADE_START_DELAY_U,
-                        SolinaMotion.scaleDuration(getContext(), OPEN_CHILD_FADE_DURATION_U),
+                        OPEN_CHILD_FADE_DURATION_U,
                         EMPHASIZED_DECELERATE);
 
         onCreateOpenAnimation(mOpenCloseAnimator);
@@ -692,11 +690,11 @@ public abstract class ArrowPopup<T extends Context & ActivityContext>
 
         mOpenCloseAnimator = getOpenCloseAnimator(
                         false,
-                        SolinaMotion.scaleDuration(getContext(), CLOSE_DURATION_U),
+                        CLOSE_DURATION_U,
                         CLOSE_FADE_START_DELAY_U,
-                        SolinaMotion.scaleDuration(getContext(), CLOSE_FADE_DURATION_U),
+                        CLOSE_FADE_DURATION_U,
                         CLOSE_CHILD_FADE_START_DELAY_U,
-                        SolinaMotion.scaleDuration(getContext(), CLOSE_CHILD_FADE_DURATION_U),
+                        CLOSE_CHILD_FADE_DURATION_U,
                         EMPHASIZED_ACCELERATE);
 
         onCreateCloseAnimation(mOpenCloseAnimator);

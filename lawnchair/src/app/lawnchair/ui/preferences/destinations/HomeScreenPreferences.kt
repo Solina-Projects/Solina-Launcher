@@ -44,7 +44,6 @@ import app.lawnchair.preferences.preferenceManager
 import app.lawnchair.preferences2.preferenceManager2
 import app.lawnchair.theme.color.ColorMode
 import app.lawnchair.ui.preferences.LocalIsExpandedScreen
-import app.lawnchair.ui.preferences.components.AppOpenStylePreview
 import app.lawnchair.ui.preferences.components.DummyLauncherBox
 import app.lawnchair.ui.preferences.components.DummyLauncherLayout
 import app.lawnchair.ui.preferences.components.FeedPreference
@@ -195,45 +194,6 @@ fun HomeScreenPreferences(
                 HomeScrollEffectPreview(
                     effect = pageTransitionAdapter.state.value,
                     intensity = transitionIntensityAdapter.state.value,
-                    motionEnabled = solinaMotionEnabled,
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-                )
-            }
-            // Solina app-open animation styles + global animation speed (batch 2).
-            val appOpenStyleEntries = remember {
-                listOf(
-                    app.lawnchair.ui.preferences.components.controls.ListPreferenceEntry("system") { stringResource(R.string.app_open_animation_system) },
-                    app.lawnchair.ui.preferences.components.controls.ListPreferenceEntry("circle") { stringResource(R.string.app_open_animation_circle) },
-                    app.lawnchair.ui.preferences.components.controls.ListPreferenceEntry("adaptive_icon") { stringResource(R.string.app_open_animation_adaptive_icon) },
-                    app.lawnchair.ui.preferences.components.controls.ListPreferenceEntry("reveal") { stringResource(R.string.app_open_animation_reveal) },
-                    app.lawnchair.ui.preferences.components.controls.ListPreferenceEntry("slide_up") { stringResource(R.string.app_open_animation_slide_up) },
-                    app.lawnchair.ui.preferences.components.controls.ListPreferenceEntry("zoom") { stringResource(R.string.app_open_animation_zoom) },
-                    app.lawnchair.ui.preferences.components.controls.ListPreferenceEntry("blink") { stringResource(R.string.app_open_animation_blink) },
-                    app.lawnchair.ui.preferences.components.controls.ListPreferenceEntry("slide_left") { stringResource(R.string.app_open_animation_slide_left) },
-                )
-            }
-            val appOpenStyleAdapter = prefs.appOpenAnimationStyle.getAdapter()
-            val animationSpeedEntries = remember {
-                listOf(
-                    app.lawnchair.ui.preferences.components.controls.ListPreferenceEntry("relaxed") { stringResource(R.string.animation_speed_relaxed) },
-                    app.lawnchair.ui.preferences.components.controls.ListPreferenceEntry("fast") { stringResource(R.string.animation_speed_fast) },
-                )
-            }
-            val animationSpeedAdapter = prefs.solinaAnimationSpeed.getAdapter()
-            ListPreference(
-                adapter = appOpenStyleAdapter,
-                entries = appOpenStyleEntries,
-                label = stringResource(id = R.string.app_open_animation_label),
-            )
-            ListPreference(
-                adapter = animationSpeedAdapter,
-                entries = animationSpeedEntries,
-                label = stringResource(id = R.string.animation_speed_label),
-            )
-            ExpandAndShrink(visible = showLivePreview) {
-                AppOpenStylePreview(
-                    style = appOpenStyleAdapter.state.value,
-                    speed = animationSpeedAdapter.state.value,
                     motionEnabled = solinaMotionEnabled,
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
                 )

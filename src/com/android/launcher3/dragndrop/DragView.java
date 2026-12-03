@@ -62,7 +62,6 @@ import androidx.dynamicanimation.animation.SpringForce;
 import com.android.app.animation.Interpolators;
 import com.android.launcher3.Flags;
 import com.android.launcher3.R;
-import com.android.launcher3.SolinaMotion;
 import com.android.launcher3.Utilities;
 import com.android.launcher3.graphics.ThemeManager;
 import com.android.launcher3.icons.FastBitmapDrawable;
@@ -180,8 +179,7 @@ public abstract class DragView<T extends Context & ActivityContext> extends Fram
 
         // Animate the view into the correct position
         mScaleAnim = ValueAnimator.ofFloat(0f, 1f);
-        // Solina global animation speed (batch 2).
-        mScaleAnim.setDuration(SolinaMotion.scaleDuration(getContext(), VIEW_ZOOM_DURATION));
+        mScaleAnim.setDuration(VIEW_ZOOM_DURATION);
         mScaleAnim.addUpdateListener(animation -> {
             final float value = (Float) animation.getAnimatedValue();
             setScaleX(Utilities.mapRange(value, initialScale, mEndScale));

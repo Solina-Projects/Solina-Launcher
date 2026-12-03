@@ -19,7 +19,6 @@ package com.android.launcher3.dragndrop;
 import static com.android.launcher3.Flags.removeAppsRefreshOnRightClick;
 import static com.android.launcher3.model.data.ItemInfoWithIcon.FLAG_NOT_PINNABLE;
 
-import android.content.Context;
 import android.graphics.Point;
 import android.graphics.Rect;
 import android.graphics.drawable.Drawable;
@@ -37,7 +36,6 @@ import com.android.launcher3.DragSource;
 import com.android.launcher3.DropTarget;
 import com.android.launcher3.Flags;
 import com.android.launcher3.LauncherSettings;
-import com.android.launcher3.SolinaMotion;
 import com.android.launcher3.Utilities;
 import com.android.launcher3.logging.InstanceId;
 import com.android.launcher3.model.data.AppPairInfo;
@@ -229,14 +227,12 @@ public abstract class DragController<T extends ActivityContext>
         }
         mIsInPreDrag = false;
         if (mOptions.preDragEndScale != 0) {
-            // Solina global animation speed (batch 2).
             mDragObject.dragView
                     .animate()
                     .scaleX(mOptions.preDragEndScale)
                     .scaleY(mOptions.preDragEndScale)
                     .setInterpolator(Interpolators.EMPHASIZED)
-                    .setDuration(SolinaMotion.scaleDuration((Context) mActivity,
-                            DRAG_VIEW_SCALE_DURATION_MS))
+                    .setDuration(DRAG_VIEW_SCALE_DURATION_MS)
                     .start();
         }
         mDragObject.dragView.onDragStart();
