@@ -102,15 +102,5 @@
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </activity-alias>
-
-        <!-- Auto night mode by sunrise/sunset: fires at the next sunrise/sunset
-             and after a reboot to recompute the theme and reschedule the switch. -->
-        <receiver
-            android:name="app.lawnchair.theme.SunriseSunsetThemeReceiver"
-            android:exported="false">
-            <intent-filter>
-                <action android:name="android.intent.action.BOOT_COMPLETED" />
-            </intent-filter>
-        </receiver>
     </application>
 </manifest>

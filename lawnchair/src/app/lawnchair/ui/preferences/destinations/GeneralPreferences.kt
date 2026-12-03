@@ -39,7 +39,6 @@ import app.lawnchair.ui.preferences.LocalPreferenceInteractor
 import app.lawnchair.ui.preferences.components.FontPreference
 import app.lawnchair.ui.preferences.components.NavigationActionPreference
 import app.lawnchair.ui.preferences.components.NotificationDotsPreference
-import app.lawnchair.ui.preferences.components.SunriseSunsetThemePreference
 import app.lawnchair.ui.preferences.components.ThemePreference
 import app.lawnchair.ui.preferences.components.colorpreference.ColorContrastWarning
 import app.lawnchair.ui.preferences.components.colorpreference.ColorPreference
@@ -224,7 +223,6 @@ fun GeneralPreferences(modifier: Modifier = Modifier) {
 
         PreferenceGroup(heading = stringResource(id = R.string.colors)) {
             ThemePreference()
-            SunriseSunsetThemePreference()
             // Solina motion (d3motion Theme Switcher): the switch thumb slides with a
             // spring; the sun/moon icon in the Settings top bar spins 180 degrees.
             SwitchPreference(

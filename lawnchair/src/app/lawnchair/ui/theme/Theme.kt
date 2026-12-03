@@ -30,7 +30,6 @@ import androidx.compose.material3.expressiveLightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -42,7 +41,6 @@ import app.lawnchair.preferences.observeAsState
 import app.lawnchair.preferences.preferenceManager
 import app.lawnchair.preferences2.asState
 import app.lawnchair.preferences2.preferenceManager2
-import app.lawnchair.theme.SunriseSunsetThemeManager
 import app.lawnchair.theme.ThemeProvider
 import app.lawnchair.theme.toComposeColorScheme
 import app.lawnchair.ui.preferences.components.ThemeChoice
@@ -120,24 +118,8 @@ val isSelectedThemeDark: Boolean
         return when (themeChoice) {
             ThemeChoice.LIGHT -> false
             ThemeChoice.DARK -> true
-            ThemeChoice.AUTO_SUN -> isSunriseSunsetDark
             else -> isAutoThemeDark
         }
-    }
-
-/**
- * Dark while the sun is down, when the sunrise/sunset theme is selected.
- * The alarm in [SunriseSunsetThemeManager] publishes the flip; the
- * synchronous computation covers cold starts and late alarms.
- */
-val isSunriseSunsetDark: Boolean
-    @Composable get() {
-        val context = LocalContext.current
-        val night by SunriseSunsetThemeManager.isNightFlow.collectAsState()
-        LaunchedEffect(Unit) {
-            SunriseSunsetThemeManager.refresh(context.applicationContext)
-        }
-        return night ?: SunriseSunsetThemeManager.isNightNow(context)
     }
 
 val isAutoThemeDark: Boolean @Composable get() =

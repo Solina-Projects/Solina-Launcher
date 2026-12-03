@@ -13,7 +13,6 @@ object ThemeChoice {
     const val LIGHT = "light"
     const val DARK = "dark"
     const val SYSTEM = "system"
-    const val AUTO_SUN = "auto_sun"
 }
 
 val themeEntries = sequenceOf(
@@ -22,7 +21,6 @@ val themeEntries = sequenceOf(
     ListPreferenceEntry(ThemeChoice.SYSTEM) {
         stringResource(id = if (Utilities.ATLEAST_P) R.string.theme_system_default else R.string.theme_follow_wallpaper)
     },
-    ListPreferenceEntry(ThemeChoice.AUTO_SUN) { stringResource(id = R.string.theme_auto_sun) },
 )
     .filter {
         when (it.value) {

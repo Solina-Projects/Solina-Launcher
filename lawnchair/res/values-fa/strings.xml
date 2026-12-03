@@ -354,14 +354,6 @@
     <string name="theme_dark">تیره</string>
     <string name="theme_system_default">سیستم</string>
     <string name="theme_follow_wallpaper">هماهنگ با تصویر زمینه</string>
-    <string name="theme_auto_sun">طلوع / غروب خورشید</string>
-    <string name="theme_auto_sun_times">طلوع خورشید %1$s · غروب خورشید %2$s</string>
-    <string name="theme_auto_sun_times_approximate">طلوع خورشید %1$s · غروب خورشید %2$s (تقریبی)</string>
-    <string name="theme_auto_sun_location_needed">برای زمان دقیق طلوع و غروب خورشید، موقعیت مکانی لازم است. تا آن زمان، از ۰۶:۰۰ تا ۱۸:۰۰ استفاده می‌شود.</string>
-    <string name="theme_auto_sun_location_denied">دسترسی به موقعیت مکانی رد شد، پس از زمان‌های تقریبی (۰۶:۰۰ تا ۱۸:۰۰) استفاده می‌شود. می‌توانید آن را از تنظیمات برنامه فعال کنید.</string>
-    <string name="theme_auto_sun_allow_location">اجازه دسترسی به موقعیت مکانی</string>
-    <string name="theme_auto_sun_open_settings">باز کردن تنظیمات برنامه</string>
-    <string name="theme_auto_sun_location_saved">از موقعیت مکانی دستگاه استفاده می‌شود</string>
     <string name="color_style_label">سبک رنگ</string>
     <string name="color_style_spritz">پاششی</string>
     <string name="color_style_tonal_spot">نقطه‌ای تُنال</string>
