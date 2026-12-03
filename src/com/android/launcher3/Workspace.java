@@ -1662,15 +1662,25 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
         sw.setScaleY(1f);
         sw.setTranslationX(0f);
         sw.setTranslationY(0f);
+        sw.setPivotX(sw.getMeasuredWidth() * 0.5f);
+        sw.setPivotY(sw.getMeasuredHeight() * 0.5f);
     }
 
+    // Solina home page-scroll effects.
+    // Behaviors inspired by Supernova's 16 scroll effects, re-implemented from scratch
+    // with standard page-transformer math (no Supernova code is used here).
+    // scrollProgress p: 0 is the centered page, +1 is a page leaving to the left,
+    // -1 is a page entering from the right (LTR). On screen, a page sits at -p * w
+    // from its centered spot, so translationX = +p * w cancels the scroll motion.
     private void applyPageTransitionEffect(CellLayout child, float scrollProgress) {
         ShortcutAndWidgetContainer sw = child.getShortcutsAndWidgets();
         if (sw == null) {
             return;
         }
         String effect = mPreferenceManger.getWorkspacePageTransition().get();
-        if ("slide".equals(effect)
+        if (!mPreferenceManger.getSolimaMotion().get()
+                || "none".equals(effect)
+                || "slide".equals(effect)
                 || workspaceInModalState()
                 || mIsSwitchingState
                 || mDragController.isDragging()
@@ -1694,16 +1704,167 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
         float h = Math.max(1f, sw.getMeasuredHeight());
         float density = getResources().getDisplayMetrics().density;
         sw.setCameraDistance(density * 6500f);
+        // When the adjacent-screen fade is on, it owns the alpha; effects skip theirs.
+        boolean fade = mWorkspaceFadeInAdjacentScreens;
 
         resetPageTransitionTransform(sw);
 
         switch (effect) {
-            case "cube":
+            case "simple":
+                // Gentle shrink + fade, barely more than a plain slide.
+                float simpleScale = Utilities.boundToRange(1f - 0.06f * absP * intensity,
+                        0.85f, 1f);
+                sw.setScaleX(simpleScale);
+                sw.setScaleY(simpleScale);
+                if (!fade) {
+                    sw.setAlpha(Utilities.boundToRange(1f - 0.25f * absP, 0.5f, 1f));
+                }
+                break;
+            case "zoom":
+                // Classic zoom-out: the page shrinks into the distance as it leaves.
+                float zoomScale = Utilities.boundToRange(1f - 0.30f * absP * intensity,
+                        0.70f, 1f);
+                sw.setScaleX(zoomScale);
+                sw.setScaleY(zoomScale);
+                if (!fade) {
+                    sw.setAlpha(Utilities.boundToRange(1f - 0.50f * absP, 0.4f, 1f));
+                }
+                break;
+            case "accordion":
                 sw.setPivotX(p < 0f ? 0f : w);
                 sw.setPivotY(h * 0.5f);
-                sw.setRotationY(-46f * p * intensity);
-                if (!mWorkspaceFadeInAdjacentScreens) {
-                    sw.setAlpha(Utilities.boundToRange(1f - 0.28f * absP, 0.25f, 1f));
+                sw.setScaleX(Utilities.boundToRange(1f - 0.82f * absP * intensity, 0.15f, 1f));
+                if (!fade) {
+                    sw.setAlpha(Utilities.boundToRange(1f - 0.30f * absP, 0.25f, 1f));
+                }
+                break;
+            case "flip":
+                // Full horizontal flip around the vertical center axis.
+                sw.setPivotX(w * 0.5f);
+                sw.setPivotY(h * 0.5f);
+                sw.setRotationY(180f * p);
+                break;
+            case "depth":
+                // The leaving page stays in place, sinks and fades while the next
+                // page slides over it.
+                if (p > 0f) {
+                    sw.setTranslationX(p * w);
+                    float depthScale = Utilities.boundToRange(1f - 0.30f * p * intensity,
+                            0.70f, 1f);
+                    sw.setScaleX(depthScale);
+                    sw.setScaleY(depthScale);
+                    if (!fade) {
+                        sw.setAlpha(Utilities.boundToRange(1f - p, 0f, 1f));
+                    }
+                }
+                break;
+            case "cube":
+                // True cube: 90 degrees around the shared vertical edge.
+                sw.setPivotX(p < 0f ? 0f : w);
+                sw.setPivotY(h * 0.5f);
+                sw.setRotationY(-90f * p);
+                if (!fade) {
+                    sw.setAlpha(Utilities.boundToRange(1f - 0.30f * absP, 0.25f, 1f));
+                }
+                break;
+            case "card_stack":
+                // The leaving page sinks into a stack while the next page slides over it.
+                if (p > 0f) {
+                    sw.setTranslationX(p * w * 0.85f);
+                    sw.setTranslationY(p * 12f * density * intensity);
+                    float stackScale = Utilities.boundToRange(1f - 0.15f * p * intensity,
+                            0.85f, 1f);
+                    sw.setScaleX(stackScale);
+                    sw.setScaleY(stackScale);
+                    if (!fade) {
+                        sw.setAlpha(Utilities.boundToRange(1f - 0.40f * p, 0.3f, 1f));
+                    }
+                }
+                break;
+            case "tablet":
+                // Gentle tilt, as if the page were a tablet turning towards the user.
+                sw.setRotationY(-30f * p * intensity);
+                float tabletScale = Utilities.boundToRange(1f - 0.10f * absP * intensity,
+                        0.85f, 1f);
+                sw.setScaleX(tabletScale);
+                sw.setScaleY(tabletScale);
+                if (!fade) {
+                    sw.setAlpha(Utilities.boundToRange(1f - 0.15f * absP, 0.6f, 1f));
+                }
+                break;
+            case "revolving_door":
+                // The page swings open around its inner vertical edge like a door.
+                sw.setPivotX(p < 0f ? 0f : w);
+                sw.setPivotY(h * 0.5f);
+                sw.setRotationY(-100f * p);
+                float doorScale = Utilities.boundToRange(1f - 0.05f * absP, 0.9f, 1f);
+                sw.setScaleX(doorScale);
+                sw.setScaleY(doorScale);
+                if (!fade) {
+                    sw.setAlpha(Utilities.boundToRange(1f - 0.55f * absP, 0.2f, 1f));
+                }
+                break;
+            case "flip_vertical":
+                // Full flip around the horizontal center axis.
+                sw.setPivotX(w * 0.5f);
+                sw.setPivotY(h * 0.5f);
+                sw.setRotationX(180f * p);
+                break;
+            case "in_and_out":
+                // Pages shrink away from the center and grow back into it.
+                float inOutScale = Utilities.boundToRange(1f - 0.55f * absP * intensity,
+                        0.45f, 1f);
+                sw.setScaleX(inOutScale);
+                sw.setScaleY(inOutScale);
+                if (!fade) {
+                    sw.setAlpha(Utilities.boundToRange(1f - 0.70f * absP, 0.15f, 1f));
+                }
+                break;
+            case "glass":
+                // Frosted-glass feel: soft fade + slight shrink and tilt.
+                // (A real per-page blur is not feasible in the Views pipeline,
+                // so the glass look is approximated with fade, scale and tilt.)
+                sw.setRotationY(-10f * p);
+                sw.setTranslationY(absP * 8f * density * intensity);
+                float glassScale = Utilities.boundToRange(1f - 0.08f * absP * intensity,
+                        0.85f, 1f);
+                sw.setScaleX(glassScale);
+                sw.setScaleY(glassScale);
+                if (!fade) {
+                    sw.setAlpha(Utilities.boundToRange(1f - 0.45f * absP, 0.4f, 1f));
+                }
+                break;
+            case "wipe":
+                // The leaving page stays put while the next page wipes over it.
+                if (p > 0f) {
+                    sw.setTranslationX(p * w);
+                    if (!fade) {
+                        sw.setAlpha(Utilities.boundToRange(1f - 0.30f * p, 0.4f, 1f));
+                    }
+                }
+                break;
+            case "zoom_fade":
+                // Zoom-out combined with a full fade.
+                float zoomFadeScale = Utilities.boundToRange(1f - 0.35f * absP * intensity,
+                        0.65f, 1f);
+                sw.setScaleX(zoomFadeScale);
+                sw.setScaleY(zoomFadeScale);
+                if (!fade) {
+                    sw.setAlpha(Utilities.boundToRange(1f - absP, 0f, 1f));
+                }
+                break;
+            case "throw":
+                // The page is tossed away: it spins around its bottom edge and drops.
+                sw.setPivotX(w * 0.5f);
+                sw.setPivotY(h);
+                sw.setRotation(28f * p * intensity);
+                sw.setTranslationY(absP * 36f * density * intensity);
+                float throwScale = Utilities.boundToRange(1f - 0.12f * absP * intensity,
+                        0.8f, 1f);
+                sw.setScaleX(throwScale);
+                sw.setScaleY(throwScale);
+                if (!fade) {
+                    sw.setAlpha(Utilities.boundToRange(1f - 0.20f * absP, 0.5f, 1f));
                 }
                 break;
             case "depth_stack":
@@ -1714,10 +1875,10 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
                     float scale = Utilities.boundToRange(1f - 0.24f * absP * intensity, 0.65f, 1f);
                     sw.setScaleX(scale);
                     sw.setScaleY(scale);
-                    if (!mWorkspaceFadeInAdjacentScreens) {
+                    if (!fade) {
                         sw.setAlpha(Utilities.boundToRange(1f - 0.65f * absP, 0.15f, 1f));
                     }
-                } else if (!mWorkspaceFadeInAdjacentScreens) {
+                } else if (!fade) {
                     sw.setAlpha(1f);
                 }
                 break;
@@ -1729,16 +1890,8 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
                 sw.setScaleY(cScale);
                 sw.setRotationY(-26f * p * intensity);
                 sw.setTranslationY(absP * 18f * density * intensity);
-                if (!mWorkspaceFadeInAdjacentScreens) {
+                if (!fade) {
                     sw.setAlpha(Utilities.boundToRange(1f - 0.35f * absP, 0.25f, 1f));
-                }
-                break;
-            case "accordion":
-                sw.setPivotX(p < 0f ? 0f : w);
-                sw.setPivotY(h * 0.5f);
-                sw.setScaleX(Utilities.boundToRange(1f - 0.82f * absP * intensity, 0.15f, 1f));
-                if (!mWorkspaceFadeInAdjacentScreens) {
-                    sw.setAlpha(Utilities.boundToRange(1f - 0.30f * absP, 0.25f, 1f));
                 }
                 break;
             case "windmill":
@@ -1746,7 +1899,7 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
                 sw.setPivotY(h * 1.15f);
                 sw.setRotation(-18f * p * intensity);
                 sw.setTranslationY(absP * 22f * density * intensity);
-                if (!mWorkspaceFadeInAdjacentScreens) {
+                if (!fade) {
                     sw.setAlpha(Utilities.boundToRange(1f - 0.30f * absP, 0.25f, 1f));
                 }
                 break;

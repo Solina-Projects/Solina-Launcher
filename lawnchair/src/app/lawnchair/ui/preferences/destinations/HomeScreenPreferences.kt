@@ -49,6 +49,7 @@ import app.lawnchair.ui.preferences.components.DummyLauncherLayout
 import app.lawnchair.ui.preferences.components.FeedPreference
 import app.lawnchair.ui.preferences.components.GestureHandlerPreference
 import app.lawnchair.ui.preferences.components.HomeLayoutSettings
+import app.lawnchair.ui.preferences.components.HomeScrollEffectPreview
 import app.lawnchair.ui.preferences.components.NavigationActionPreference
 import app.lawnchair.ui.preferences.components.OverlayHandlerPreference
 import app.lawnchair.ui.preferences.components.WallpaperPreview
@@ -147,15 +148,28 @@ fun HomeScreenPreferences(
         }
         val pageTransitionEntries = remember {
             listOf(
-                app.lawnchair.ui.preferences.components.controls.ListPreferenceEntry("slide") { stringResource(R.string.workspace_transition_slide) },
-                app.lawnchair.ui.preferences.components.controls.ListPreferenceEntry("cube") { stringResource(R.string.workspace_transition_cube) },
-                app.lawnchair.ui.preferences.components.controls.ListPreferenceEntry("depth_stack") { stringResource(R.string.workspace_transition_depth) },
-                app.lawnchair.ui.preferences.components.controls.ListPreferenceEntry("carousel") { stringResource(R.string.workspace_transition_carousel) },
+                app.lawnchair.ui.preferences.components.controls.ListPreferenceEntry("none") { stringResource(R.string.workspace_transition_none) },
+                app.lawnchair.ui.preferences.components.controls.ListPreferenceEntry("simple") { stringResource(R.string.workspace_transition_simple) },
+                app.lawnchair.ui.preferences.components.controls.ListPreferenceEntry("zoom") { stringResource(R.string.workspace_transition_zoom) },
                 app.lawnchair.ui.preferences.components.controls.ListPreferenceEntry("accordion") { stringResource(R.string.workspace_transition_accordion) },
-                app.lawnchair.ui.preferences.components.controls.ListPreferenceEntry("windmill") { stringResource(R.string.workspace_transition_windmill) },
+                app.lawnchair.ui.preferences.components.controls.ListPreferenceEntry("flip") { stringResource(R.string.workspace_transition_flip) },
+                app.lawnchair.ui.preferences.components.controls.ListPreferenceEntry("depth") { stringResource(R.string.workspace_transition_depth_effect) },
+                app.lawnchair.ui.preferences.components.controls.ListPreferenceEntry("cube") { stringResource(R.string.workspace_transition_cube) },
+                app.lawnchair.ui.preferences.components.controls.ListPreferenceEntry("card_stack") { stringResource(R.string.workspace_transition_card_stack) },
+                app.lawnchair.ui.preferences.components.controls.ListPreferenceEntry("tablet") { stringResource(R.string.workspace_transition_tablet) },
+                app.lawnchair.ui.preferences.components.controls.ListPreferenceEntry("revolving_door") { stringResource(R.string.workspace_transition_revolving_door) },
+                app.lawnchair.ui.preferences.components.controls.ListPreferenceEntry("flip_vertical") { stringResource(R.string.workspace_transition_flip_vertical) },
+                app.lawnchair.ui.preferences.components.controls.ListPreferenceEntry("in_and_out") { stringResource(R.string.workspace_transition_in_and_out) },
+                app.lawnchair.ui.preferences.components.controls.ListPreferenceEntry("glass") { stringResource(R.string.workspace_transition_glass) },
+                app.lawnchair.ui.preferences.components.controls.ListPreferenceEntry("wipe") { stringResource(R.string.workspace_transition_wipe) },
+                app.lawnchair.ui.preferences.components.controls.ListPreferenceEntry("zoom_fade") { stringResource(R.string.workspace_transition_zoom_fade) },
+                app.lawnchair.ui.preferences.components.controls.ListPreferenceEntry("throw") { stringResource(R.string.workspace_transition_throw) },
             )
         }
         val pageTransitionAdapter = prefs.workspacePageTransition.getAdapter()
+        val transitionIntensityAdapter = prefs.workspaceTransitionIntensity.getAdapter()
+        val showLivePreview = prefs.homePreferencesShowLivePreview.getAdapter().state.value
+        val solinaMotionEnabled = prefs.solimaMotion.getAdapter().state.value
         PreferenceGroup(heading = stringResource(R.string.style)) {
             HomeScreenTextColorPreference()
             OverlayHandlerPreference(
@@ -167,13 +181,21 @@ fun HomeScreenPreferences(
                 entries = pageTransitionEntries,
                 label = stringResource(id = R.string.workspace_page_transition_label),
             )
-            ExpandAndShrink(visible = pageTransitionAdapter.state.value != "slide") {
+            ExpandAndShrink(visible = pageTransitionAdapter.state.value != "none") {
                 SliderPreference(
                     label = stringResource(id = R.string.workspace_transition_intensity_label),
-                    adapter = prefs.workspaceTransitionIntensity.getAdapter(),
+                    adapter = transitionIntensityAdapter,
                     step = 0.1f,
                     valueRange = 0.5f..1.5f,
                     showAsPercentage = true,
+                )
+            }
+            ExpandAndShrink(visible = showLivePreview && pageTransitionAdapter.state.value != "none") {
+                HomeScrollEffectPreview(
+                    effect = pageTransitionAdapter.state.value,
+                    intensity = transitionIntensityAdapter.state.value,
+                    motionEnabled = solinaMotionEnabled,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
                 )
             }
         }
