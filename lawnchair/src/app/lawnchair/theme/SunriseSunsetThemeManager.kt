@@ -82,9 +82,8 @@ object SunriseSunsetThemeManager {
         val isApproximate: Boolean,
     )
 
-    fun hasLocation(context: Context): Boolean =
-        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            .getBoolean(KEY_HAS_LOCATION, false)
+    fun hasLocation(context: Context): Boolean = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        .getBoolean(KEY_HAS_LOCATION, false)
 
     fun saveLocation(context: Context, latitude: Double, longitude: Double) {
         if (latitude !in -90.0..90.0 || longitude !in -180.0..180.0) return
@@ -180,8 +179,7 @@ object SunriseSunsetThemeManager {
         return dayTimesFor(context, nowMillis + MILLIS_PER_DAY).sunriseMillis
     }
 
-    fun isAutoSunEnabled(context: Context): Boolean =
-        PreferenceManager.getInstance(context).launcherTheme.get() == ThemeChoice.AUTO_SUN
+    fun isAutoSunEnabled(context: Context): Boolean = PreferenceManager.getInstance(context).launcherTheme.get() == ThemeChoice.AUTO_SUN
 
     /**
      * Recomputes the night state, publishes it for the Compose theme, and
