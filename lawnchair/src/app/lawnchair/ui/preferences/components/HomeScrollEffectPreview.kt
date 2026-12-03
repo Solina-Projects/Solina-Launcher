@@ -150,20 +150,24 @@ private fun GraphicsLayerScope.applyHomeScrollEffect(
             scaleY = scale
             alpha = (1f - 0.25f * absP).coerceIn(0.5f, 1f)
         }
+
         "zoom" -> {
             val scale = (1f - 0.30f * absP * intensity).coerceIn(0.70f, 1f)
             scaleX = scale
             scaleY = scale
             alpha = (1f - 0.50f * absP).coerceIn(0.4f, 1f)
         }
+
         "accordion" -> {
             transformOrigin = TransformOrigin(if (p < 0f) 0f else 1f, 0.5f)
             scaleX = (1f - 0.82f * absP * intensity).coerceIn(0.15f, 1f)
             alpha = (1f - 0.30f * absP).coerceIn(0.25f, 1f)
         }
+
         "flip" -> {
             rotationY = 180f * p
         }
+
         "depth" -> {
             if (p > 0f) {
                 // Cancel the slide so the page stays, then sink and fade.
@@ -174,11 +178,13 @@ private fun GraphicsLayerScope.applyHomeScrollEffect(
                 alpha = (1f - p).coerceIn(0f, 1f)
             }
         }
+
         "cube" -> {
             transformOrigin = TransformOrigin(if (p < 0f) 0f else 1f, 0.5f)
             rotationY = -90f * p
             alpha = (1f - 0.30f * absP).coerceIn(0.25f, 1f)
         }
+
         "card_stack" -> {
             if (p > 0f) {
                 translationX = -p * pageWidth + p * pageWidth * 0.85f
@@ -189,6 +195,7 @@ private fun GraphicsLayerScope.applyHomeScrollEffect(
                 alpha = (1f - 0.40f * p).coerceIn(0.3f, 1f)
             }
         }
+
         "tablet" -> {
             rotationY = -30f * p * intensity
             val scale = (1f - 0.10f * absP * intensity).coerceIn(0.85f, 1f)
@@ -196,6 +203,7 @@ private fun GraphicsLayerScope.applyHomeScrollEffect(
             scaleY = scale
             alpha = (1f - 0.15f * absP).coerceIn(0.6f, 1f)
         }
+
         "revolving_door" -> {
             transformOrigin = TransformOrigin(if (p < 0f) 0f else 1f, 0.5f)
             rotationY = -100f * p
@@ -204,15 +212,18 @@ private fun GraphicsLayerScope.applyHomeScrollEffect(
             scaleY = scale
             alpha = (1f - 0.55f * absP).coerceIn(0.2f, 1f)
         }
+
         "flip_vertical" -> {
             rotationX = 180f * p
         }
+
         "in_and_out" -> {
             val scale = (1f - 0.55f * absP * intensity).coerceIn(0.45f, 1f)
             scaleX = scale
             scaleY = scale
             alpha = (1f - 0.70f * absP).coerceIn(0.15f, 1f)
         }
+
         "glass" -> {
             rotationY = -10f * p
             translationY = absP * 8f * density * intensity
@@ -221,18 +232,21 @@ private fun GraphicsLayerScope.applyHomeScrollEffect(
             scaleY = scale
             alpha = (1f - 0.45f * absP).coerceIn(0.4f, 1f)
         }
+
         "wipe" -> {
             if (p > 0f) {
                 translationX = 0f
                 alpha = (1f - 0.30f * p).coerceIn(0.4f, 1f)
             }
         }
+
         "zoom_fade" -> {
             val scale = (1f - 0.35f * absP * intensity).coerceIn(0.65f, 1f)
             scaleX = scale
             scaleY = scale
             alpha = (1f - absP).coerceIn(0f, 1f)
         }
+
         "throw" -> {
             transformOrigin = TransformOrigin(0.5f, 1f)
             rotationZ = 28f * p * intensity
