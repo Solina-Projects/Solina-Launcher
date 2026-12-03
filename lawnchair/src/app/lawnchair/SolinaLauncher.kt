@@ -529,8 +529,7 @@ class SolinaLauncher : QuickstepLauncher() {
         SmartspacerClient.close()
     }
 
-    override fun getDefaultOverlay(): LauncherOverlayManager =
-        if (prefs.solinaFeedEnabled.get()) solinaFeedOverlay else defaultOverlay
+    override fun getDefaultOverlay(): LauncherOverlayManager = if (prefs.solinaFeedEnabled.get()) solinaFeedOverlay else defaultOverlay
 
     fun recreateIfNotScheduled() {
         if (sRestartFlags == 0) {

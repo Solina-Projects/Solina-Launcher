@@ -51,7 +51,8 @@ interface SolinaFeedViewHost {
  */
 class SolinaFeedView(
     context: Context,
-) : FrameLayout(context), FeedCardHost {
+) : FrameLayout(context),
+    FeedCardHost {
 
     var host: SolinaFeedViewHost? = null
 
@@ -79,6 +80,7 @@ class SolinaFeedView(
                     downY = event.y
                     closeSwipeFired = false
                 }
+
                 MotionEvent.ACTION_MOVE -> {
                     if (!closeSwipeFired) {
                         val dx = event.x - downX
@@ -228,8 +230,7 @@ class SolinaFeedView(
         host?.requestClose()
     }
 
-    private fun dp(value: Int): Int =
-        (value * resources.displayMetrics.density).toInt()
+    private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
 
     private fun resolveTextColor(attr: Int): Int {
         val typedValue = TypedValue()

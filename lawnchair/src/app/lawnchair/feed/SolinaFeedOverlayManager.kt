@@ -49,7 +49,9 @@ import com.android.systemui.plugins.shared.LauncherOverlayManager.LauncherOverla
  */
 class SolinaFeedOverlayManager(
     private val launcher: SolinaLauncher,
-) : LauncherOverlayManager, LauncherOverlay, SolinaFeedViewHost {
+) : LauncherOverlayManager,
+    LauncherOverlay,
+    SolinaFeedViewHost {
 
     private var feedView: SolinaFeedView? = null
     private var callbacks: LauncherOverlayCallbacks? = null

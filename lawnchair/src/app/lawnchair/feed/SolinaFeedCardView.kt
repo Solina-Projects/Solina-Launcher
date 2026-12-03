@@ -170,8 +170,7 @@ abstract class SolinaFeedCardView @JvmOverloads constructor(
             .show()
     }
 
-    protected fun dp(value: Int): Int =
-        (value * resources.displayMetrics.density).toInt()
+    protected fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
 
     protected fun resolveThemeColor(attr: Int): Int {
         val typedValue = TypedValue()
@@ -188,24 +187,23 @@ abstract class SolinaFeedCardView @JvmOverloads constructor(
         setText(text)
     }
 
-    protected fun makeActionButton(text: CharSequence, onClick: () -> Unit): TextView =
-        TextView(context).apply {
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
-            setTypeface(typeface, android.graphics.Typeface.BOLD)
-            setTextColor(resolveThemeColor(android.R.attr.textColorPrimary))
-            setPadding(dp(12), dp(10), dp(12), dp(10))
-            setText(text)
-            isClickable = true
-            isFocusable = true
-            val outValue = TypedValue()
-            if (context.theme.resolveAttribute(
-                    android.R.attr.selectableItemBackground,
-                    outValue,
-                    true,
-                )
-            ) {
-                setBackgroundResource(outValue.resourceId)
-            }
-            setOnClickListener { onClick() }
+    protected fun makeActionButton(text: CharSequence, onClick: () -> Unit): TextView = TextView(context).apply {
+        setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
+        setTypeface(typeface, android.graphics.Typeface.BOLD)
+        setTextColor(resolveThemeColor(android.R.attr.textColorPrimary))
+        setPadding(dp(12), dp(10), dp(12), dp(10))
+        setText(text)
+        isClickable = true
+        isFocusable = true
+        val outValue = TypedValue()
+        if (context.theme.resolveAttribute(
+                android.R.attr.selectableItemBackground,
+                outValue,
+                true,
+            )
+        ) {
+            setBackgroundResource(outValue.resourceId)
         }
+        setOnClickListener { onClick() }
+    }
 }

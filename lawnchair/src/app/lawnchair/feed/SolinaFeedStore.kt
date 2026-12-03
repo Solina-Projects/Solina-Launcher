@@ -39,8 +39,7 @@ enum class FeedCardSpan(val heightDp: Int) {
     ;
 
     companion object {
-        fun fromName(name: String): FeedCardSpan =
-            entries.find { it.name == name } ?: MEDIUM
+        fun fromName(name: String): FeedCardSpan = entries.find { it.name == name } ?: MEDIUM
     }
 }
 
