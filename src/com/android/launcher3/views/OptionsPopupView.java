@@ -218,7 +218,8 @@ public class OptionsPopupView<T extends Context & ActivityContext> extends Arrow
             OptionsPopupView::enterAllApps,
             OptionsPopupView::startWallpaperPicker,
             OptionsPopupView::onWidgetsClicked,
-            OptionsPopupView::startSettings
+            OptionsPopupView::startSettings,
+            OptionsPopupView::showDesktopPreviews
         );
     }
 
@@ -240,6 +241,16 @@ public class OptionsPopupView<T extends Context & ActivityContext> extends Arrow
 
     private static boolean onWidgetsClicked(View view) {
         return Launcher.getLauncher(view.getContext()).openWidgetPicker();
+    }
+
+    /**
+     * Solina (Supernova borrow batch 9): opens the Desktop Previews overlay, showing a
+     * thumbnail of every home page; tapping one jumps to that page.
+     */
+    private static boolean showDesktopPreviews(View view) {
+        Launcher launcher = Launcher.getLauncher(view.getContext());
+        app.lawnchair.previews.SolinaDesktopPreviews.show(launcher);
+        return true;
     }
 
     private static boolean startSettings(View view) {

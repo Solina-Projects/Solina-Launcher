@@ -22,6 +22,7 @@ object LauncherOptionsPopup {
         LauncherOptionPopupItem("edit_mode", false),
         LauncherOptionPopupItem("wallpaper", true),
         LauncherOptionPopupItem("widgets", true),
+        LauncherOptionPopupItem("desktop_previews", true),
         LauncherOptionPopupItem("all_apps", true),
         LauncherOptionPopupItem("home_settings", true),
         LauncherOptionPopupItem("sys_settings", false),
@@ -61,6 +62,7 @@ object LauncherOptionsPopup {
         onStartWallpaperPicker: (View) -> Boolean,
         onStartWidgetsMenu: (View) -> Boolean,
         onStartHomeSettings: (View) -> Boolean,
+        onShowDesktopPreviews: (View) -> Boolean,
     ): ArrayList<OptionItem> {
         val prefs2 = getInstance(launcher!!)
         val lockHomeScreen = prefs2.lockHomeScreen.firstCached()
@@ -115,6 +117,14 @@ object LauncherOptionsPopup {
                 LauncherEvent.LAUNCHER_WIDGETSTRAY_BUTTON_TAP_OR_LONGPRESS,
                 onStartWidgetsMenu,
             ),
+            // Solina (Supernova borrow batch 9): Desktop Previews overlay.
+            "desktop_previews" to OptionItem(
+                launcher,
+                R.string.solina_desktop_previews,
+                R.drawable.ic_home_screen,
+                LauncherEvent.IGNORE,
+                onShowDesktopPreviews,
+            ),
             "enterAllApps" to OptionItem(
                 launcher,
                 R.string.all_apps_button_label,
@@ -145,7 +155,10 @@ object LauncherOptionsPopup {
             }
             .filter {
                 if (lockHomeScreen) {
-                    it.identifier != "edit_mode" && it.identifier != "widgets"
+                    // Solina (Supernova borrow batch 9): a locked desktop hides every entry
+                    // that changes the layout, including setting the default home page.
+                    it.identifier != "edit_mode" && it.identifier != "widgets" &&
+                        it.identifier != "default_page"
                 } else {
                     true
                 }
@@ -196,6 +209,11 @@ object LauncherOptionsPopup {
             "widgets" -> LauncherOptionMetadata(
                 label = R.string.widget_button_text,
                 icon = SystemShortcut.Widgets.getDrawableId(),
+            )
+
+            "desktop_previews" -> LauncherOptionMetadata(
+                label = R.string.solina_desktop_previews,
+                icon = R.drawable.ic_home_screen,
             )
 
             "all_apps" -> LauncherOptionMetadata(

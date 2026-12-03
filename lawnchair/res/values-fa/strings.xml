@@ -968,6 +968,13 @@ Solina Launcher فعالیت‌های شما را زیر نظر نمی‌گیر�
     <string name="solina_folder_nesting_summary">پوشه را روی یک پوشه دیگر بیندازید تا داخل آن برود. فقط یک سطح — پوشه تو در تو نمی‌تواند پوشه دیگری در خود داشته باشد.</string>
     <string name="solina_folder_swipe_open_label">سوایپ به بالا برای باز کردن پوشه</string>
     <string name="solina_folder_swipe_open_summary">روی آیکون پوشه در صفحه اصلی یا داک به بالا سوایپ کنید تا مثل ضربه زدن باز شود</string>
+    <string name="solina_desktop_previews">پیش‌نمایش دسکتاپ</string>
+    <string name="solina_desktop_previews_description">دیدن همهٔ صفحه‌های خانه و پرش به یکی از آن‌ها</string>
+    <string name="solina_desktop_previews_hint">برای رفتن به یک صفحه روی آن بزنید</string>
+    <string name="solina_desktop_previews_page">صفحهٔ %1$d</string>
+    <string name="solina_desktop_previews_current">فعلی</string>
+    <string name="solina_desktop_previews_close">بستن</string>
+    <string name="solina_desktop_previews_unavailable">صفحهٔ اصلی در حال حاضر در دسترس نیست</string>
     <string name="folder_style_glass_card">کارت شیشه‌ای مدرن (Frosted Glass)</string>
     <string name="folder_style_elevated_3d">برجسته سه‌بعدی (3D Bevel)</string>
     <string name="folder_style_neon_border">حاشیه نئونی رنگی</string>

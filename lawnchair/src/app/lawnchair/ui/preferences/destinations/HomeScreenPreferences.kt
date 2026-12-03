@@ -46,6 +46,7 @@ import app.lawnchair.nexuslauncher.OverlayCallbackImpl
 import app.lawnchair.preferences.getAdapter
 import app.lawnchair.preferences.preferenceManager
 import app.lawnchair.preferences2.preferenceManager2
+import app.lawnchair.previews.SolinaDesktopPreviews
 import app.lawnchair.theme.color.ColorMode
 import app.lawnchair.ui.preferences.LocalIsExpandedScreen
 import app.lawnchair.ui.preferences.components.DummyLauncherBox
@@ -143,14 +144,49 @@ fun HomeScreenPreferences(
                 label = stringResource(id = R.string.infinite_scrolling_label),
                 description = stringResource(id = R.string.infinite_scrolling_description),
             )
+            // Solina (Supernova borrow batch 9): Desktop Previews — an overlay with a
+            // thumbnail of every home page; tapping one jumps to that page.
+            ClickablePreference(
+                label = stringResource(id = R.string.solina_desktop_previews),
+                subtitle = stringResource(id = R.string.solina_desktop_previews_description),
+                onClick = {
+                    val launcher: Launcher? = Launcher.ACTIVITY_TRACKER.getCreatedContext()
+                    if (launcher != null) {
+                        SolinaDesktopPreviews.show(launcher)
+                    } else {
+                        Toast.makeText(
+                            context,
+                            R.string.solina_desktop_previews_unavailable,
+                            Toast.LENGTH_SHORT,
+                        ).show()
+                    }
+                },
+            )
         }
         PreferenceGroup(heading = stringResource(id = R.string.home_screen_actions)) {
             ClickablePreference(
                 label = stringResource(id = R.string.remove_all_views_from_home_screen),
-                confirmationText = stringResource(id = R.string.remove_all_views_from_home_screen_desc),
+                // Solina (Supernova borrow batch 9): removing every view changes the
+                // layout, so it is guarded while the desktop is locked.
+                confirmationText = if (lockHomeScreenAdapter.state.value) {
+                    null
+                } else {
+                    stringResource(id = R.string.remove_all_views_from_home_screen_desc)
+                },
                 onClick = {
-                    scope.launch {
-                        clearAllViewsFromHomeScreen(context, LauncherSettings.Favorites.CONTAINER_DESKTOP)
+                    if (lockHomeScreenAdapter.state.value) {
+                        Toast.makeText(
+                            context,
+                            R.string.home_screen_locked,
+                            Toast.LENGTH_SHORT,
+                        ).show()
+                    } else {
+                        scope.launch {
+                            clearAllViewsFromHomeScreen(
+                                context,
+                                LauncherSettings.Favorites.CONTAINER_DESKTOP,
+                            )
+                        }
                     }
                 },
             )

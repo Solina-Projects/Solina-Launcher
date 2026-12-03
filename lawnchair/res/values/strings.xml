@@ -1370,6 +1370,13 @@
     <string name="solina_folder_nesting_summary">Drop a folder onto another folder to nest it. One level only — a nested folder cannot hold another folder.</string>
     <string name="solina_folder_swipe_open_label">Swipe up to open a folder</string>
     <string name="solina_folder_swipe_open_summary">Swipe up on a folder icon on the Home screen or in the dock to open it, just like tapping it</string>
+    <string name="solina_desktop_previews">Desktop previews</string>
+    <string name="solina_desktop_previews_description">See all home pages and jump to one</string>
+    <string name="solina_desktop_previews_hint">Tap a page to go to it</string>
+    <string name="solina_desktop_previews_page">Page %1$d</string>
+    <string name="solina_desktop_previews_current">Current</string>
+    <string name="solina_desktop_previews_close">Close</string>
+    <string name="solina_desktop_previews_unavailable">Home screen is not available right now</string>
     <string name="drawer_dock_rise_factor_label">Dock Rise Height on Swipe</string>
     <string name="drawer_cascade_stagger_label">Row Cascade Wave Intensity</string>
     <string name="drawer_icon_scale_bloom_label">Icon Scale Bloom Effect</string>

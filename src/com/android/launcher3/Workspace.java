@@ -210,6 +210,12 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
     @Thunk
     boolean mDeferRemoveExtraEmptyScreen = false;
 
+    // Solina (Supernova borrow batch 9): screen id of the blank page created in
+    // front of the first page while dragging with infinite scrolling on, or -1
+    // when no such page exists. It is only persisted when an item is dropped on
+    // it (see acceptDrop); otherwise the usual empty-screen strip removes it.
+    private int mFrontPageCreatedForDragId = -1;
+
     /**
      * CellInfo for the cell that is currently being dragged
      */
@@ -598,6 +604,7 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
         }
         mDragInfo = null;
         mDragSourceInternal = null;
+        mFrontPageCreatedForDragId = -1;
     }
 
     /**
@@ -802,6 +809,42 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
                 insertNewWorkspaceScreen(extraEmptyPageId);
             }
         });
+    }
+
+    /**
+     * Solina (Supernova borrow batch 9): with infinite scrolling on, dragging an item to the
+     * leading edge of the first page creates a new blank page in front of it, so the item can
+     * be dropped there (Nova-style). The page gets a real screen id but is deliberately not
+     * persisted here: if nothing lands on it, the usual empty-screen strip after the drag
+     * removes it again; acceptDrop persists the screen order when an item does land on it.
+     * Two-panel home is skipped because inserting a single page would break page pairing.
+     */
+    private void maybeCreateFrontPageOnDrag(DragObject d) {
+        if (mFrontPageCreatedForDragId != -1
+                || !mPreferenceManger.getInfiniteScrolling().get()
+                || isTwoPanelEnabled()
+                || mLauncher.isWorkspaceLoading()
+                || getNextPage() != 0
+                || getPageCount() < 1) {
+            return;
+        }
+        CellLayout firstPage = (CellLayout) getPageAt(0);
+        if (firstPage.getShortcutsAndWidgets().getChildCount() == 0) {
+            return;
+        }
+        float[] xy = new float[] { d.x, d.y };
+        mLauncher.getDragLayer().getDescendantCoordRelativeToSelf(this, xy, true);
+        int edgeDistance = mIsRtl ? getWidth() - (int) xy[0] : (int) xy[0];
+        if (edgeDistance > Utilities.dpToPx(48)) {
+            return;
+        }
+        int newScreenId = LauncherAppState.getInstance(getContext())
+                .getModel().getModelDbController().getNewScreenId();
+        while (mWorkspaceScreens.containsKey(newScreenId)) {
+            newScreenId++;
+        }
+        insertNewWorkspaceScreen(newScreenId, 0);
+        mFrontPageCreatedForDragId = newScreenId;
     }
 
 
@@ -2355,6 +2398,10 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
         int screenId = getCellLayoutId(dropTargetLayout);
         if (Workspace.EXTRA_EMPTY_SCREEN_IDS.contains(screenId)) {
             commitExtraEmptyScreens();
+        } else if (screenId == mFrontPageCreatedForDragId) {
+            // Solina (Supernova borrow batch 9): an item landed on the blank front page
+            // created by dragging to the first page's edge, so it becomes permanent.
+            persistCurrentScreenOrderSync();
         }
 
         return true;
@@ -2774,7 +2821,12 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
             LauncherAppWidgetHostView hostView, CellLayout cellLayout, boolean force) {
         AppWidgetProviderInfo pInfo = hostView.getAppWidgetInfo();
         boolean shouldResize = (pInfo.resizeMode != AppWidgetProviderInfo.RESIZE_NONE) || force;
-        if (pInfo != null && shouldResize && !options.isAccessibleDrag) {
+        // Solina (Supernova borrow batch 9): a locked desktop cannot be resized; the resize
+        // frame is only reachable after a drag, which the lock already blocks, but an
+        // accessible drag path could still reach it, so guard here as well.
+        boolean lockHomeScreen = PreferenceCacheExtensionsKt.firstCached(
+                mPreferenceManager2.getLockHomeScreen());
+        if (pInfo != null && shouldResize && !options.isAccessibleDrag && !lockHomeScreen) {
             return () -> {
                 if (!isPageInTransition()) {
                     AppWidgetResizeFrame.showForWidget(hostView, cellLayout);
@@ -3049,6 +3101,8 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
                 }
             }
         }
+
+        maybeCreateFrontPageOnDrag(d);
     }
 
     protected void manageReorderOnDragOver(DragObject d, float targetCellDistance,

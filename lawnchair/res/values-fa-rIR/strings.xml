@@ -942,6 +942,13 @@ Solina Launcher فعالیت‌های شما را زیر نظر نمی‌گیر�
     <string name="app_lock_filter_locked">قفل‌شده‌ها</string>
     <string name="developer_credit_subtitle">توسعه‌دهنده: Solina • t.me/N2Solina</string>
     <string name="solina_telegram_channel">تلگرام توسعه‌دهنده (t.me/N2Solina)</string>
+    <string name="solina_desktop_previews">پیش‌نمایش دسکتاپ</string>
+    <string name="solina_desktop_previews_description">دیدن همهٔ صفحه‌های خانه و پرش به یکی از آن‌ها</string>
+    <string name="solina_desktop_previews_hint">برای رفتن به یک صفحه روی آن بزنید</string>
+    <string name="solina_desktop_previews_page">صفحهٔ %1$d</string>
+    <string name="solina_desktop_previews_current">فعلی</string>
+    <string name="solina_desktop_previews_close">بستن</string>
+    <string name="solina_desktop_previews_unavailable">صفحهٔ اصلی در حال حاضر در دسترس نیست</string>
     <string name="drawer_open_animation_heading">انیمیشن باز شدن کشو و تغییر شکل داک</string>
     <string name="drawer_open_animation_style_label">سبک انیمیشن باز شدن (هنگام فعال بودن داک)</string>
     <string name="drawer_anim_style_dock_morph">تغییر شکل داک به پیشنهادها و برنامه‌ها</string>
