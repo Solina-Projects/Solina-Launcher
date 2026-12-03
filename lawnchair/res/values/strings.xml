@@ -464,6 +464,14 @@
     <string name="theme_dark">Dark</string>
     <string name="theme_system_default">System</string>
     <string name="theme_follow_wallpaper">Match wallpaper</string>
+    <string name="theme_auto_sun">Sunrise / sunset</string>
+    <string name="theme_auto_sun_times">Sunrise %1$s · Sunset %2$s</string>
+    <string name="theme_auto_sun_times_approximate">Sunrise %1$s · Sunset %2$s (approximate)</string>
+    <string name="theme_auto_sun_location_needed">Location is needed for exact sunrise and sunset times. Until then, 06:00–18:00 is used.</string>
+    <string name="theme_auto_sun_location_denied">Location permission was denied, so approximate times (06:00–18:00) are used. You can allow it from the app settings.</string>
+    <string name="theme_auto_sun_allow_location">Allow location</string>
+    <string name="theme_auto_sun_open_settings">Open app settings</string>
+    <string name="theme_auto_sun_location_saved">Using your device location</string>
 
     <!-- Color style -->
     <string name="color_style_label">Color style</string>
