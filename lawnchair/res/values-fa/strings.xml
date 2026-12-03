@@ -884,8 +884,10 @@ Solina Launcher فعالیت‌های شما را زیر نظر نمی‌گیر�
     <string name="settings_colorful_icons_desc">استفاده از پس‌زمینه کپسولی رنگی برای آیکون‌های تنظیمات به‌جای آیکون‌های تک‌رنگ</string>
     <string name="settings_stepper_sliders_label">دکمه‌های تنظیم دقیق (+ و -) برای اسلایدرها</string>
     <string name="settings_stepper_sliders_desc">نمایش دکمه‌های گام‌به‌گام کنار نوارهای لغزنده برای تغییر دقیق مقادیر</string>
-    <string name="home_show_live_preview_label">پیش‌نمایش زنده در تنظیمات صفحه اصلی</string>
-    <string name="home_show_live_preview_desc">نمایش پیش‌نمایش آنی صفحه اصلی در بالای تنظیمات صفحه اصلی</string>
+    <string name="live_previews_in_settings_label">پیش‌نمایش زنده در تنظیمات</string>
+    <string name="live_previews_in_settings_desc">نمایش پیش‌نمایش زنده صفحه اصلی و دراور هنگام تغییر تنظیمات</string>
+    <string name="home_live_preview_label">پیش‌نمایش صفحه اصلی</string>
+    <string name="drawer_live_preview_label">پیش‌نمایش دراور</string>
     <string name="settings_search_placeholder">جست‌وجو در تنظیمات سولینا…</string>
     <string name="settings_search_no_results">بخشی با این عبارت یافت نشد</string>
     <string name="settings_quick_status_grid">شبکه %1$d×%2$d</string>

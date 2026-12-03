@@ -21,27 +21,14 @@ import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.GraphicsLayerScope
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
@@ -83,52 +70,53 @@ fun HomeScrollEffectPreview(
     val width = pageWidthPx.toFloat()
     val clampedIntensity = intensity.coerceIn(0.4f, 1.6f)
 
-    Column(modifier = modifier) {
-        Text(
-            text = stringResource(id = R.string.workspace_transition_preview_label),
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(bottom = 8.dp),
-        )
-        Box(
+    // The miniature pages and the frame are shared with the home and drawer
+    // live previews (LivePreviewShared.kt); only the scroll-effect transform
+    // math below is specific to this preview.
+    LivePreviewFrame(
+        label = stringResource(id = R.string.workspace_transition_preview_label),
+        modifier = modifier,
+        contentModifier = Modifier.height(200.dp),
+    ) {
+        // Page A: the page leaving to the left (p goes 0 -> 1).
+        MiniHomePageContent(
+            columns = 4,
+            rows = 3,
+            iconSize = 26.dp,
+            showLabels = true,
+            pageIndex = 0,
             modifier = Modifier
-                .fillMaxWidth()
-                .height(200.dp)
-                .clip(RoundedCornerShape(28.dp))
-                .background(MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.6f)),
-        ) {
-            // Page A: the page leaving to the left (p goes 0 -> 1).
-            MiniHomePage(
-                pageIndex = 0,
-                modifier = Modifier
-                    .fillMaxSize()
-                    .onSizeChanged { pageWidthPx = it.width }
-                    .graphicsLayer {
-                        applyHomeScrollEffect(
-                            effect = activeEffect,
-                            p = t,
-                            pageWidth = width,
-                            intensity = clampedIntensity,
-                            density = density,
-                        )
-                    },
-            )
-            // Page B: the page entering from the right (p goes -1 -> 0), drawn on top.
-            MiniHomePage(
-                pageIndex = 1,
-                modifier = Modifier
-                    .fillMaxSize()
-                    .graphicsLayer {
-                        applyHomeScrollEffect(
-                            effect = activeEffect,
-                            p = t - 1f,
-                            pageWidth = width,
-                            intensity = clampedIntensity,
-                            density = density,
-                        )
-                    },
-            )
-        }
+                .fillMaxSize()
+                .onSizeChanged { pageWidthPx = it.width }
+                .graphicsLayer {
+                    applyHomeScrollEffect(
+                        effect = activeEffect,
+                        p = t,
+                        pageWidth = width,
+                        intensity = clampedIntensity,
+                        density = density,
+                    )
+                },
+        )
+        // Page B: the page entering from the right (p goes -1 -> 0), drawn on top.
+        MiniHomePageContent(
+            columns = 4,
+            rows = 3,
+            iconSize = 26.dp,
+            showLabels = true,
+            pageIndex = 1,
+            modifier = Modifier
+                .fillMaxSize()
+                .graphicsLayer {
+                    applyHomeScrollEffect(
+                        effect = activeEffect,
+                        p = t - 1f,
+                        pageWidth = width,
+                        intensity = clampedIntensity,
+                        density = density,
+                    )
+                },
+        )
     }
 }
 
@@ -255,84 +243,6 @@ private fun GraphicsLayerScope.applyHomeScrollEffect(
             scaleX = scale
             scaleY = scale
             alpha = (1f - 0.20f * absP).coerceIn(0.5f, 1f)
-        }
-    }
-}
-
-@Composable
-private fun MiniHomePage(
-    pageIndex: Int,
-    modifier: Modifier = Modifier,
-) {
-    val colors = MaterialTheme.colorScheme
-    val tileColors = listOf(
-        colors.primary,
-        colors.secondary,
-        colors.tertiary,
-        colors.primaryContainer,
-        colors.secondaryContainer,
-        colors.tertiaryContainer,
-    )
-    Column(
-        modifier = modifier.padding(14.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
-    ) {
-        // Fake widget card.
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(40.dp)
-                .clip(RoundedCornerShape(14.dp))
-                .background(colors.primaryContainer.copy(alpha = 0.85f)),
-        ) {
-            Row(
-                modifier = Modifier
-                    .align(Alignment.CenterStart)
-                    .padding(horizontal = 12.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(14.dp)
-                        .clip(RoundedCornerShape(7.dp))
-                        .background(colors.primary),
-                )
-                Box(
-                    modifier = Modifier
-                        .size(width = 64.dp, height = 6.dp)
-                        .clip(RoundedCornerShape(3.dp))
-                        .background(colors.onPrimaryContainer.copy(alpha = 0.55f)),
-                )
-            }
-        }
-        // Fake icon grid: 3 rows x 4 columns.
-        repeat(3) { row ->
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceEvenly,
-            ) {
-                repeat(4) { col ->
-                    val index = pageIndex * 12 + row * 4 + col
-                    Column(
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(4.dp),
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .size(26.dp)
-                                .clip(RoundedCornerShape(9.dp))
-                                .background(tileColors[index % tileColors.size]),
-                        )
-                        Box(
-                            modifier = Modifier
-                                .size(width = 16.dp, height = 3.dp)
-                                .clip(RoundedCornerShape(2.dp))
-                                .background(colors.onSurface.copy(alpha = 0.35f)),
-                        )
-                    }
-                }
-            }
         }
     }
 }

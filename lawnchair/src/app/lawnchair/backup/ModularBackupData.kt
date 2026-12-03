@@ -89,7 +89,7 @@ internal object ModularBackupData {
         "status_bar_clock",
         "dark_status_bar",
         "show_top_shadow",
-        "pref_homePreferencesShowLivePreview",
+        "pref_livePreviewsInSettings",
         "pref_popupSurfaceStyle",
         "pref_popupCornerRadiusDp",
         "pref_popupBgOpacity",

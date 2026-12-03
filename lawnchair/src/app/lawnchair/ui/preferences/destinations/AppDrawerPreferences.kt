@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
@@ -42,6 +43,7 @@ import app.lawnchair.preferences.preferenceManager
 import app.lawnchair.preferences2.preferenceManager2
 import app.lawnchair.ui.preferences.LocalIsExpandedScreen
 import app.lawnchair.ui.preferences.components.AppDrawerHapticFeedbackPreference
+import app.lawnchair.ui.preferences.components.DrawerLivePreview
 import app.lawnchair.ui.preferences.components.NavigationActionPreference
 import app.lawnchair.ui.preferences.components.colorpreference.ColorPreference
 import app.lawnchair.ui.preferences.components.controls.ListPreference
@@ -115,6 +117,27 @@ fun AppDrawerPreferences(
         backArrowVisible = !LocalIsExpandedScreen.current,
         modifier = modifier,
     ) {
+        // Live drawer preview (batch 8): reads the same preferences the
+        // settings below write, so it updates as the user changes them.
+        val showLivePreview = prefs.livePreviewsInSettings.getAdapter().state.value
+        val drawerListValue = prefs.drawerList.getAdapter().state.value
+        val drawerColumnsValue by prefs2.drawerColumns.getAdapter()
+        val drawerIconSizeFactorValue by prefs2.drawerIconSizeFactor.getAdapter()
+        val showDrawerLabelsValue = prefs2.showIconLabelsInDrawer.getAdapter().state.value
+        val drawerTabsValue = prefs.drawerTabsEnabled.getAdapter().state.value
+        val drawerCategoryBarValue = prefs.drawerShowCategoryBar.getAdapter().state.value
+        ExpandAndShrink(visible = showLivePreview) {
+            DrawerLivePreview(
+                isClassicGrid = drawerListValue,
+                columns = drawerColumnsValue,
+                iconSizeFactor = drawerIconSizeFactorValue,
+                showLabels = showDrawerLabelsValue,
+                tabsEnabled = drawerTabsValue,
+                showCategoryBar = drawerCategoryBarValue,
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+            )
+        }
+
         val drawerListAdapter = prefs.drawerList.getAdapter()
         Column {
             DrawerLayoutPreference(drawerListAdapter)

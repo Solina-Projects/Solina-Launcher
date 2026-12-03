@@ -125,9 +125,9 @@ fun GeneralPreferences(modifier: Modifier = Modifier) {
                 description = stringResource(id = R.string.settings_stepper_sliders_desc),
             )
             SwitchPreference(
-                adapter = prefs.homePreferencesShowLivePreview.getAdapter(),
-                label = stringResource(id = R.string.home_show_live_preview_label),
-                description = stringResource(id = R.string.home_show_live_preview_desc),
+                adapter = prefs.livePreviewsInSettings.getAdapter(),
+                label = stringResource(id = R.string.live_previews_in_settings_label),
+                description = stringResource(id = R.string.live_previews_in_settings_desc),
             )
         }
         PreferenceGroup(heading = stringResource(id = R.string.regional_settings)) {

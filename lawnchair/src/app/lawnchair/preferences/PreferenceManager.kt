@@ -213,7 +213,11 @@ class PreferenceManager @Inject constructor(
     val settingsSearchBarEnabled = BoolPref("pref_settingsSearchBarEnabled", true)
     val settingsColorfulIcons = BoolPref("pref_settingsColorfulIcons", true)
     val settingsStepperSliders = BoolPref("pref_settingsStepperSliders", true)
-    val homePreferencesShowLivePreview = BoolPref("pref_homePreferencesShowLivePreview", true)
+
+    // Solina live previews (Supernova borrow batch 8): one master switch
+    // (default on) that shows/hides the live home, drawer and scroll-effect
+    // previews inside Settings. Generalizes batch 1's home-only switch.
+    val livePreviewsInSettings = BoolPref("pref_livePreviewsInSettings", true)
     val qsbSurfaceStyle = StringPref("pref_qsbSurfaceStyle", "neon_border", recreate)
     val qsbShowHintText = BoolPref("pref_qsbShowHintText", false, recreate)
     val qsbEndIconPillBg = BoolPref("pref_qsbEndIconPillBg", false, recreate)

@@ -53,6 +53,7 @@ import app.lawnchair.ui.preferences.components.DummyLauncherLayout
 import app.lawnchair.ui.preferences.components.FeedPreference
 import app.lawnchair.ui.preferences.components.GestureHandlerPreference
 import app.lawnchair.ui.preferences.components.HomeLayoutSettings
+import app.lawnchair.ui.preferences.components.HomeLivePreview
 import app.lawnchair.ui.preferences.components.HomeScrollEffectPreview
 import app.lawnchair.ui.preferences.components.NavigationActionPreference
 import app.lawnchair.ui.preferences.components.OverlayHandlerPreference
@@ -102,6 +103,23 @@ fun HomeScreenPreferences(
 
         if (showDeckLayout) {
             HomeLayoutSettings()
+        }
+
+        // Live home preview (batch 8): reads the same preferences the
+        // settings below write, so it updates as the user changes them.
+        val showLivePreview = prefs.livePreviewsInSettings.getAdapter().state.value
+        val homeColumns by prefs.workspaceColumns.getAdapter()
+        val homeRows by prefs.workspaceRows.getAdapter()
+        val homeIconSizeFactor by prefs2.homeIconSizeFactor.getAdapter()
+        val showHomeLabels = prefs2.showIconLabelsOnHomeScreen.getAdapter().state.value
+        ExpandAndShrink(visible = showLivePreview) {
+            HomeLivePreview(
+                columns = homeColumns,
+                rows = homeRows,
+                iconSizeFactor = homeIconSizeFactor,
+                showLabels = showHomeLabels,
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+            )
         }
 
         PreferenceGroup(heading = stringResource(id = R.string.general_label)) {
@@ -215,7 +233,6 @@ fun HomeScreenPreferences(
         }
         val pageTransitionAdapter = prefs.workspacePageTransition.getAdapter()
         val transitionIntensityAdapter = prefs.workspaceTransitionIntensity.getAdapter()
-        val showLivePreview = prefs.homePreferencesShowLivePreview.getAdapter().state.value
         val solinaMotionEnabled = prefs.solimaMotion.getAdapter().state.value
         PreferenceGroup(heading = stringResource(R.string.style)) {
             HomeScreenTextColorPreference()

@@ -1242,8 +1242,10 @@
     <string name="settings_colorful_icons_desc">Use modern tinted icon badges in Settings instead of monochrome icons</string>
     <string name="settings_stepper_sliders_label">Precision slider stepper buttons</string>
     <string name="settings_stepper_sliders_desc">Show + and - buttons on sliders for exact step-by-step adjustments</string>
-    <string name="home_show_live_preview_label">Live home screen preview</string>
-    <string name="home_show_live_preview_desc">Show real-time interactive workspace preview in Home Screen settings</string>
+    <string name="live_previews_in_settings_label">Live previews in Settings</string>
+    <string name="live_previews_in_settings_desc">Show live previews of the home screen and app drawer while you change settings</string>
+    <string name="home_live_preview_label">Home preview</string>
+    <string name="drawer_live_preview_label">Drawer preview</string>
     <string name="settings_search_placeholder">Search in Solina settings…</string>
     <string name="settings_search_no_results">No matching settings section found</string>
     <string name="settings_quick_status_grid">Grid %1$d×%2$d</string>
