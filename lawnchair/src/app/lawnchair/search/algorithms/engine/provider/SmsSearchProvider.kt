@@ -143,9 +143,7 @@ object SmsSearchProvider : SearchProvider, SearchPermission {
         }
     }
 
-    companion object {
-        private const val TAG = "SmsSearchProvider"
-        private const val MAX_ROWS_SCANNED = 200
-        private const val MAX_SNIPPET_LENGTH = 80
-    }
+    private const val TAG = "SmsSearchProvider"
+    private const val MAX_ROWS_SCANNED = 200
+    private const val MAX_SNIPPET_LENGTH = 80
 }
