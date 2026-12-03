@@ -236,6 +236,11 @@ class PreferenceManager @Inject constructor(
     // Solina motion: master switch for the d3motion-inspired animations
     // (icon press spring, folder icon stagger, drawer icon stagger, theme switch).
     val solimaMotion = BoolPref("pref_solimaMotion", true, recreate)
+
+    // Solina Feed: built-in card feed page on the left of the first home page.
+    // Off by default (opt-in); enabling recreates the launcher so the overlay
+    // manager switches from the Google feed to the in-process Solina feed.
+    val solinaFeedEnabled = BoolPref("pref_solinaFeedEnabled", false, recreate)
     val drawerDockRiseFactor = FloatPref("pref_drawerDockRiseFactor", 0.56f, recreate)
     val drawerCascadeStaggerFactor = FloatPref("pref_drawerCascadeStaggerFactor", 1.0f, recreate)
     val drawerIconScaleBloom = BoolPref("pref_drawerIconScaleBloom", true, recreate)

@@ -27,8 +27,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -38,6 +40,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import app.lawnchair.LawnchairApp
 import app.lawnchair.data.iconoverride.IconOverrideRepository
+import app.lawnchair.feed.FeedCardType
+import app.lawnchair.feed.SolinaFeedStore
 import app.lawnchair.nexuslauncher.OverlayCallbackImpl
 import app.lawnchair.preferences.getAdapter
 import app.lawnchair.preferences.preferenceManager
@@ -135,15 +139,58 @@ fun HomeScreenPreferences(
         }
         val feedAvailable = OverlayCallbackImpl.minusOneAvailable(LocalContext.current)
         val enableFeedAdapter = prefs2.enableFeed.getAdapter()
+        val solinaFeedAdapter = prefs.solinaFeedEnabled.getAdapter()
+        val solinaFeedEnabled = solinaFeedAdapter.state.value
         PreferenceGroup(heading = stringResource(id = R.string.minus_one)) {
             SwitchPreference(
                 adapter = enableFeedAdapter,
                 label = stringResource(id = R.string.minus_one_enable),
                 description = if (feedAvailable) null else stringResource(id = R.string.minus_one_unavailable),
-                enabled = feedAvailable,
+                enabled = feedAvailable && !solinaFeedEnabled,
             )
-            ExpandAndShrink(visible = feedAvailable && enableFeedAdapter.state.value) {
+            ExpandAndShrink(visible = feedAvailable && enableFeedAdapter.state.value && !solinaFeedEnabled) {
                 FeedPreference()
+            }
+            SwitchPreference(
+                adapter = solinaFeedAdapter,
+                label = stringResource(id = R.string.solina_feed_enable),
+                description = stringResource(id = R.string.solina_feed_enable_description),
+            )
+            ExpandAndShrink(visible = solinaFeedEnabled) {
+                var feedCards by remember(solinaFeedEnabled) {
+                    mutableStateOf(SolinaFeedStore.load(context))
+                }
+                val cardEnabled = { type: FeedCardType ->
+                    feedCards.find { it.type == type }?.enabled == true
+                }
+                val onCardToggle = { type: FeedCardType, enabled: Boolean ->
+                    SolinaFeedStore.setEnabled(context, type, enabled)
+                    feedCards = SolinaFeedStore.load(context)
+                }
+                SwitchPreference(
+                    checked = cardEnabled(FeedCardType.CALENDAR),
+                    onCheckedChange = { onCardToggle(FeedCardType.CALENDAR, it) },
+                    label = stringResource(id = R.string.solina_feed_card_calendar),
+                    description = stringResource(id = R.string.solina_feed_card_calendar_description),
+                )
+                SwitchPreference(
+                    checked = cardEnabled(FeedCardType.MEDIA),
+                    onCheckedChange = { onCardToggle(FeedCardType.MEDIA, it) },
+                    label = stringResource(id = R.string.solina_feed_card_media),
+                    description = stringResource(id = R.string.solina_feed_card_media_description),
+                )
+                SwitchPreference(
+                    checked = cardEnabled(FeedCardType.CONTACTS),
+                    onCheckedChange = { onCardToggle(FeedCardType.CONTACTS, it) },
+                    label = stringResource(id = R.string.solina_feed_card_contacts),
+                    description = stringResource(id = R.string.solina_feed_card_contacts_description),
+                )
+                SwitchPreference(
+                    checked = cardEnabled(FeedCardType.CUSTOM),
+                    onCheckedChange = { onCardToggle(FeedCardType.CUSTOM, it) },
+                    label = stringResource(id = R.string.solina_feed_card_custom),
+                    description = stringResource(id = R.string.solina_feed_card_custom_description),
+                )
             }
         }
         val pageTransitionEntries = remember {

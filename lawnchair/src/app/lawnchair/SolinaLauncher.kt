@@ -35,6 +35,7 @@ import app.lawnchair.LawnchairApp.Companion.showQuickstepWarningIfNecessary
 import app.lawnchair.compat.LawnchairQuickstepCompat
 import app.lawnchair.data.AppDatabase
 import app.lawnchair.data.wallpaper.service.WallpaperService
+import app.lawnchair.feed.SolinaFeedOverlayManager
 import app.lawnchair.gestures.GestureController
 import app.lawnchair.gestures.VerticalSwipeTouchController
 import app.lawnchair.gestures.config.GestureHandlerConfig
@@ -115,6 +116,7 @@ class SolinaLauncher : QuickstepLauncher() {
     }
 
     private val defaultOverlay by unsafeLazy { OverlayCallbackImpl(this) }
+    private val solinaFeedOverlay by unsafeLazy { SolinaFeedOverlayManager(this) }
     private val prefs by unsafeLazy { PreferenceManager.getInstance(this) }
     private val preferenceManager2 by unsafeLazy { PreferenceManager2.getInstance(this) }
     private val insetsController: WindowInsetsControllerCompat by lazy {
@@ -180,10 +182,14 @@ class SolinaLauncher : QuickstepLauncher() {
         super.onCreate(savedInstanceState)
 
         prefs.launcherTheme.subscribeChanges(this, ::updateTheme)
-        prefs.feedProvider.subscribeChanges(this, defaultOverlay::reconnect)
-        preferenceManager2.enableFeed.get().distinctUntilChanged().onEach { enable ->
-            defaultOverlay.setEnableFeed(enable)
-        }.launchIn(scope = lifecycleScope)
+        // Solina Feed replaces the Google feed overlay; when it is on, the
+        // Google overlay is never created, so its subscriptions stay off too.
+        if (!prefs.solinaFeedEnabled.get()) {
+            prefs.feedProvider.subscribeChanges(this, defaultOverlay::reconnect)
+            preferenceManager2.enableFeed.get().distinctUntilChanged().onEach { enable ->
+                defaultOverlay.setEnableFeed(enable)
+            }.launchIn(scope = lifecycleScope)
+        }
         launcher.stateManager.addStateListener(clearSearchStateListener)
 
         if (prefs.autoLaunchRoot.get()) {
@@ -523,7 +529,8 @@ class SolinaLauncher : QuickstepLauncher() {
         SmartspacerClient.close()
     }
 
-    override fun getDefaultOverlay(): LauncherOverlayManager = defaultOverlay
+    override fun getDefaultOverlay(): LauncherOverlayManager =
+        if (prefs.solinaFeedEnabled.get()) solinaFeedOverlay else defaultOverlay
 
     fun recreateIfNotScheduled() {
         if (sRestartFlags == 0) {

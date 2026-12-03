@@ -1524,8 +1524,10 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
             return false;
         }
         // LC-Note: The side before the first page belongs to the feed while it is on.
+        // Solina Feed uses the same side; it also blocks wrapping past the first page.
         return getPageAtEnd(maxEnd) != 0
-                || !PreferenceCacheExtensionsKt.firstCached(mPreferenceManager2.getEnableFeed());
+                || (!PreferenceCacheExtensionsKt.firstCached(mPreferenceManager2.getEnableFeed())
+                && !mPreferenceManger.getSolinaFeedEnabled().get());
     }
 
     @Override
