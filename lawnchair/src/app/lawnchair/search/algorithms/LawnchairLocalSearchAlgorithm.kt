@@ -20,6 +20,7 @@ import app.lawnchair.search.algorithms.engine.SearchResult
 import app.lawnchair.search.algorithms.engine.SearchSettingsSectionBuilder
 import app.lawnchair.search.algorithms.engine.SectionBuilder
 import app.lawnchair.search.algorithms.engine.SettingsSectionBuilder
+import app.lawnchair.search.algorithms.engine.SmsSectionBuilder
 import app.lawnchair.search.algorithms.engine.WebSuggestionsSectionBuilder
 import app.lawnchair.search.algorithms.engine.provider.CalculatorSearchProvider
 import app.lawnchair.search.algorithms.engine.provider.ContactsSearchProvider
@@ -27,6 +28,7 @@ import app.lawnchair.search.algorithms.engine.provider.FileSearchProvider
 import app.lawnchair.search.algorithms.engine.provider.HistorySearchProvider
 import app.lawnchair.search.algorithms.engine.provider.SettingsSearchProvider
 import app.lawnchair.search.algorithms.engine.provider.ShortcutSearchProvider
+import app.lawnchair.search.algorithms.engine.provider.SmsSearchProvider
 import app.lawnchair.search.algorithms.engine.provider.apps.AppSearchProvider
 import app.lawnchair.search.algorithms.engine.provider.web.CustomWebSearchProvider
 import app.lawnchair.search.algorithms.engine.provider.web.WebSuggestionProvider
@@ -62,6 +64,7 @@ class LawnchairLocalSearchAlgorithm(context: Context) : LawnchairSearchAlgorithm
         SettingsSearchProvider,
         FileSearchProvider,
         ContactsSearchProvider,
+        SmsSearchProvider,
         WebSuggestionProvider,
     )
 
@@ -197,11 +200,12 @@ class LawnchairLocalSearchAlgorithm(context: Context) : LawnchairSearchAlgorithm
     private val sectionBuilders: List<SectionBuilder> = listOf(
         AppsAndShortcutsSectionBuilder,
         CalculationSectionBuilder,
-        WebSuggestionsSectionBuilder,
         ContactsSectionBuilder,
+        SmsSectionBuilder,
         FilesSectionBuilder,
         SettingsSectionBuilder,
         HistorySectionBuilder,
+        WebSuggestionsSectionBuilder,
         ActionsSectionBuilder,
         EmptyStateSectionBuilder,
         SearchSettingsSectionBuilder,

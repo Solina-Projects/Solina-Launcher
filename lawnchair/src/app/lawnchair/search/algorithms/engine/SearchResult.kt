@@ -7,6 +7,7 @@ import app.lawnchair.search.algorithms.data.ContactInfo
 import app.lawnchair.search.algorithms.data.IFileInfo
 import app.lawnchair.search.algorithms.data.RecentKeyword
 import app.lawnchair.search.algorithms.data.SettingInfo
+import app.lawnchair.search.algorithms.data.SmsInfo
 import com.android.launcher3.model.data.AppInfo
 
 /**
@@ -16,6 +17,7 @@ import com.android.launcher3.model.data.AppInfo
 sealed interface SearchResult {
     data class App(val data: AppInfo) : SearchResult
     data class Contact(val data: ContactInfo) : SearchResult
+    data class Sms(val data: SmsInfo) : SearchResult
     data class File(val data: IFileInfo) : SearchResult
     data class Setting(val data: SettingInfo) : SearchResult
     data class Shortcut(val data: ShortcutInfo) : SearchResult

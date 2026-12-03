@@ -150,7 +150,8 @@ class PreferenceManager @Inject constructor(
     // TODO REMOVE
     val deviceSearch = BoolPref("device_search", false, recreate)
     val searchResultShortcuts = BoolPref("pref_searchResultShortcuts", false)
-    val searchResultPeople = BoolPref("pref_searchResultPeople", true, recreate)
+    val searchResultPeople = BoolPref("pref_searchResultPeople", false, recreate)
+    val searchResultSms = BoolPref("pref_searchResultSms", false, recreate)
     val searchResultPixelTips = BoolPref("pref_searchResultPixelTips", false)
     val searchResultSettings = BoolPref("pref_searchResultSettings", false)
     val searchResultCalculator = BoolPref("pref_searchResultCalculator", false)
@@ -160,7 +161,7 @@ class PreferenceManager @Inject constructor(
     val searchResultAllFiles = BoolPref("pref_searchResultAllFiles", false, recreate)
     val searchResultAudio = BoolPref("pref_searchResultAudio", false, recreate)
     val searchResultVisualMedia = BoolPref("pref_searchResultVisualMedia", false, recreate)
-    val searchResultStartPageSuggestion = BoolPref("pref_searchResultStartPageSuggestion", true, recreate)
+    val searchResultStartPageSuggestion = BoolPref("pref_searchResultStartPageSuggestion", false, recreate)
     val searchResultSettingsEntry = BoolPref("pref_searchResultSettingsEntry", true, recreate)
     val searchResulRecentSuggestion = BoolPref("pref_searchResultRecentSuggestion", false, recreate)
 

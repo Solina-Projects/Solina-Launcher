@@ -40,6 +40,25 @@ data object ContactsSectionBuilder : SectionBuilder {
     }
 }
 
+data object SmsSectionBuilder : SectionBuilder {
+    override fun build(
+        context: Context,
+        factory: SearchTargetFactory,
+        results: List<SearchResult>,
+    ): List<SearchTargetCompat> {
+        val messages = results.filterIsInstance<SearchResult.Sms>()
+        if (messages.isEmpty()) {
+            return emptyList()
+        }
+
+        val targets = mutableListOf<SearchTargetCompat>()
+        targets.add(factory.createHeaderTarget(context.getString(R.string.all_apps_search_result_sms_from_device)))
+        targets.addAll(messages.map { factory.createSmsTarget(it.data) })
+        targets.add(factory.createHeaderTarget(SPACE))
+        return targets
+    }
+}
+
 data object FilesSectionBuilder : SectionBuilder {
     override fun build(
         context: Context,

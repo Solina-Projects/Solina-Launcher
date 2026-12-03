@@ -1023,6 +1023,7 @@
 
     <string name="all_apps_search_result_suggestions">From the web</string>
     <string name="all_apps_search_result_contacts_from_device">Contacts from device</string>
+    <string name="all_apps_search_result_sms_from_device">Messages from device</string>
     <string name="all_apps_search_result_files">Files from device</string>
     <string name="all_apps_search_result_settings_entry_from_device">Settings from device</string>
 
@@ -1076,6 +1077,7 @@
     <string name="search_pref_result_apps_and_shortcuts_title">Apps and shortcuts</string>
     <string name="search_pref_result_shortcuts_title">App shortcuts</string>
     <string name="search_pref_result_people_title">People</string>
+    <string name="search_pref_result_sms_title">Messages</string>
     <string name="search_pref_result_tips_title">Solina tips</string>
     <string name="search_pref_result_settings_title">Android settings</string>
     <string name="search_pref_result_files_title">Files</string>
@@ -1095,12 +1097,14 @@
 
     <string name="search_pref_result_files_description">Media, files, and more</string>
     <string name="search_pref_result_contacts_description">Contacts and more</string>
+    <string name="search_pref_result_sms_description">SMS messages and more</string>
     <string name="search_pref_result_web_provider_description">Via <xliff:g id="web_search_provider">%1$s</xliff:g>
     </string>
 
     <!-- Maximum xyz for each search result type -->
     <string name="max_apps_result_count_title">Maximum number of apps</string>
     <string name="max_people_result_count_title">Maximum number of people</string>
+    <string name="max_sms_result_count_title">Maximum number of messages</string>
     <string name="max_file_result_count_title">Maximum number of files</string>
     <string name="max_settings_entry_result_count_title">Maximum number of settings</string>
     <string name="max_recent_result_count_title">Maximum items for search history</string>
@@ -1114,6 +1118,10 @@
 
     <string name="warn_contact_permission_title">Contacts permission needed</string>
     <string name="warn_contact_permission_content">To search for contacts, grant contacts and phone permissions to <xliff:g id="name" example="My App">%1$s</xliff:g>
+    </string>
+
+    <string name="warn_sms_permission_title">SMS permission needed</string>
+    <string name="warn_sms_permission_content">To search SMS messages, grant SMS permission to <xliff:g id="name" example="My App">%1$s</xliff:g>
     </string>
 
     <string name="permissions_music_audio">Music and audio access needed</string>

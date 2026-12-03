@@ -222,6 +222,18 @@ private fun LocalSearchSettings(
             navController.navigate(SearchProviderPreference(SearchProviderId.CONTACTS))
         },
     )
+    val smsAdapter = prefs.searchResultSms.getAdapter()
+    val smsEnabled = rememberPermissionState(android.Manifest.permission.READ_SMS).status.isGranted
+    TwoTargetSwitchPreference(
+        checked = smsEnabled && smsAdapter.state.value,
+        onCheckedChange = smsAdapter::onChange,
+        switchEnabled = smsEnabled,
+        label = stringResource(id = R.string.search_pref_result_sms_title),
+        description = stringResource(id = R.string.search_pref_result_sms_description),
+        onClick = {
+            navController.navigate(SearchProviderPreference(SearchProviderId.SMS))
+        },
+    )
     val filesAdapter = prefs.searchResultFilesToggle.getAdapter()
     val filesEnabled = remember { FileAccessManager.getInstance(context) }.hasAnyPermission.collectAsStateWithLifecycle().value
     TwoTargetSwitchPreference(

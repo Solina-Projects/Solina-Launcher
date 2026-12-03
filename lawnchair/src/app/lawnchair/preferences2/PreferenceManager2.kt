@@ -1005,6 +1005,11 @@ class PreferenceManager2 @Inject constructor(
         defaultValue = resourceProvider.getInt(R.dimen.config_default_people_max_result_count),
     )
 
+    val maxSmsResultCount = preference(
+        key = intPreferencesKey(name = "max_sms_result_count"),
+        defaultValue = resourceProvider.getInt(R.dimen.config_default_people_max_result_count),
+    )
+
     val maxWebSuggestionDelay = preference(
         key = intPreferencesKey(name = "max_web_suggestion_delay"),
         defaultValue = resourceProvider.getInt(R.dimen.config_default_max_web_suggestion_delay),

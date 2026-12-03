@@ -751,6 +751,7 @@
     <string name="all_apps_no_search_results">هیچ برنامه‌ای مطابق «<xliff:g example="Android" id="query">%1$s</xliff:g>» پیدا نشد</string>
     <string name="all_apps_search_result_suggestions">از وب</string>
     <string name="all_apps_search_result_contacts_from_device">مخاطبین دستگاه</string>
+    <string name="all_apps_search_result_sms_from_device">پیامک‌های دستگاه</string>
     <string name="all_apps_search_result_files">فایل‌های دستگاه</string>
     <string name="all_apps_search_result_settings_entry_from_device">تنظیمات دستگاه</string>
     <string name="all_apps_search_market_message">جست‌وجوی برنامه‌های بیشتر</string>
@@ -789,6 +790,7 @@
     <string name="search_pref_result_apps_and_shortcuts_title">برنامه‌ها و میان‌برها</string>
     <string name="search_pref_result_shortcuts_title">میان‌برهای برنامه</string>
     <string name="search_pref_result_people_title">افراد</string>
+    <string name="search_pref_result_sms_title">پیامک‌ها</string>
     <string name="search_pref_result_tips_title">نکته‌های Solina</string>
     <string name="search_pref_result_settings_title">تنظیمات اندروید</string>
     <string name="search_pref_result_files_title">فایل‌ها</string>
@@ -804,9 +806,11 @@
     <string name="search_pref_files_search_on">جست‌وجو در</string>
     <string name="search_pref_result_files_description">رسانه، فایل‌ها و موارد دیگر</string>
     <string name="search_pref_result_contacts_description">مخاطبین و موارد دیگر</string>
+    <string name="search_pref_result_sms_description">پیامک‌ها و موارد دیگر</string>
     <string name="search_pref_result_web_provider_description">از طریق <xliff:g id="web_search_provider">%1$s</xliff:g></string>
     <string name="max_apps_result_count_title">حداکثر تعداد برنامه‌ها</string>
     <string name="max_people_result_count_title">حداکثر تعداد افراد</string>
+    <string name="max_sms_result_count_title">حداکثر تعداد پیامک‌ها</string>
     <string name="max_file_result_count_title">حداکثر تعداد فایل‌ها</string>
     <string name="max_settings_entry_result_count_title">حداکثر تعداد تنظیمات</string>
     <string name="max_recent_result_count_title">حداکثر موارد تاریخچه جست‌وجو</string>
@@ -816,6 +820,8 @@
     <string name="missing_notification_access_desc">برای نمایش نشان‌های اعلان، اعلان‌های برنامه <xliff:g id="name" example="My App">%1$s</xliff:g> را فعال کنید</string>
     <string name="warn_contact_permission_title">مجوز مخاطبین لازم است</string>
     <string name="warn_contact_permission_content">برای جست‌وجوی مخاطبین، مجوزهای مخاطبین و تلفن را به <xliff:g id="name" example="My App">%1$s</xliff:g> بدهید</string>
+    <string name="warn_sms_permission_title">مجوز پیامک لازم است</string>
+    <string name="warn_sms_permission_content">برای جست‌وجوی پیامک‌ها، مجوز پیامک را به <xliff:g id="name" example="My App">%1$s</xliff:g> بدهید</string>
     <string name="permissions_music_audio">دسترسی به موسیقی و صدا لازم است</string>
     <string name="permissions_music_audio_description">برای جست‌وجوی موسیقی و سایر فایل‌های صوتی، <xliff:g id="name" example="My App">%1$s</xliff:g> به مجوز دسترسی به کتابخانه رسانه شما نیاز دارد</string>
     <string name="permissions_photos_videos">دسترسی به عکس‌ها و ویدیوها لازم است</string>

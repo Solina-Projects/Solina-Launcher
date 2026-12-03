@@ -219,6 +219,7 @@ internal object ModularBackupData {
         "device_search",
         "pref_searchResultShortcuts",
         "pref_searchResultPeople",
+        "pref_searchResultSms",
         "pref_searchResultPixelTips",
         "pref_searchResultSettings",
         "pref_searchResultCalculator",
