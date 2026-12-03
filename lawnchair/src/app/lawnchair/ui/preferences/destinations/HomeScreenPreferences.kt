@@ -74,6 +74,7 @@ import app.lawnchair.ui.preferences.components.layout.PreferenceGroupHeading
 import app.lawnchair.ui.preferences.components.layout.PreferenceLayout
 import app.lawnchair.ui.preferences.navigation.HomeScreenGrid
 import app.lawnchair.util.collectAsStateBlocking
+import com.android.launcher3.Launcher
 import com.android.launcher3.LauncherAppState
 import com.android.launcher3.LauncherSettings
 import com.android.launcher3.R
@@ -150,7 +151,7 @@ fun HomeScreenPreferences(
                 label = stringResource(id = R.string.solina_desktop_previews),
                 subtitle = stringResource(id = R.string.solina_desktop_previews_description),
                 onClick = {
-                    val launcher: Launcher? = Launcher.ACTIVITY_TRACKER.getCreatedContext()
+                    val launcher = Launcher.ACTIVITY_TRACKER.getCreatedContext() as? Launcher
                     if (launcher != null) {
                         SolinaDesktopPreviews.show(launcher)
                     } else {
