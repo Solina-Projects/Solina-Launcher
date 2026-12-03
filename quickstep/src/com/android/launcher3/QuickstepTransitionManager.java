@@ -356,9 +356,12 @@ public class QuickstepTransitionManager implements OnDeviceProfileChangeListener
 
         // Note that this duration is a guess as we do not know if the animation will be a
         // recents launch or not for sure until we know the opening app targets.
-        long duration = fromRecents
+        // Solina global animation speed (batch 2): the remote-animation duration is the
+        // single source of truth for the whole app-open transition; the inner animator
+        // in getOpeningWindowAnimators is scaled by the same factor.
+        long duration = SolinaMotion.scaleDuration(mLauncher, fromRecents
                 ? RECENTS_LAUNCH_DURATION
-                : APP_LAUNCH_DURATION;
+                : APP_LAUNCH_DURATION);
 
         long statusBarTransitionDelay = duration - STATUS_BAR_TRANSITION_DURATION
                 - STATUS_BAR_TRANSITION_PRE_DELAY;
@@ -756,10 +759,100 @@ public class QuickstepTransitionManager implements OnDeviceProfileChangeListener
         AnimOpenProperties prop = new AnimOpenProperties(mLauncher.getResources(), mDeviceProfile,
                 windowTargetBounds, launcherIconBounds, v, dragLayerBounds[0], dragLayerBounds[1],
                 hasSplashScreen, floatingView.isDifferentFromAppIcon());
-        int left = prop.cropCenterXStart - prop.cropWidthStart / 2;
-        int top = prop.cropCenterYStart - prop.cropHeightStart / 2;
-        int right = left + prop.cropWidthStart;
-        int bottom = top + prop.cropHeightStart;
+
+        // Solina app-open styles (batch 2). Same remote-animation machinery as the stock
+        // path; only the start values of the crop/icon props change per style, so the
+        // launch can never take a parallel path. "system" keeps the stock values below.
+        // The behavior ideas come from Supernova's 7 styles; every line here is written
+        // from scratch with standard animation math (no Supernova code).
+        String solinaStyle = SolinaMotion.getAppOpenStyle(mLauncher);
+        long launchDuration = SolinaMotion.scaleDuration(mLauncher, APP_LAUNCH_DURATION);
+        int cropCenterXStart = prop.cropCenterXStart;
+        int cropCenterYStart = prop.cropCenterYStart;
+        int cropWidthStart = prop.cropWidthStart;
+        int cropHeightStart = prop.cropHeightStart;
+        float iconAlphaStart = prop.iconAlphaStart;
+        Interpolator cropInterpolator = mOpeningInterpolator;
+        // How far the floating icon lifts off the home screen (adaptive_icon style).
+        float iconLiftPx = 0f;
+        // Extra window slide that decays to zero over the animation (slide styles).
+        float slideX = 0f;
+        float slideY = 0f;
+        // Icon center in window coordinates, used by the reveal-family styles.
+        float iconCenterX = launcherIconBounds.centerX() + dragLayerBounds[0];
+        float iconCenterY = launcherIconBounds.centerY() + dragLayerBounds[1];
+        switch (solinaStyle) {
+            case SolinaMotion.APP_OPEN_CIRCLE: {
+                // The window blooms out of a small circle centered on the icon; the
+                // floating icon stays visible and morphs with the window.
+                int size = (int) (Math.min(launcherIconBounds.width(),
+                        launcherIconBounds.height()) * 0.6f);
+                cropWidthStart = Math.max(1, size);
+                cropHeightStart = Math.max(1, size);
+                cropCenterXStart = (int) iconCenterX;
+                cropCenterYStart = (int) iconCenterY;
+                break;
+            }
+
+            case SolinaMotion.APP_OPEN_REVEAL: {
+                // Marshmallow-style circular reveal from the icon center. Unlike Circle
+                // the icon itself is hidden from the first frame and the crop grows
+                // at a steady (linear) rate.
+                int size = (int) (Math.min(launcherIconBounds.width(),
+                        launcherIconBounds.height()) * 0.6f);
+                cropWidthStart = Math.max(1, size);
+                cropHeightStart = Math.max(1, size);
+                cropCenterXStart = (int) iconCenterX;
+                cropCenterYStart = (int) iconCenterY;
+                iconAlphaStart = 0f;
+                cropInterpolator = LINEAR;
+                break;
+            }
+
+            case SolinaMotion.APP_OPEN_ADAPTIVE_ICON: {
+                // The icon lifts up and fades out fast while the window opens.
+                iconLiftPx = -32f * mLauncher.getResources().getDisplayMetrics().density;
+                break;
+            }
+
+            case SolinaMotion.APP_OPEN_ZOOM: {
+                // Jelly Bean-style zoom: the whole window starts full-size but scaled
+                // down to the icon and zooms to full screen (no crop morph).
+                cropWidthStart = prop.cropWidthEnd;
+                cropHeightStart = prop.cropHeightEnd;
+                cropCenterXStart = prop.cropCenterXEnd;
+                cropCenterYStart = prop.cropCenterYEnd;
+                break;
+            }
+
+            case SolinaMotion.APP_OPEN_SLIDE_UP: {
+                // Lollipop-style: the window rises from the bottom edge.
+                slideY = windowTargetBounds.bottom - iconCenterY;
+                break;
+            }
+
+            case SolinaMotion.APP_OPEN_SLIDE_LEFT: {
+                // The window slides in from the right edge.
+                slideX = windowTargetBounds.right - iconCenterX;
+                break;
+            }
+
+            case SolinaMotion.APP_OPEN_BLINK:
+            case SolinaMotion.APP_OPEN_SYSTEM:
+            default: {
+                break;
+            }
+        }
+        // Anonymous-class captures below need effectively-final copies.
+        final float slideXOffset = slideX;
+        final float slideYOffset = slideY;
+        final float iconLiftOffset = iconLiftPx;
+        final Interpolator cropInterpolatorFinal = cropInterpolator;
+
+        int left = cropCenterXStart - cropWidthStart / 2;
+        int top = cropCenterYStart - cropHeightStart / 2;
+        int right = left + cropWidthStart;
+        int bottom = top + cropHeightStart;
         // Set the crop here so we can calculate the corner radius below.
         crop.set(left, top, right, bottom);
 
@@ -769,7 +862,7 @@ public class QuickstepTransitionManager implements OnDeviceProfileChangeListener
 
         AnimatorSet animatorSet = new AnimatorSet();
         ValueAnimator appAnimator = ValueAnimator.ofFloat(0, 1);
-        appAnimator.setDuration(APP_LAUNCH_DURATION);
+        appAnimator.setDuration(launchDuration);
         appAnimator.setInterpolator(LINEAR);
         appAnimator.addListener(floatingView);
         appAnimator.addListener(new AnimatorListenerAdapter() {
@@ -798,12 +891,29 @@ public class QuickstepTransitionManager implements OnDeviceProfileChangeListener
             }
         });
 
-        final float initialWindowRadius = supportsRoundedCornersOnWindows(mLauncher.getResources())
-                ? Math.max(crop.width(), crop.height()) / 2f
-                : 0f;
         final float finalWindowRadius = mDeviceProfile.getDeviceProperties().isMultiWindowMode()
                 ? 0 : getWindowCornerRadius(mLauncher);
+        float initialWindowRadius;
+        if (SolinaMotion.APP_OPEN_ZOOM.equals(solinaStyle)) {
+            // Zoom starts with the full window scaled down, so it must not start as a
+            // giant circle: keep the final corner radius from the first frame.
+            initialWindowRadius = finalWindowRadius;
+        } else if (supportsRoundedCornersOnWindows(mLauncher.getResources())) {
+            initialWindowRadius = Math.max(crop.width(), crop.height()) / 2f;
+        } else {
+            initialWindowRadius = 0f;
+        }
         final float finalShadowRadius = appTargetsAreTranslucent ? 0 : mMaxShadowRadius;
+
+        // Styles where the icon gets out of the way early (lift, slide, zoom) fade it
+        // in the first third of the animation instead of the stock 50ms tail.
+        boolean iconFadesEarly = SolinaMotion.APP_OPEN_ADAPTIVE_ICON.equals(solinaStyle)
+                || SolinaMotion.APP_OPEN_SLIDE_UP.equals(solinaStyle)
+                || SolinaMotion.APP_OPEN_SLIDE_LEFT.equals(solinaStyle)
+                || SolinaMotion.APP_OPEN_ZOOM.equals(solinaStyle);
+        long iconAlphaDelay = iconFadesEarly ? 0 : APP_LAUNCH_ALPHA_START_DELAY;
+        long iconAlphaDuration = iconFadesEarly
+                ? launchDuration / 3 : APP_LAUNCH_ALPHA_DURATION;
 
         MultiValueUpdateListener listener = new MultiValueUpdateListener() {
             FloatProp mDx = new FloatProp(0, prop.dX, mOpeningXInterpolator);
@@ -811,30 +921,30 @@ public class QuickstepTransitionManager implements OnDeviceProfileChangeListener
 
             FloatProp mIconScaleToFitScreen = new FloatProp(prop.initialAppIconScale,
                     prop.finalAppIconScale, mOpeningInterpolator);
-            FloatProp mIconAlpha = new FloatProp(prop.iconAlphaStart, 0f,
-                    clampToDuration(LINEAR, APP_LAUNCH_ALPHA_START_DELAY, APP_LAUNCH_ALPHA_DURATION,
-                            APP_LAUNCH_DURATION));
+            FloatProp mIconAlpha = new FloatProp(iconAlphaStart, 0f,
+                    clampToDuration(LINEAR, iconAlphaDelay, iconAlphaDuration,
+                            launchDuration));
 
             FloatProp mWindowRadius = new FloatProp(initialWindowRadius, finalWindowRadius,
                     mOpeningInterpolator);
             FloatProp mShadowRadius = new FloatProp(0, finalShadowRadius,
                     mOpeningInterpolator);
 
-            FloatProp mCropRectCenterX = new FloatProp(prop.cropCenterXStart, prop.cropCenterXEnd,
-                    mOpeningInterpolator);
-            FloatProp mCropRectCenterY = new FloatProp(prop.cropCenterYStart, prop.cropCenterYEnd,
-                    mOpeningInterpolator);
-            FloatProp mCropRectWidth = new FloatProp(prop.cropWidthStart, prop.cropWidthEnd,
-                    mOpeningInterpolator);
-            FloatProp mCropRectHeight = new FloatProp(prop.cropHeightStart, prop.cropHeightEnd,
-                    mOpeningInterpolator);
+            FloatProp mCropRectCenterX = new FloatProp(cropCenterXStart, prop.cropCenterXEnd,
+                    cropInterpolatorFinal);
+            FloatProp mCropRectCenterY = new FloatProp(cropCenterYStart, prop.cropCenterYEnd,
+                    cropInterpolatorFinal);
+            FloatProp mCropRectWidth = new FloatProp(cropWidthStart, prop.cropWidthEnd,
+                    cropInterpolatorFinal);
+            FloatProp mCropRectHeight = new FloatProp(cropHeightStart, prop.cropHeightEnd,
+                    cropInterpolatorFinal);
 
             FloatProp mNavFadeOut = new FloatProp(1f, 0f, clampToDuration(
                     NAV_FADE_OUT_INTERPOLATOR, 0, ANIMATION_NAV_FADE_OUT_DURATION,
-                    APP_LAUNCH_DURATION));
+                    launchDuration));
             FloatProp mNavFadeIn = new FloatProp(0f, 1f, clampToDuration(
                     NAV_FADE_IN_INTERPOLATOR, ANIMATION_DELAY_NAV_FADE_IN,
-                    ANIMATION_NAV_FADE_IN_DURATION, APP_LAUNCH_DURATION));
+                    ANIMATION_NAV_FADE_IN_DURATION, launchDuration));
 
             @Override
             public void onUpdate(float percent, boolean initOnly) {
@@ -906,6 +1016,11 @@ public class QuickstepTransitionManager implements OnDeviceProfileChangeListener
                 float windowTransX0 = tmpRectF.left - offsetX - crop.left * scale;
                 float windowTransY0 = tmpRectF.top - offsetY - crop.top * scale;
 
+                // Solina slide styles (batch 2): the window starts offset toward the
+                // edge it slides in from and glides into place as it expands.
+                windowTransX0 += slideXOffset * (1f - percent);
+                windowTransY0 += slideYOffset * (1f - percent);
+
                 // Calculate the icon position.
                 floatingIconBounds.set(launcherIconBounds);
                 floatingIconBounds.offset(mDx.value, mDy.value);
@@ -914,6 +1029,10 @@ public class QuickstepTransitionManager implements OnDeviceProfileChangeListener
                 floatingIconBounds.top -= offsetY;
                 floatingIconBounds.right += offsetX;
                 floatingIconBounds.bottom += offsetY;
+
+                // Solina adaptive-icon style (batch 2): the floating icon lifts off
+                // the home screen as it fades.
+                floatingIconBounds.offset(0f, iconLiftOffset * percent);
 
                 if (initOnly) {
                     // For the init pass, we want full alpha since the window is not yet ready.
@@ -945,11 +1064,23 @@ public class QuickstepTransitionManager implements OnDeviceProfileChangeListener
                             matrix.postTranslate(windowTransX0, windowTransY0);
                         }
 
-                        floatingView.update(mIconAlpha.value, floatingIconBounds, percent, 0f,
+                        // Solina blink style (batch 2): the launcher icon blinks twice
+                        // in the first 40% while the window fades in smoothly underneath.
+                        float iconAlpha = mIconAlpha.value;
+                        float windowAlpha = 1f - mIconAlpha.value;
+                        if (SolinaMotion.APP_OPEN_BLINK.equals(solinaStyle)) {
+                            if (percent < 0.4f) {
+                                iconAlpha = ((int) (percent / 0.1f) % 2 == 0) ? 1f : 0f;
+                            } else {
+                                iconAlpha = 0f;
+                            }
+                            windowAlpha = Math.min(1f, percent * 2.5f);
+                        }
+                        floatingView.update(iconAlpha, floatingIconBounds, percent, 0f,
                                 mWindowRadius.value * scale, true /* isOpening */);
                         builder.setMatrix(matrix)
                                 .setWindowCrop(crop)
-                                .setAlpha(1f - mIconAlpha.value)
+                                .setAlpha(windowAlpha)
                                 .setCornerRadius(mWindowRadius.value)
                                 .setShadowRadius(mShadowRadius.value);
                     } else if (target.mode == MODE_CLOSING) {
@@ -1047,7 +1178,9 @@ public class QuickstepTransitionManager implements OnDeviceProfileChangeListener
 
         AnimatorSet animatorSet = new AnimatorSet();
         ValueAnimator appAnimator = ValueAnimator.ofFloat(0, 1);
-        appAnimator.setDuration(APP_LAUNCH_DURATION);
+        // Solina global animation speed (batch 2): widget launches scale with it too.
+        long launchDuration = SolinaMotion.scaleDuration(mLauncher, APP_LAUNCH_DURATION);
+        appAnimator.setDuration(launchDuration);
         appAnimator.setInterpolator(LINEAR);
         appAnimator.addListener(floatingView);
         appAnimator.addListener(new AnimatorListenerAdapter() {
@@ -1061,15 +1194,15 @@ public class QuickstepTransitionManager implements OnDeviceProfileChangeListener
         appAnimator.addUpdateListener(new MultiValueUpdateListener() {
             float mAppWindowScale = 1;
             final FloatProp mWidgetForegroundAlpha = new FloatProp(1, 0, clampToDuration(
-                    LINEAR, 0, WIDGET_CROSSFADE_DURATION_MILLIS / 2, APP_LAUNCH_DURATION));
+                    LINEAR, 0, WIDGET_CROSSFADE_DURATION_MILLIS / 2, launchDuration));
 
             final FloatProp mWidgetFallbackBackgroundAlpha = new FloatProp(0, 1,
-                    clampToDuration(LINEAR, 0, 75, APP_LAUNCH_DURATION));
+                    clampToDuration(LINEAR, 0, 75, launchDuration));
             final FloatProp mPreviewAlpha = new FloatProp(0, 1, clampToDuration(
                     LINEAR,
                     WIDGET_CROSSFADE_DURATION_MILLIS / 2 /* delay */,
                     WIDGET_CROSSFADE_DURATION_MILLIS / 2 /* duration */,
-                    APP_LAUNCH_DURATION));
+                    launchDuration));
             final FloatProp mWindowRadius = new FloatProp(initialWindowRadius, finalWindowRadius,
                     mOpeningInterpolator);
             final FloatProp mCornerRadiusProgress = new FloatProp(0, 1, mOpeningInterpolator);
@@ -1086,10 +1219,10 @@ public class QuickstepTransitionManager implements OnDeviceProfileChangeListener
 
             final FloatProp mNavFadeOut = new FloatProp(1f, 0f, clampToDuration(
                     NAV_FADE_OUT_INTERPOLATOR, 0, ANIMATION_NAV_FADE_OUT_DURATION,
-                    APP_LAUNCH_DURATION));
+                    launchDuration));
             final FloatProp mNavFadeIn = new FloatProp(0f, 1f, clampToDuration(
                     NAV_FADE_IN_INTERPOLATOR, ANIMATION_DELAY_NAV_FADE_IN,
-                    ANIMATION_NAV_FADE_IN_DURATION, APP_LAUNCH_DURATION));
+                    ANIMATION_NAV_FADE_IN_DURATION, launchDuration));
 
             @Override
             public void onUpdate(float percent, boolean initOnly) {
@@ -1163,7 +1296,7 @@ public class QuickstepTransitionManager implements OnDeviceProfileChangeListener
         ObjectAnimator backgroundRadiusAnim = ObjectAnimator.ofFloat(
                         mLauncher.getDepthController().stateDepth, MULTI_PROPERTY_VALUE,
                         BACKGROUND_APP.getDepth(mLauncher))
-                .setDuration(APP_LAUNCH_DURATION);
+                .setDuration(SolinaMotion.scaleDuration(mLauncher, APP_LAUNCH_DURATION));
 
         if (allowBlurringLauncher) {
             // Create a temporary effect layer, that lives on top of launcher, so we can apply

@@ -315,9 +315,11 @@ public class DropTargetBar extends FrameLayout
             float finalAlpha = mVisible ? 1 : 0;
             if (Float.compare(getAlpha(), finalAlpha) != 0) {
                 setVisibility(View.VISIBLE);
+                // Solina global animation speed (batch 2).
                 mCurrentAnimation = animate().alpha(finalAlpha)
                         .setInterpolator(DEFAULT_INTERPOLATOR)
-                        .setDuration(DEFAULT_DRAG_FADE_DURATION)
+                        .setDuration(SolinaMotion.scaleDuration(getContext(),
+                                DEFAULT_DRAG_FADE_DURATION))
                         .withEndAction(mFadeAnimationEndRunnable);
             }
 
