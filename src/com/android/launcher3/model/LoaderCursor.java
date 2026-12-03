@@ -587,10 +587,22 @@ public class LoaderCursor extends CursorWrapper {
             if ((info.itemType == ITEM_TYPE_APP_PAIR
                     || info.itemType == ITEM_TYPE_DEEP_SHORTCUT
                     || info.itemType == ITEM_TYPE_APPLICATION
-                    || info.itemType == Favorites.ITEM_TYPE_SHORTCUT)
+                    || info.itemType == Favorites.ITEM_TYPE_SHORTCUT
+                    // Solina: a folder whose container is another folder is a nested
+                    // folder; load it into its parent so it survives restart.
+                    || info.itemType == Favorites.ITEM_TYPE_FOLDER)
                     && info.container != CONTAINER_DESKTOP
                     && info.container != CONTAINER_HOTSEAT) {
-                findOrMakeFolder(info.container, loadedItems).add(info);
+                CollectionInfo parent = findOrMakeFolder(info.container, loadedItems);
+                if (info.itemType == Favorites.ITEM_TYPE_FOLDER
+                        && !(parent instanceof FolderInfo)) {
+                    // Solina: a folder whose container is an app pair (or any
+                    // non-folder) is corrupt data — keep it in loadedItems but
+                    // do not add it to the collection, so the loader never
+                    // throws on AppPairInfo.add().
+                } else {
+                    parent.add(info);
+                }
             }
             if (mRestoreEventLogger != null) {
                 mRestoreEventLogger.logSingleFavoritesItemRestored(itemType);

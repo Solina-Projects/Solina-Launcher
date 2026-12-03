@@ -681,10 +681,16 @@ class WorkspaceItemProcessor(
     private fun processFolderItems() {
         // Sort the folder items, update ranks, and make sure all preview items are high res.
         val verifiers = idp.supportedProfiles.map { createFolderGridOrganizer(it) }
+        // Solina: nested folders — recompute the nesting depth top-down. Load order is
+        // not guaranteed, so a child folder may have been added to its parent before the
+        // parent itself got a depth; a folder is nested exactly when its container is
+        // another folder in the model.
+        val folderIds = loadedItems.mapNotNull { if (it is FolderInfo) it.id else null }.toSet()
         for (itemInfo in loadedItems) {
             if (itemInfo !is FolderInfo) {
                 continue
             }
+            itemInfo.nestedDepth = if (folderIds.contains(itemInfo.container)) 1 else 0
 
             itemInfo.getContents().sortWith(Folder.ITEM_POS_COMPARATOR)
             verifiers.forEach { it.setFolderInfo(itemInfo) }

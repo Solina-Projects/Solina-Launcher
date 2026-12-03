@@ -2058,6 +2058,18 @@ public class Launcher extends StatefulActivity<LauncherState>
             } else if (collectionIcon instanceof AppPairIcon appPairIcon) {
                 removeItem(appPairIcon, appPairIcon.getInfo(), deleteFromDb,
                         "removing app pair because one of its member apps was removed");
+            } else if (getModelWriter().getItemById(itemInfo.container)
+                    instanceof FolderInfo parentFolder) {
+                // Solina: the item lives in a nested folder, whose icon is not on the
+                // workspace, so getViewByItemId cannot find it. Remove it from the
+                // nested folder's contents instead.
+                Folder openFolder = Folder.getOpen(this);
+                if (openFolder != null && openFolder.getInfo() == parentFolder) {
+                    openFolder.removeFolderContent(true, itemInfo);
+                } else {
+                    parentFolder.getContents().remove(itemInfo);
+                    getModelWriter().notifyItemModified(parentFolder);
+                }
             } else {
                 mWorkspace.removeWorkspaceItem(v);
             }

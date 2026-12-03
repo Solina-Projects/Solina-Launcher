@@ -153,7 +153,7 @@ public class FolderAnimationManager implements FolderAnimationCreator {
         // Match size/scale of icons in the preview
         float previewScale = rule.scaleForItem(itemsInPreview.size(), 0);
         float previewSize = rule.getIconSize() * previewScale;
-        float baseIconSize = getBubbleTextView(itemsInPreview.get(0)).getIconSize();
+        float baseIconSize = getBaseIconSize(itemsInPreview.get(0));
         float initialScale = previewSize / baseIconSize * scaleRelativeToDragLayer;
         final float finalScale = 1f;
         float scale = mIsOpening ? initialScale : finalScale;
@@ -393,7 +393,7 @@ public class FolderAnimationManager implements FolderAnimationCreator {
             // Match scale of icons in the preview of the items on the first page.
             float previewScale = rule.scaleForItem(numItemsInFirstPagePreview, 0);
             float previewSize = rule.getIconSize() * previewScale;
-            float baseIconSize = getBubbleTextView(v).getIconSize();
+            float baseIconSize = getBaseIconSize(v);
             float iconScale = previewSize / baseIconSize;
 
             final float initialScale = iconScale / folderScale;
@@ -512,8 +512,25 @@ public class FolderAnimationManager implements FolderAnimationCreator {
      * only serves to store the title text.
      */
     private BubbleTextView getBubbleTextView(View v) {
-        return v instanceof AppPairIcon
-                ? ((AppPairIcon) v).getTitleTextView()
-                : (BubbleTextView) v;
+        if (v instanceof AppPairIcon) {
+            return ((AppPairIcon) v).getTitleTextView();
+        }
+        // Solina: a nested folder icon is a FolderIcon; its label is the folder name view.
+        if (v instanceof FolderIcon) {
+            return ((FolderIcon) v).getFolderName();
+        }
+        return (BubbleTextView) v;
+    }
+
+    /**
+     * Solina: visual icon size used by the open/close scale math. A nested folder icon
+     * shows a folder preview, so its icon size is the workspace icon size rather than
+     * the (label-only) folder name view's icon size.
+     */
+    private float getBaseIconSize(View v) {
+        if (v instanceof FolderIcon) {
+            return mFolder.mActivityContext.getDeviceProfile().iconSizePx;
+        }
+        return getBubbleTextView(v).getIconSize();
     }
 }

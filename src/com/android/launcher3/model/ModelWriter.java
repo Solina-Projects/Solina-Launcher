@@ -40,6 +40,7 @@ import com.android.launcher3.config.FeatureFlags;
 import com.android.launcher3.logging.FileLog;
 import com.android.launcher3.model.BgDataModel.Callbacks;
 import com.android.launcher3.model.data.CollectionInfo;
+import com.android.launcher3.model.data.FolderInfo;
 import com.android.launcher3.model.data.ItemInfo;
 import com.android.launcher3.model.data.LauncherAppWidgetInfo;
 import com.android.launcher3.model.data.WorkspaceItemInfo;
@@ -475,6 +476,15 @@ public class ModelWriter {
     }
 
     /**
+     * Solina: returns the in-memory item with the given id, or null if there is none.
+     * Used to find the parent folder of a nested folder or of an item inside one.
+     */
+    @Nullable
+    public ItemInfo getItemById(int itemId) {
+        return mBgDataModel.itemsIdMap.get(itemId);
+    }
+
+    /**
      * Remove the specified folder and all its contents from the database.
      */
     public void deleteCollectionAndContentsFromDatabase(final CollectionInfo info) {
@@ -484,6 +494,14 @@ public class ModelWriter {
         enqueueDeleteRunnable(newModelTask(() -> {
             try (SQLiteTransaction transaction =
                     mModel.getModelDbController().newTransaction()) {
+                // Solina: a nested folder's own children live under the nested folder's
+                // id, not under this folder's id — delete them too, or they would be
+                // orphaned in the database.
+                for (ItemInfo child : info.getContents()) {
+                    if (child instanceof FolderInfo nested) {
+                        deleteCollectionContents(nested.id);
+                    }
+                }
                 deleteCollectionContents(info.id);
                 int deletedCollectionRows = deleteCollectionRecord(info.id);
                 if (deletedCollectionRows != 1) {
@@ -499,6 +517,12 @@ public class ModelWriter {
             }
 
             List<ItemInfo> itemsToDelete = new ArrayList<>(info.getContents());
+            // Solina: include the nested folders' children in the in-memory removal.
+            for (ItemInfo child : info.getContents()) {
+                if (child instanceof FolderInfo nested) {
+                    itemsToDelete.addAll(nested.getContents());
+                }
+            }
             itemsToDelete.add(info);
             mBgDataModel.removeItem(mContext, itemsToDelete, mOwner);
             verifier.verifyModel();

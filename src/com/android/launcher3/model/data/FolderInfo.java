@@ -59,6 +59,20 @@ public class FolderInfo extends CollectionInfo {
     public static final int FLAG_MANUAL_FOLDER_NAME = 0x00000008;
 
     /**
+     * Solina: maximum nesting depth for folders inside folders. A folder placed on the
+     * home screen or in the hotseat has depth 0; a folder inside another folder has
+     * depth 1. Deeper nesting is not allowed, so a folder can never contain itself.
+     */
+    public static final int MAX_NESTED_FOLDER_DEPTH = 1;
+
+    /**
+     * Solina: nesting depth of this folder (0 = top-level folder on the home screen,
+     * hotseat or drawer; 1 = nested inside another folder). Set when the folder is
+     * added to a parent folder and recomputed from the database on load.
+     */
+    public int nestedDepth = 0;
+
+    /**
      * Different states of folder label.
      */
     public enum LabelState {
@@ -100,7 +114,51 @@ public class FolderInfo extends CollectionInfo {
         if (!willAcceptItemType(item.itemType)) {
             throw new RuntimeException("tried to add an illegal type into a folder");
         }
+        if (item instanceof FolderInfo fi) {
+            if (fi == this || fi.getContents().contains(this)) {
+                // Solina: a folder can never contain itself or one of its own
+                // children — that would create a cycle. The UI prevents this
+                // via canAcceptItem(); ignore the row here so a corrupt
+                // database can never crash the loader.
+                return;
+            }
+            // Solina: a folder inside a folder sits one level deeper. The
+            // nesting rules (one level max) are enforced by canAcceptItem()
+            // at every UI entry point, not here: add() must stay lenient so
+            // loading a folder from the database can never throw, whatever
+            // order the rows arrive in — a parent loaded first already has
+            // depth 1 when its child folder row is added.
+            fi.nestedDepth = Math.min(nestedDepth + 1, MAX_NESTED_FOLDER_DEPTH);
+        }
         getContents().add(item);
+    }
+
+    /**
+     * Solina: whether {@code item} may be placed inside this folder. Besides the item
+     * type, this enforces the nesting rules: a nested folder cannot contain another
+     * folder, and a folder can never be dropped into itself or into one of its own
+     * children (which would create a cycle).
+     */
+    public boolean canAcceptItem(@NonNull ItemInfo item) {
+        if (!willAcceptItemType(item.itemType)) {
+            return false;
+        }
+        if (item instanceof FolderInfo fi) {
+            if (fi == this || fi.getContents().contains(this)) {
+                return false;
+            }
+            if (nestedDepth >= MAX_NESTED_FOLDER_DEPTH) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /**
+     * Solina: whether this folder lives inside another folder.
+     */
+    public boolean isNested() {
+        return nestedDepth > 0;
     }
 
     /**
@@ -116,7 +174,8 @@ public class FolderInfo extends CollectionInfo {
     /**
      * Returns the folder's contents as an ArrayList of {@link WorkspaceItemInfo}. Note: Does not
      * return any {@link AppPairInfo}s contained in the folder, instead collects *their* contents
-     * and adds them to the ArrayList.
+     * and adds them to the ArrayList. Solina: also collects the apps of a nested folder,
+     * so folder-name suggestions and notification dots include them.
      */
     @Override
     public ArrayList<WorkspaceItemInfo> getAppContents()  {
@@ -126,6 +185,8 @@ public class FolderInfo extends CollectionInfo {
                 workspaceItemInfos.add(wii);
             } else if (item instanceof AppPairInfo api) {
                 workspaceItemInfos.addAll(api.getAppContents());
+            } else if (item instanceof FolderInfo nested) {
+                workspaceItemInfos.addAll(nested.getAppContents());
             }
         }
         return workspaceItemInfos;
@@ -230,6 +291,7 @@ public class FolderInfo extends CollectionInfo {
     public void copyFrom(@NonNull ItemInfo info) {
         super.copyFrom(info);
         if (info instanceof FolderInfo fi) {
+            nestedDepth = fi.nestedDepth;
             contents.addAll(fi.getContents());
         }
     }
@@ -317,10 +379,13 @@ public class FolderInfo extends CollectionInfo {
 
     /**
      * Checks if {@code itemType} is a type that can be placed in folders.
+     * Solina: folders themselves are accepted too, so a folder can be dropped into
+     * another folder (one level of nesting, see {@link #canAcceptItem}).
      */
     public static boolean willAcceptItemType(int itemType) {
         return itemType == ITEM_TYPE_APPLICATION
                 || itemType == ITEM_TYPE_DEEP_SHORTCUT
-                || itemType == ITEM_TYPE_APP_PAIR;
+                || itemType == ITEM_TYPE_APP_PAIR
+                || itemType == LauncherSettings.Favorites.ITEM_TYPE_FOLDER;
     }
 }

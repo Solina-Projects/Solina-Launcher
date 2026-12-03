@@ -99,6 +99,17 @@ fun FolderPreferences(
                 valueRange = 0F..1F,
                 showAsPercentage = true,
             )
+            // Solina: folder-in-folder (one level) and swipe up to open a folder.
+            SwitchPreference(
+                adapter = prefs.solinaFolderNesting.getAdapter(),
+                label = stringResource(id = R.string.solina_folder_nesting_label),
+                description = stringResource(id = R.string.solina_folder_nesting_summary),
+            )
+            SwitchPreference(
+                adapter = prefs.solinaFolderSwipeOpen.getAdapter(),
+                label = stringResource(id = R.string.solina_folder_swipe_open_label),
+                description = stringResource(id = R.string.solina_folder_swipe_open_summary),
+            )
         }
         PreferenceGroup(heading = stringResource(id = R.string.grid)) {
             SliderPreference(

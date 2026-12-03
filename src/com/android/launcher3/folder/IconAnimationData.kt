@@ -22,6 +22,7 @@ import com.android.launcher3.celllayout.CellLayoutLayoutParams
 import com.android.launcher3.folder.ClippedFolderIconLayoutRule.MAX_NUM_ITEMS_IN_PREVIEW
 import com.android.launcher3.folder.FolderAnimationSpringBuilderManager.Companion.getBubbleTextView
 import com.android.launcher3.folder.FolderAnimationSpringBuilderManager.Companion.getPreviewIconsOnPage
+import com.android.launcher3.views.ActivityContext
 
 /** Animation Values for animating icons inside Folder Content */
 data class IconAnimationData(
@@ -84,7 +85,14 @@ data class IconAnimationData(
                 // Match scale of icons in the preview of the items on the first page.
                 val previewIconScale = layoutRule.scaleForItem(numItemsOnPage, page)
                 val previewIconSize = layoutRule.iconSize * previewIconScale
-                val baseIconSize = getBubbleTextView(currentIcon).iconSize.toFloat()
+                // Solina: a nested folder icon shows a folder preview, so its visual icon
+                // size is the workspace icon size, not the label view's icon size.
+                val baseIconSize = if (currentIcon is FolderIcon) {
+                    ActivityContext.lookupContext(currentIcon.context)
+                        .deviceProfile.iconSizePx.toFloat()
+                } else {
+                    getBubbleTextView(currentIcon).iconSize.toFloat()
+                }
                 val iconScale = previewIconSize / baseIconSize
 
                 // Scale when folder closed

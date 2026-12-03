@@ -32,6 +32,8 @@ import android.graphics.Path;
 import android.graphics.PointF;
 import android.graphics.Rect;
 import android.graphics.drawable.Drawable;
+import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.LayerDrawable;
 import android.util.Log;
 import android.view.View;
 
@@ -57,6 +59,7 @@ import java.util.List;
 import java.util.function.Predicate;
 
 import app.lawnchair.preferences.PreferenceManager;
+import app.lawnchair.util.LawnchairUtilsKt;
 
 /**
  * Manages the drawing and animations of {@link PreviewItemDrawingParams} for a
@@ -294,7 +297,11 @@ public class PreviewItemManager {
         boolean modified = false;
         for (PreviewItemDrawingParams param : mFirstPageParams) {
             if (itemCheck.test(param.item)
-                    || (param.item instanceof AppPairInfo api && api.anyMatch(itemCheck))) {
+                    || (param.item instanceof AppPairInfo api && api.anyMatch(itemCheck))
+                    // Solina: refresh the nested folder's preview tile when one of
+                    // the apps inside it changes.
+                    || (param.item instanceof FolderInfo fi
+                            && fi.getAppContents().stream().anyMatch(itemCheck))) {
                 setDrawable(param, param.item);
                 modified = true;
             }
@@ -417,6 +424,37 @@ public class PreviewItemManager {
         } else if (item instanceof AppPairInfo api) {
             AppPairIconDrawingParams appPairParams = new AppPairIconDrawingParams(mContext, DISPLAY_FOLDER);
             p.drawable = AppPairIconGraphic.composeDrawable(api, appPairParams);
+            p.drawable.setBounds(0, 0, iconSize, iconSize);
+        } else if (item instanceof FolderInfo nested) {
+            // Solina: nested folder in the preview — a mini folder tile: rounded
+            // folder-colored background with the first app icon centered on it.
+            Drawable childIcon = null;
+            for (ItemInfo child : nested.getContents()) {
+                if (child instanceof WorkspaceItemInfo wii) {
+                    childIcon = isActivePendingIcon(wii)
+                            ? newPendingIcon(mContext, wii)
+                            : wii.newIcon(mContext, FLAG_THEMED);
+                    break;
+                } else if (child instanceof AppPairInfo api) {
+                    AppPairIconDrawingParams appPairParams =
+                            new AppPairIconDrawingParams(mContext, DISPLAY_FOLDER);
+                    childIcon = AppPairIconGraphic.composeDrawable(api, appPairParams);
+                    break;
+                }
+            }
+            GradientDrawable tileBackground = new GradientDrawable();
+            tileBackground.setShape(GradientDrawable.RECTANGLE);
+            tileBackground.setCornerRadius(iconSize * 0.3f);
+            tileBackground.setColor(LawnchairUtilsKt.resolveFolderPreviewColor(mContext));
+            if (childIcon != null) {
+                int inset = Math.round(iconSize * 0.22f);
+                LayerDrawable layered =
+                        new LayerDrawable(new Drawable[]{tileBackground, childIcon});
+                layered.setLayerInset(1, inset, inset, inset, inset);
+                p.drawable = layered;
+            } else {
+                p.drawable = tileBackground;
+            }
             p.drawable.setBounds(0, 0, iconSize, iconSize);
         } else if (item instanceof ItemInfoWithIcon withIcon){
             // LC-Note: a folder on the workspace must follow the workspace themed-icon

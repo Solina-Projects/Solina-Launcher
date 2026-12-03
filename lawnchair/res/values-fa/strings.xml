@@ -949,6 +949,10 @@ Solina Launcher فعالیت‌های شما را زیر نظر نمی‌گیر�
     <string name="drawer_apply_card_to_apps_label">اعمال کادر کارت به آیکون برنامه‌ها</string>
     <string name="drawer_apply_card_to_apps_summary">نمایش پس‌زمینه کارتی ظریف در پشت تک‌تک آیکون‌های کشوی برنامه‌ها</string>
     <string name="folder_surface_style_label">استایل پنجره پوشه باز</string>
+    <string name="solina_folder_nesting_label">پوشه داخل پوشه</string>
+    <string name="solina_folder_nesting_summary">پوشه را روی یک پوشه دیگر بیندازید تا داخل آن برود. فقط یک سطح — پوشه تو در تو نمی‌تواند پوشه دیگری در خود داشته باشد.</string>
+    <string name="solina_folder_swipe_open_label">سوایپ به بالا برای باز کردن پوشه</string>
+    <string name="solina_folder_swipe_open_summary">روی آیکون پوشه در صفحه اصلی یا داک به بالا سوایپ کنید تا مثل ضربه زدن باز شود</string>
     <string name="folder_style_glass_card">کارت شیشه‌ای مدرن (Frosted Glass)</string>
     <string name="folder_style_elevated_3d">برجسته سه‌بعدی (3D Bevel)</string>
     <string name="folder_style_neon_border">حاشیه نئونی رنگی</string>

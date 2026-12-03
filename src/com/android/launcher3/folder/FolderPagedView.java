@@ -49,6 +49,7 @@ import com.android.launcher3.graphics.PathWrapper;
 import com.android.launcher3.keyboard.ViewGroupFocusHelper;
 import com.android.launcher3.model.data.AppInfo;
 import com.android.launcher3.model.data.AppPairInfo;
+import com.android.launcher3.model.data.FolderInfo;
 import com.android.launcher3.model.data.ItemInfo;
 import com.android.launcher3.model.data.ItemInfoWithIcon;
 import com.android.launcher3.model.data.WorkspaceItemInfo;
@@ -349,6 +350,12 @@ public class FolderPagedView extends PagedView<PageIndicatorDots> implements Cli
             // TODO (b/332607759): Make view cache work with app pair icons
             icon = AppPairIcon.inflateIcon(R.layout.folder_app_pair, ActivityContext.lookupContext(
                     getContext()), null , api, BubbleTextView.DISPLAY_FOLDER);
+        } else if (item instanceof FolderInfo folderInfo) {
+            // Solina: folder inside a folder — a real FolderIcon with its own Folder,
+            // so the nested folder has its own preview, opens on tap, and can be
+            // dragged out again. One level of nesting only (see FolderInfo).
+            icon = FolderIcon.inflateFolderAndIcon(R.layout.folder_icon,
+                    ActivityContext.lookupContext(getContext()), null, folderInfo);
         } else {
             if (mFolder.isInAppDrawer()) {
                 icon = mViewCache.getView(R.layout.all_apps_folder_application, getContext(), null);

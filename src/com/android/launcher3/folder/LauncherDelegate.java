@@ -15,6 +15,7 @@
  */
 package com.android.launcher3.folder;
 
+import static com.android.launcher3.folder.FolderGridOrganizer.createFolderGridOrganizer;
 import static com.android.launcher3.logging.StatsLogManager.LauncherEvent.LAUNCHER_FOLDER_CONVERTED_TO_ICON;
 
 import android.view.MotionEvent;
@@ -73,20 +74,53 @@ public class LauncherDelegate {
                     View newIcon = null;
                     ItemInfo finalItem = null;
 
+                    // Solina: a nested folder dissolves into its parent folder, not onto
+                    // the workspace — the parent folder has no workspace cell.
+                    FolderInfo parentFolder = null;
+                    ItemInfo parentItem = mLauncher.getModelWriter().getItemById(info.container);
+                    if (parentItem instanceof FolderInfo fi) {
+                        parentFolder = fi;
+                    }
+                    boolean isNested = parentFolder != null;
                     if (itemCount == 1) {
-                        // Move the item from the folder to the workspace, in the position of the
-                        // folder
-                        CellLayout cellLayout = mLauncher.getCellLayout(info.container,
-                                mLauncher.getCellPosMapper().mapModelToPresenter(info).screenId);
-                        finalItem =  info.getContents().remove(0);
-                        newIcon = mLauncher.getItemInflater().inflateItem(finalItem, cellLayout);
-                        mLauncher.getModelWriter().addOrMoveItemInDatabase(finalItem,
-                                info.container, info.screenId, info.cellX, info.cellY);
+                        finalItem = info.getContents().remove(0);
+                        if (isNested) {
+                            int rank = parentFolder.getContents().size();
+                            parentFolder.getContents().add(finalItem);
+                            createFolderGridOrganizer(mLauncher.getDeviceProfile())
+                                    .setFolderInfo(parentFolder)
+                                    .updateRankAndPos(finalItem, rank);
+                            // Move the item in the database *before* the folder itself
+                            // is removed below, so the delete cannot swallow its row.
+                            mLauncher.getModelWriter().addOrMoveItemInDatabase(finalItem,
+                                    parentFolder.id, 0, finalItem.cellX, finalItem.cellY);
+                            mLauncher.getModelWriter().notifyItemModified(parentFolder);
+                        } else {
+                            // Move the item from the folder to the workspace, in the position of the
+                            // folder
+                            int screenId = mLauncher.getCellPosMapper()
+                                    .mapModelToPresenter(info).screenId;
+                            CellLayout cellLayout =
+                                    mLauncher.getCellLayout(info.container, screenId);
+                            newIcon = mLauncher.getItemInflater()
+                                    .inflateItem(finalItem, cellLayout);
+                            mLauncher.getModelWriter().addOrMoveItemInDatabase(finalItem,
+                                    info.container, info.screenId, info.cellX, info.cellY);
+                        }
                     }
 
                     // Remove the folder
                     mLauncher.removeItem(folder.mFolderIcon, info, true /* deleteFromDb */,
                             "folder removed because there's only 1 item in it");
+
+                    if (isNested && finalItem != null) {
+                        // If the parent folder is open, show the item that just moved
+                        // into it; otherwise it appears the next time the folder opens.
+                        Folder openParent = Folder.getOpen(mLauncher);
+                        if (openParent != null && openParent.getInfo() == parentFolder) {
+                            openParent.mContent.createAndAddViewForRank(finalItem, finalItem.rank);
+                        }
+                    }
 
                     if (newIcon != null) {
                         // We add the child after removing the folder to prevent both from existing

@@ -26,7 +26,7 @@ import static com.android.launcher3.folder.PreviewItemManager.INITIAL_ITEM_ANIMA
 import static com.android.launcher3.logging.StatsLogManager.LauncherEvent.LAUNCHER_FOLDER_AUTO_LABELED;
 import static com.android.launcher3.logging.StatsLogManager.LauncherEvent.LAUNCHER_FOLDER_AUTO_LABELING_SKIPPED_EMPTY_PRIMARY;
 import static com.android.launcher3.logging.StatsLogManager.LauncherEvent.LAUNCHER_FOLDER_AUTO_LABELING_SKIPPED_EMPTY_SUGGESTIONS;
-import static com.android.launcher3.model.data.FolderInfo.willAcceptItemType;
+import static com.android.launcher3.logging.StatsLogManager.LauncherEvent.LAUNCHER_FOLDER_OPEN;
 
 import android.animation.Animator;
 import android.animation.AnimatorListenerAdapter;
@@ -92,6 +92,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Predicate;
 
+import app.lawnchair.util.SolinaFolderPrefsKt;
+
 /**
  * An icon that can appear on in the workspace representing an {@link Folder}.
  */
@@ -106,6 +108,11 @@ public class FolderIcon extends FrameLayout implements FloatingIconViewCompanion
     private CheckLongPressHelper mLongPressHelper;
 
     static final int DROP_IN_ANIMATION_DURATION = 400;
+
+    // Solina: swipe up to open a folder — minimum upward travel and maximum
+    // gesture duration. A slower or shorter movement stays a tap or a drag.
+    private static final float SWIPE_TO_OPEN_MIN_DISTANCE_DP = 48f;
+    private static final long SWIPE_TO_OPEN_MAX_DURATION_MS = 600;
 
     // Flag whether the folder should open itself when an item is dragged over is enabled.
     public static final boolean SPRING_LOADING_ENABLED = true;
@@ -140,6 +147,13 @@ public class FolderIcon extends FrameLayout implements FloatingIconViewCompanion
     private Rect mTouchArea = new Rect();
 
     private float mScaleForReorderBounce = 1f;
+
+    // Solina: swipe up on a folder icon opens it. Tracks the gesture start so a quick
+    // upward swipe can be told apart from a tap (which opens via the click listener)
+    // and from a long-press drag.
+    private float mSwipeDownX;
+    private float mSwipeDownY;
+    private long mSwipeDownTime;
 
     private static final Property<FolderIcon, Float> DOT_SCALE_PROPERTY
             = new Property<FolderIcon, Float>(Float.TYPE, "dotScale") {
@@ -265,7 +279,13 @@ public class FolderIcon extends FrameLayout implements FloatingIconViewCompanion
     }
 
     private boolean willAcceptItem(ItemInfo item) {
-        return (willAcceptItemType(item.itemType) && item != mInfo && !mFolder.isOpen());
+        // Solina: nesting rules (depth, no cycles) live in FolderInfo; dropping a
+        // folder into a folder also needs the nesting switch to be on.
+        if (!mInfo.canAcceptItem(item) || mFolder.isOpen()) {
+            return false;
+        }
+        return !(item instanceof FolderInfo
+                && !SolinaFolderPrefsKt.isSolinaFolderNestingEnabled(getContext()));
     }
 
     public boolean acceptDrop(ItemInfo dragInfo) {
@@ -500,7 +520,14 @@ public class FolderIcon extends FrameLayout implements FloatingIconViewCompanion
         boolean hadDot = mDotInfo.hasDot();
         mDotInfo.reset();
         for (ItemInfo si : mInfo.getContents()) {
-            mDotInfo.addDotInfo(mActivity.getDotInfoForItem(si));
+            if (si instanceof FolderInfo nested) {
+                // Solina: a nested folder's dot is the sum of the apps inside it.
+                for (ItemInfo child : nested.getAppContents()) {
+                    mDotInfo.addDotInfo(mActivity.getDotInfoForItem(child));
+                }
+            } else {
+                mDotInfo.addDotInfo(mActivity.getDotInfoForItem(si));
+            }
         }
         boolean isDotted = mDotInfo.hasDot();
         float newDotScale = isDotted ? 1f : 0f;
@@ -724,6 +751,43 @@ public class FolderIcon extends FrameLayout implements FloatingIconViewCompanion
         if (event.getAction() == MotionEvent.ACTION_DOWN
                 && shouldIgnoreTouchDown(event.getX(), event.getY())) {
             return false;
+        }
+
+        // Solina: swipe up on a folder icon opens it, same as a tap. Workspace and
+        // hotseat only — the app drawer scrolls vertically, so a swipe there must
+        // keep scrolling instead of opening the folder.
+        switch (event.getActionMasked()) {
+            case MotionEvent.ACTION_DOWN:
+                mSwipeDownX = event.getX();
+                mSwipeDownY = event.getY();
+                mSwipeDownTime = event.getEventTime();
+                break;
+            case MotionEvent.ACTION_UP: {
+                float dy = event.getY() - mSwipeDownY;
+                float dx = event.getX() - mSwipeDownX;
+                long duration = event.getEventTime() - mSwipeDownTime;
+                float swipeThreshold =
+                        getResources().getDisplayMetrics().density * SWIPE_TO_OPEN_MIN_DISTANCE_DP;
+                boolean workspaceReady = !(mActivity instanceof Launcher launcher)
+                        || launcher.getWorkspace().isFinishedSwitchingState();
+                if (dy < -swipeThreshold
+                        && Math.abs(dx) < -dy
+                        && duration < SWIPE_TO_OPEN_MAX_DURATION_MS
+                        && !mLongPressHelper.hasPerformedLongPress()
+                        && !isInAppDrawer()
+                        && workspaceReady
+                        && mFolder != null
+                        && !mFolder.isOpen()
+                        && !mFolder.isDestroyed()
+                        && SolinaFolderPrefsKt.isSolinaFolderSwipeOpenEnabled(getContext())) {
+                    mFolder.animateOpen();
+                    StatsLogManager.newInstance(getContext()).logger().withItemInfo(mInfo)
+                            .log(LAUNCHER_FOLDER_OPEN);
+                }
+                break;
+            }
+            default:
+                break;
         }
 
         // Call the superclass onTouchEvent first, because sometimes it changes the state to

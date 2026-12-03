@@ -237,6 +237,15 @@ class PreferenceManager @Inject constructor(
     // (icon press spring, folder icon stagger, drawer icon stagger, theme switch).
     val solimaMotion = BoolPref("pref_solimaMotion", true, recreate)
 
+    // Solina folders: a folder can contain another folder (one level of nesting).
+    // On by default; turning it off only stops new nesting, existing nested
+    // folders keep working. Recreates so folder icons rebind cleanly.
+    val solinaFolderNesting = BoolPref("pref_solinaFolderNesting", true, recreate)
+
+    // Solina folders: swiping up on a folder icon opens it, same as a tap.
+    // On by default; read live on every touch, so no recreate is needed.
+    val solinaFolderSwipeOpen = BoolPref("pref_solinaFolderSwipeOpen", true)
+
     // Solina Feed: built-in card feed page on the left of the first home page.
     // Off by default (opt-in); enabling recreates the launcher so the overlay
     // manager switches from the Google feed to the in-process Solina feed.

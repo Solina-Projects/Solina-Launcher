@@ -2389,7 +2389,15 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
                 && ((ItemInfo) dropOverView.getTag()).container != CONTAINER_HOTSEAT_PREDICTION;
         boolean willBecomeShortcut = FolderInfo.willAcceptItemType(info.itemType);
 
-        return (aboveShortcut && willBecomeShortcut);
+        // Solina: folders never merge with an app into a brand-new folder. A folder
+        // only goes *into* an existing folder (folder-in-folder); an app dropped on a
+        // folder joins that folder via addToExistingFolderIfNecessary instead. Without
+        // this, dropping an app on a folder icon would create a new folder around it
+        // instead of adding the app into it.
+        boolean involvesFolder = info.itemType == LauncherSettings.Favorites.ITEM_TYPE_FOLDER
+                || (dropOverView.getTag() instanceof ItemInfo targetInfo
+                        && targetInfo.itemType == LauncherSettings.Favorites.ITEM_TYPE_FOLDER);
+        return (aboveShortcut && willBecomeShortcut && !involvesFolder);
     }
 
     boolean willAddToExistingUserFolder(ItemInfo dragInfo, CellLayout target, int[] targetCell,
@@ -2437,7 +2445,10 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
         boolean aboveShortcut = Folder.willAccept(v.getTag());
         boolean willBecomeShortcut = Folder.willAccept(newView.getTag());
 
-        if (aboveShortcut && willBecomeShortcut) {
+        // Solina: never create a new folder from a folder (see willCreateUserFolder).
+        boolean involvesFolder = v.getTag() instanceof FolderInfo
+                || newView.getTag() instanceof FolderInfo;
+        if (aboveShortcut && willBecomeShortcut && !involvesFolder) {
             ItemInfo sourceInfo = (ItemInfo) newView.getTag();
             ItemInfo destInfo = (ItemInfo) v.getTag();
             // if the drag started here, we need to remove it from the workspace

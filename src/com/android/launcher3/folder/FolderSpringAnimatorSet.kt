@@ -424,7 +424,12 @@ class FolderSpringAnimatorSet(val animatorSet: AnimatorSet) {
          * title text.
          */
         private fun getBubbleTextView(v: View): BubbleTextView {
-            return if (v is AppPairIcon) v.titleTextView else (v as BubbleTextView)
+            // Solina: a nested folder icon is a FolderIcon; its label is the folder name view.
+            return when (v) {
+                is AppPairIcon -> v.titleTextView
+                is FolderIcon -> v.folderName
+                else -> v as BubbleTextView
+            }
         }
 
         private fun addContentIconAnimators(
