@@ -314,6 +314,8 @@
 
     <string name="notification_dots">Notification dots</string>
     <string name="show_notification_count">Show notification counter</string>
+    <string name="solina_shortcut_badges">Per-shortcut badges</string>
+    <string name="solina_shortcut_badges_desc">Each pinned shortcut shows its own notification count, e.g. one chat in WhatsApp, instead of the whole app total</string>
     <string name="notification_dots_color">Notification dot color</string>
     <string name="notification_dots_text_color">Notification counter color</string>
     <string name="notification_dots_color_contrast_warning_always">Notification dot and counter colors don\'t have enough contrast with each other</string>

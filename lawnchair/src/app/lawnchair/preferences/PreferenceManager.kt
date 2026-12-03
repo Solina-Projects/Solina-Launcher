@@ -251,6 +251,12 @@ class PreferenceManager @Inject constructor(
     // On by default; read live on every touch, so no recreate is needed.
     val solinaFolderSwipeOpen = BoolPref("pref_solinaFolderSwipeOpen", true)
 
+    // Solina badges: each pinned shortcut shows its own notification count
+    // (only notifications matching the shortcut's id or person keys).
+    // On by default; app badges are unaffected. Recreates so shortcut dots
+    // rebind cleanly when the switch is flipped.
+    val solimaShortcutBadges = BoolPref("pref_solimaShortcutBadges", true, recreate)
+
     // Solina Feed: built-in card feed page on the left of the first home page.
     // Off by default (opt-in); enabling recreates the launcher so the overlay
     // manager switches from the Google feed to the in-process Solina feed.

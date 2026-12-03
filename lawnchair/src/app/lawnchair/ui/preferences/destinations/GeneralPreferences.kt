@@ -267,6 +267,13 @@ fun GeneralPreferences(modifier: Modifier = Modifier) {
                     label = stringResource(id = R.string.show_notification_count),
                 )
             }
+            ExpandAndShrink(visible = canDisplayNotificationDot) {
+                SwitchPreference(
+                    adapter = prefs.solimaShortcutBadges.getAdapter(),
+                    label = stringResource(id = R.string.solina_shortcut_badges),
+                    description = stringResource(id = R.string.solina_shortcut_badges_desc),
+                )
+            }
             ExpandAndShrink(visible = canDisplayNotificationDot && showNotificationCount) {
                 ColorPreference(preference = prefs2.notificationDotTextColor)
             }

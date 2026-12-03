@@ -186,6 +186,8 @@
     <string name="set_default_launcher_tip">برای دسترسی به میان‌برها و قابلیت‌های بیشتر، Solina Launcher را به‌عنوان لانچر پیش‌فرض انتخاب کنید</string>
     <string name="notification_dots">نشان‌های اعلان</string>
     <string name="show_notification_count">نمایش شمارنده اعلان</string>
+    <string name="solina_shortcut_badges">بج میانبرهای پین‌شده</string>
+    <string name="solina_shortcut_badges_desc">هر میانبر پین‌شده شمار اعلان‌های خودش را نشان می‌دهد، مثلاً یک گفت‌وگو در واتساپ، نه مجموع کل برنامه</string>
     <string name="notification_dots_color">رنگ نشان اعلان</string>
     <string name="notification_dots_text_color">رنگ شمارنده اعلان</string>
     <string name="notification_dots_color_contrast_warning_always">کنتراست رنگ نشان و شمارنده اعلان با یکدیگر کافی نیست</string>
