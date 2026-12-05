@@ -1589,8 +1589,6 @@
     <string name="about_solina_label">About Solina</string>
     <string name="about_solina_description">The launcher, its tools, the developer and other apps</string>
     <string name="about_solina_intro">Solina Launcher is an Android home screen you can shape to your taste, with a Persian calendar, a personal feed, liquid glass and app lock.</string>
-    <string name="about_features_heading">Features</string>
-    <string name="about_feature_search">Smart search</string>
     <string name="about_tools_heading">Tools</string>
     <string name="about_default_title">Default launcher</string>
     <string name="about_default_yes">Solina is your default launcher</string>

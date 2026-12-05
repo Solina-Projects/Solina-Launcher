@@ -186,7 +186,7 @@ fun About(
             Spacer(modifier = Modifier.requiredHeight(16.dp))
         }
         item {
-            AboutFeatures()
+            AboutIntro()
         }
         item {
             AboutTools()

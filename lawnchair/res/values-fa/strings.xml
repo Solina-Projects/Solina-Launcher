@@ -1259,8 +1259,6 @@ Solina Launcher فعالیت‌های شما را زیر نظر نمی‌گیر�
     <string name="about_solina_label">درباره‌ی سولینا</string>
     <string name="about_solina_description">لانچر، ابزارها، توسعه‌دهنده و برنامه‌های دیگر</string>
     <string name="about_solina_intro">لانچر سولینا یک صفحه‌ی خانه‌ی اندروید است که به سلیقه‌ی خودتان می‌سازید؛ با تقویم فارسی، فید شخصی، شیشه‌ی مایع و قفل برنامه.</string>
-    <string name="about_features_heading">قابلیت‌ها</string>
-    <string name="about_feature_search">جست‌وجوی هوشمند</string>
     <string name="about_tools_heading">ابزارها</string>
     <string name="about_default_title">لانچر پیش‌فرض</string>
     <string name="about_default_yes">سولینا لانچر پیش‌فرض شماست</string>

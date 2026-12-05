@@ -20,38 +20,23 @@ import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.provider.Settings
-import androidx.annotation.StringRes
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Send
 import androidx.compose.material.icons.rounded.Apps
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Backup
-import androidx.compose.material.icons.rounded.BlurOn
 import androidx.compose.material.icons.rounded.Code
-import androidx.compose.material.icons.rounded.DynamicFeed
-import androidx.compose.material.icons.rounded.Folder
-import androidx.compose.material.icons.rounded.Gesture
 import androidx.compose.material.icons.rounded.Home
-import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.RestartAlt
-import androidx.compose.material.icons.rounded.Search
-import androidx.compose.material.icons.rounded.Today
-import androidx.compose.material.icons.rounded.VerifiedUser
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -69,21 +54,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
-import app.lawnchair.ui.preferences.LocalNavController
 import app.lawnchair.ui.preferences.components.NavigationActionPreference
 import app.lawnchair.ui.preferences.components.layout.PreferenceGroup
 import app.lawnchair.ui.preferences.components.layout.PreferenceTemplate
-import app.lawnchair.ui.preferences.destinations.SearchRoute
-import app.lawnchair.ui.preferences.navigation.AppLock
 import app.lawnchair.ui.preferences.navigation.BackupAndRestore
-import app.lawnchair.ui.preferences.navigation.Folders
-import app.lawnchair.ui.preferences.navigation.Gestures
-import app.lawnchair.ui.preferences.navigation.HomeScreen
-import app.lawnchair.ui.preferences.navigation.LiquidGlass
-import app.lawnchair.ui.preferences.navigation.Permissions
-import app.lawnchair.ui.preferences.navigation.PreferenceRoute
-import app.lawnchair.ui.preferences.navigation.Search
-import app.lawnchair.ui.preferences.navigation.Smartspace
 import app.lawnchair.util.isDefaultLauncher
 import app.lawnchair.util.restartLauncher
 import com.android.launcher3.R
@@ -93,69 +67,15 @@ private const val TELEGRAM_URL = "https://t.me/N2Solina"
 private const val SOURCE_URL = "https://github.com/Solina-Projects/Solina-Launcher"
 private const val PROJECTS_URL = "https://github.com/Solina-Projects"
 
-private data class Feature(
-    val icon: ImageVector,
-    @StringRes val label: Int,
-    val route: PreferenceRoute,
-)
-
-private val features = listOf(
-    Feature(Icons.Rounded.DynamicFeed, R.string.solina_feed_enable, HomeScreen),
-    Feature(Icons.Rounded.BlurOn, R.string.liquid_glass_studio_title, LiquidGlass),
-    Feature(Icons.Rounded.Gesture, R.string.gestures_label, Gestures),
-    Feature(Icons.Rounded.Lock, R.string.app_lock_title, AppLock),
-    Feature(Icons.Rounded.Search, R.string.about_feature_search, Search(SearchRoute.DRAWER_SEARCH)),
-    Feature(Icons.Rounded.Folder, R.string.folders_label, Folders),
-    Feature(Icons.Rounded.Today, R.string.smartspace_widget, Smartspace),
-    Feature(Icons.Rounded.VerifiedUser, R.string.settings_permissions_label, Permissions),
-)
-
-/** What the launcher is, and a card for each of its features that opens it. */
+/** One paragraph on what the launcher is. */
 @Composable
-internal fun AboutFeatures(modifier: Modifier = Modifier) {
-    val navController = LocalNavController.current
-    val colors = MaterialTheme.colorScheme
-    Column(modifier = modifier) {
-        Text(
-            text = stringResource(R.string.about_solina_intro),
-            style = MaterialTheme.typography.bodyMedium,
-            color = colors.onSurfaceVariant,
-            modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
-        )
-        PreferenceGroup(heading = stringResource(R.string.about_features_heading)) {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                features.chunked(2).forEach { pair ->
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        pair.forEach { feature ->
-                            Surface(
-                                onClick = { navController.navigate(route = feature.route) },
-                                modifier = Modifier.weight(1f),
-                                shape = RoundedCornerShape(20.dp),
-                                color = colors.primaryContainer,
-                            ) {
-                                Column(modifier = Modifier.padding(14.dp)) {
-                                    Icon(
-                                        imageVector = feature.icon,
-                                        contentDescription = null,
-                                        tint = colors.primary,
-                                        modifier = Modifier.size(28.dp),
-                                    )
-                                    Spacer(modifier = Modifier.height(8.dp))
-                                    Text(
-                                        text = stringResource(feature.label),
-                                        style = MaterialTheme.typography.titleSmall,
-                                        color = colors.onPrimaryContainer,
-                                        minLines = 2,
-                                        maxLines = 2,
-                                    )
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
+internal fun AboutIntro(modifier: Modifier = Modifier) {
+    Text(
+        text = stringResource(R.string.about_solina_intro),
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = modifier.padding(horizontal = 24.dp, vertical = 8.dp),
+    )
 }
 
 /** Default launcher, restart, backup and the full reset. */
