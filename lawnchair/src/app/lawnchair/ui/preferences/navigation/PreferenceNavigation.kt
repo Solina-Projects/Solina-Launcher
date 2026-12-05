@@ -46,6 +46,8 @@ import app.lawnchair.ui.preferences.destinations.HomeScreenPreferences
 import app.lawnchair.ui.preferences.destinations.IconPickerPreference
 import app.lawnchair.ui.preferences.destinations.LauncherPopupPreference
 import app.lawnchair.ui.preferences.destinations.LiquidGlassPreferences
+import app.lawnchair.ui.preferences.destinations.MotionPreferences
+import app.lawnchair.ui.preferences.destinations.PermissionsPreferences
 import app.lawnchair.ui.preferences.destinations.PickAppForGesture
 import app.lawnchair.ui.preferences.destinations.PopupMenuStylePreferences
 import app.lawnchair.ui.preferences.destinations.PredictionsPreferences
@@ -57,6 +59,7 @@ import app.lawnchair.ui.preferences.destinations.SelectAppsForDrawerFolder
 import app.lawnchair.ui.preferences.destinations.SelectIconPreference
 import app.lawnchair.ui.preferences.destinations.ShapePreference
 import app.lawnchair.ui.preferences.destinations.SmartspacePreferences
+import app.lawnchair.ui.preferences.destinations.SystemPreferences
 import app.lawnchair.ui.preferences.destinations.icons.AdvancedIconPreferences
 import app.lawnchair.ui.preferences.destinations.icons.IconPackPreferences
 import app.lawnchair.ui.preferences.destinations.icons.ThemedIconsPreferences
@@ -110,6 +113,15 @@ fun PreferenceNavigation(
                 }
             }
         }
+        composable<Motion>(
+            deepLinks = getDeepLink(Motion),
+        ) { MotionPreferences() }
+        composable<SystemPrivacy>(
+            deepLinks = getDeepLink(SystemPrivacy),
+        ) { SystemPreferences() }
+        composable<Permissions>(
+            deepLinks = getDeepLink(Permissions),
+        ) { PermissionsPreferences() }
         composable<Dummy> {
             DummyPreference()
         }

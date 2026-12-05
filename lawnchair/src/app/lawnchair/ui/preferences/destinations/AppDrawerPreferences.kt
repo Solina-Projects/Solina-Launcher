@@ -52,11 +52,13 @@ import app.lawnchair.ui.preferences.components.controls.SliderPreference
 import app.lawnchair.ui.preferences.components.controls.SwitchPreference
 import app.lawnchair.ui.preferences.components.controls.SwitchPreferenceWithPreview
 import app.lawnchair.ui.preferences.components.controls.WarningPreference
+import app.lawnchair.ui.preferences.components.layout.AdvancedSection
 import app.lawnchair.ui.preferences.components.layout.ExpandAndShrink
 import app.lawnchair.ui.preferences.components.layout.PreferenceGroup
 import app.lawnchair.ui.preferences.components.layout.PreferenceLayout
 import app.lawnchair.ui.preferences.navigation.AppDrawerFolder
 import app.lawnchair.ui.preferences.navigation.AppDrawerHiddenApps
+import app.lawnchair.ui.preferences.navigation.Motion
 import app.lawnchair.ui.preferences.navigation.Predictions
 import com.android.launcher3.InvariantDeviceProfile
 import com.android.launcher3.R
@@ -100,15 +102,6 @@ fun AppDrawerPreferences(
             ListPreferenceEntry("tonal_pod") { stringResource(R.string.drawer_card_style_tonal) },
             ListPreferenceEntry("glass_card") { stringResource(R.string.drawer_card_style_glass) },
             ListPreferenceEntry("elevated_3d") { stringResource(R.string.drawer_card_style_3d) },
-        )
-    }
-
-    val openAnimStyleEntries = remember {
-        listOf(
-            ListPreferenceEntry("dock_morph") { stringResource(R.string.drawer_anim_style_dock_morph) },
-            ListPreferenceEntry("cascade_wave") { stringResource(R.string.drawer_anim_style_cascade_wave) },
-            ListPreferenceEntry("instant_snap") { stringResource(R.string.drawer_anim_style_instant_snap) },
-            ListPreferenceEntry("classic") { stringResource(R.string.drawer_anim_style_classic) },
         )
     }
 
@@ -213,53 +206,12 @@ fun AppDrawerPreferences(
             }
         }
 
-        val openAnimStyleAdapter = prefs.drawerOpenAnimationStyle.getAdapter()
-        PreferenceGroup(heading = stringResource(id = R.string.drawer_open_animation_heading)) {
-            ListPreference(
-                adapter = openAnimStyleAdapter,
-                entries = openAnimStyleEntries,
-                label = stringResource(id = R.string.drawer_open_animation_style_label),
+        PreferenceGroup {
+            NavigationActionPreference(
+                label = stringResource(id = R.string.drawer_open_animation_heading),
+                subtitle = stringResource(id = R.string.settings_motion_label),
+                destination = Motion,
             )
-            SliderPreference(
-                label = stringResource(id = R.string.drawer_animation_speed_label),
-                adapter = prefs.drawerAnimationSpeedFactor.getAdapter(),
-                step = 0.05f,
-                valueRange = 0.7f..1.5f,
-                showAsPercentage = true,
-            )
-            ExpandAndShrink(visible = openAnimStyleAdapter.state.value != "classic") {
-                Column {
-                    SliderPreference(
-                        label = stringResource(id = R.string.drawer_dock_rise_factor_label),
-                        adapter = prefs.drawerDockRiseFactor.getAdapter(),
-                        step = 0.05f,
-                        valueRange = 0.30f..0.85f,
-                        showAsPercentage = true,
-                    )
-                    SliderPreference(
-                        label = stringResource(id = R.string.drawer_cascade_stagger_label),
-                        adapter = prefs.drawerCascadeStaggerFactor.getAdapter(),
-                        step = 0.1f,
-                        valueRange = 0.0f..2.0f,
-                        showAsPercentage = true,
-                    )
-                    SwitchPreference(
-                        adapter = prefs.drawerOpenSpringBounce.getAdapter(),
-                        label = stringResource(id = R.string.drawer_open_spring_bounce_label),
-                        description = stringResource(id = R.string.drawer_open_spring_bounce_summary),
-                    )
-                    SwitchPreference(
-                        adapter = prefs.drawerIconScaleBloom.getAdapter(),
-                        label = stringResource(id = R.string.drawer_icon_scale_bloom_label),
-                        description = stringResource(id = R.string.drawer_icon_scale_bloom_summary),
-                    )
-                    SwitchPreference(
-                        adapter = prefs.solimaMotion.getAdapter(),
-                        label = stringResource(id = R.string.solima_motion_label),
-                        description = stringResource(id = R.string.solima_motion_summary),
-                    )
-                }
-            }
         }
 
         val hiddenApps = prefs2.hiddenApps.getAdapter().state.value
@@ -317,42 +269,45 @@ fun AppDrawerPreferences(
                 ListPreferenceEntry("gradient_fade") { stringResource(R.string.outline_style_gradient_fade) },
             )
         }
-        PreferenceGroup(heading = stringResource(id = R.string.drawer_apps_outline_heading)) {
-            SwitchPreference(
-                adapter = drawerOutlineEnabledAdapter,
-                label = stringResource(id = R.string.drawer_apps_outline_enabled_label),
-                description = stringResource(id = R.string.drawer_apps_outline_enabled_summary),
-            )
-            ExpandAndShrink(visible = drawerOutlineEnabledAdapter.state.value) {
-                Column {
-                    ListPreference(
-                        adapter = prefs2.drawerAppsOutlineTarget.getAdapter(),
-                        entries = drawerOutlineTargetEntries,
-                        label = stringResource(id = R.string.drawer_apps_outline_target_label),
-                    )
-                    ListPreference(
-                        adapter = prefs2.drawerAppsOutlineStyle.getAdapter(),
-                        entries = drawerOutlineStyleEntries,
-                        label = stringResource(id = R.string.outline_style_label),
-                    )
-                    SliderPreference(
-                        adapter = prefs2.drawerAppsOutlineWidthDp.getAdapter(),
-                        label = stringResource(id = R.string.outline_width_label),
-                        valueRange = 1f..5f,
-                        step = 0.5f,
-                        showUnit = "dp",
-                    )
-                    SliderPreference(
-                        adapter = prefs2.drawerAppsOutlineRadiusDp.getAdapter(),
-                        label = stringResource(id = R.string.drawer_apps_outline_radius_label),
-                        valueRange = 6f..32f,
-                        step = 2f,
-                        showUnit = "dp",
-                    )
-                    ColorPreference(preference = prefs2.drawerAppsOutlineColor)
+        AdvancedSection(title = stringResource(id = R.string.drawer_apps_outline_heading)) {
+            PreferenceGroup(heading = stringResource(id = R.string.drawer_apps_outline_heading)) {
+                SwitchPreference(
+                    adapter = drawerOutlineEnabledAdapter,
+                    label = stringResource(id = R.string.drawer_apps_outline_enabled_label),
+                    description = stringResource(id = R.string.drawer_apps_outline_enabled_summary),
+                )
+                ExpandAndShrink(visible = drawerOutlineEnabledAdapter.state.value) {
+                    Column {
+                        ListPreference(
+                            adapter = prefs2.drawerAppsOutlineTarget.getAdapter(),
+                            entries = drawerOutlineTargetEntries,
+                            label = stringResource(id = R.string.drawer_apps_outline_target_label),
+                        )
+                        ListPreference(
+                            adapter = prefs2.drawerAppsOutlineStyle.getAdapter(),
+                            entries = drawerOutlineStyleEntries,
+                            label = stringResource(id = R.string.outline_style_label),
+                        )
+                        SliderPreference(
+                            adapter = prefs2.drawerAppsOutlineWidthDp.getAdapter(),
+                            label = stringResource(id = R.string.outline_width_label),
+                            valueRange = 1f..5f,
+                            step = 0.5f,
+                            showUnit = "dp",
+                        )
+                        SliderPreference(
+                            adapter = prefs2.drawerAppsOutlineRadiusDp.getAdapter(),
+                            label = stringResource(id = R.string.drawer_apps_outline_radius_label),
+                            valueRange = 6f..32f,
+                            step = 2f,
+                            showUnit = "dp",
+                        )
+                        ColorPreference(preference = prefs2.drawerAppsOutlineColor)
+                    }
                 }
             }
         }
+
         PreferenceGroup(heading = stringResource(id = R.string.grid)) {
             val drawerColumnsAdapter = prefs2.drawerColumns.getAdapter()
             val drawerColumnsUnfoldedAdapter = prefs2.drawerColumnsUnfolded.getAdapter()

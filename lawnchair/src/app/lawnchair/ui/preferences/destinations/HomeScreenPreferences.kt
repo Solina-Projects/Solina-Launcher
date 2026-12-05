@@ -17,24 +17,16 @@
 package app.lawnchair.ui.preferences.destinations
 
 import android.content.Context
-import android.content.res.Configuration
 import android.widget.Toast
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -43,37 +35,30 @@ import app.lawnchair.data.iconoverride.IconOverrideRepository
 import app.lawnchair.feed.FeedCardType
 import app.lawnchair.feed.SolinaFeedStore
 import app.lawnchair.nexuslauncher.OverlayCallbackImpl
+import app.lawnchair.preferences.PreferenceAdapter
 import app.lawnchair.preferences.getAdapter
 import app.lawnchair.preferences.preferenceManager
 import app.lawnchair.preferences2.preferenceManager2
 import app.lawnchair.previews.SolinaDesktopPreviews
 import app.lawnchair.theme.color.ColorMode
 import app.lawnchair.ui.preferences.LocalIsExpandedScreen
-import app.lawnchair.ui.preferences.components.AppOpenStylePreview
-import app.lawnchair.ui.preferences.components.DummyLauncherBox
-import app.lawnchair.ui.preferences.components.DummyLauncherLayout
 import app.lawnchair.ui.preferences.components.FeedPreference
-import app.lawnchair.ui.preferences.components.GestureHandlerPreference
 import app.lawnchair.ui.preferences.components.HomeLayoutSettings
 import app.lawnchair.ui.preferences.components.HomeLivePreview
-import app.lawnchair.ui.preferences.components.HomeScrollEffectPreview
 import app.lawnchair.ui.preferences.components.NavigationActionPreference
-import app.lawnchair.ui.preferences.components.OverlayHandlerPreference
-import app.lawnchair.ui.preferences.components.WallpaperPreview
-import app.lawnchair.ui.preferences.components.WithWallpaper
-import app.lawnchair.ui.preferences.components.clipToPercentage
 import app.lawnchair.ui.preferences.components.colorpreference.ColorPreference
 import app.lawnchair.ui.preferences.components.controls.ClickablePreference
 import app.lawnchair.ui.preferences.components.controls.ListPreference
+import app.lawnchair.ui.preferences.components.controls.ListPreferenceEntry
 import app.lawnchair.ui.preferences.components.controls.SliderPreference
 import app.lawnchair.ui.preferences.components.controls.SwitchPreference
-import app.lawnchair.ui.preferences.components.createPreviewIdp
-import app.lawnchair.ui.preferences.components.layout.DividerColumn
+import app.lawnchair.ui.preferences.components.layout.AdvancedSection
 import app.lawnchair.ui.preferences.components.layout.ExpandAndShrink
 import app.lawnchair.ui.preferences.components.layout.PreferenceGroup
-import app.lawnchair.ui.preferences.components.layout.PreferenceGroupHeading
 import app.lawnchair.ui.preferences.components.layout.PreferenceLayout
+import app.lawnchair.ui.preferences.navigation.Folders
 import app.lawnchair.ui.preferences.navigation.HomeScreenGrid
+import app.lawnchair.ui.preferences.navigation.Smartspace
 import app.lawnchair.util.collectAsStateBlocking
 import com.android.launcher3.Launcher
 import com.android.launcher3.LauncherAppState
@@ -125,6 +110,17 @@ fun HomeScreenPreferences(
             )
         }
 
+        PreferenceGroup {
+            NavigationActionPreference(
+                label = stringResource(id = R.string.folders_label),
+                destination = Folders,
+            )
+            NavigationActionPreference(
+                label = stringResource(id = R.string.smartspace_widget),
+                destination = Smartspace,
+            )
+        }
+
         PreferenceGroup(heading = stringResource(id = R.string.general_label)) {
             val addIconToHomeAdapter = prefs.addIconToHome.getAdapter()
             val isDeckLayoutAdapter = prefs2.deckLayout.getAdapter()
@@ -137,10 +133,6 @@ fun HomeScreenPreferences(
                     enabled = lockHomeScreenAdapter.state.value.not(),
                 )
             }
-            GestureHandlerPreference(
-                adapter = prefs2.doubleTapGestureHandler.getAdapter(),
-                label = stringResource(id = R.string.gesture_double_tap),
-            )
             SwitchPreference(
                 prefs.infiniteScrolling.getAdapter(),
                 label = stringResource(id = R.string.infinite_scrolling_label),
@@ -198,20 +190,14 @@ fun HomeScreenPreferences(
         val solinaFeedAdapter = prefs.solinaFeedEnabled.getAdapter()
         val solinaFeedEnabled = solinaFeedAdapter.state.value
         PreferenceGroup(heading = stringResource(id = R.string.minus_one)) {
-            SwitchPreference(
-                adapter = enableFeedAdapter,
-                label = stringResource(id = R.string.minus_one_enable),
-                description = if (feedAvailable) null else stringResource(id = R.string.minus_one_unavailable),
-                enabled = feedAvailable && !solinaFeedEnabled,
+            FeedSourcePreference(
+                systemFeedAdapter = enableFeedAdapter,
+                solinaFeedAdapter = solinaFeedAdapter,
+                systemFeedAvailable = feedAvailable,
             )
             ExpandAndShrink(visible = feedAvailable && enableFeedAdapter.state.value && !solinaFeedEnabled) {
                 FeedPreference()
             }
-            SwitchPreference(
-                adapter = solinaFeedAdapter,
-                label = stringResource(id = R.string.solina_feed_enable),
-                description = stringResource(id = R.string.solina_feed_enable_description),
-            )
             ExpandAndShrink(visible = solinaFeedEnabled) {
                 var feedCards by remember(solinaFeedEnabled) {
                     mutableStateOf(SolinaFeedStore.load(context))
@@ -249,96 +235,8 @@ fun HomeScreenPreferences(
                 )
             }
         }
-        val pageTransitionEntries = remember {
-            listOf(
-                app.lawnchair.ui.preferences.components.controls.ListPreferenceEntry("none") { stringResource(R.string.workspace_transition_none) },
-                app.lawnchair.ui.preferences.components.controls.ListPreferenceEntry("simple") { stringResource(R.string.workspace_transition_simple) },
-                app.lawnchair.ui.preferences.components.controls.ListPreferenceEntry("zoom") { stringResource(R.string.workspace_transition_zoom) },
-                app.lawnchair.ui.preferences.components.controls.ListPreferenceEntry("accordion") { stringResource(R.string.workspace_transition_accordion) },
-                app.lawnchair.ui.preferences.components.controls.ListPreferenceEntry("flip") { stringResource(R.string.workspace_transition_flip) },
-                app.lawnchair.ui.preferences.components.controls.ListPreferenceEntry("depth") { stringResource(R.string.workspace_transition_depth_effect) },
-                app.lawnchair.ui.preferences.components.controls.ListPreferenceEntry("cube") { stringResource(R.string.workspace_transition_cube) },
-                app.lawnchair.ui.preferences.components.controls.ListPreferenceEntry("card_stack") { stringResource(R.string.workspace_transition_card_stack) },
-                app.lawnchair.ui.preferences.components.controls.ListPreferenceEntry("tablet") { stringResource(R.string.workspace_transition_tablet) },
-                app.lawnchair.ui.preferences.components.controls.ListPreferenceEntry("revolving_door") { stringResource(R.string.workspace_transition_revolving_door) },
-                app.lawnchair.ui.preferences.components.controls.ListPreferenceEntry("flip_vertical") { stringResource(R.string.workspace_transition_flip_vertical) },
-                app.lawnchair.ui.preferences.components.controls.ListPreferenceEntry("in_and_out") { stringResource(R.string.workspace_transition_in_and_out) },
-                app.lawnchair.ui.preferences.components.controls.ListPreferenceEntry("glass") { stringResource(R.string.workspace_transition_glass) },
-                app.lawnchair.ui.preferences.components.controls.ListPreferenceEntry("wipe") { stringResource(R.string.workspace_transition_wipe) },
-                app.lawnchair.ui.preferences.components.controls.ListPreferenceEntry("zoom_fade") { stringResource(R.string.workspace_transition_zoom_fade) },
-                app.lawnchair.ui.preferences.components.controls.ListPreferenceEntry("throw") { stringResource(R.string.workspace_transition_throw) },
-            )
-        }
-        val pageTransitionAdapter = prefs.workspacePageTransition.getAdapter()
-        val transitionIntensityAdapter = prefs.workspaceTransitionIntensity.getAdapter()
-        val solinaMotionEnabled = prefs.solimaMotion.getAdapter().state.value
         PreferenceGroup(heading = stringResource(R.string.style)) {
             HomeScreenTextColorPreference()
-            OverlayHandlerPreference(
-                adapter = prefs2.closingAppOverlay.getAdapter(),
-                label = stringResource(id = R.string.app_closing_animation),
-            )
-            app.lawnchair.ui.preferences.components.controls.ListPreference(
-                adapter = pageTransitionAdapter,
-                entries = pageTransitionEntries,
-                label = stringResource(id = R.string.workspace_page_transition_label),
-            )
-            ExpandAndShrink(visible = pageTransitionAdapter.state.value != "none") {
-                SliderPreference(
-                    label = stringResource(id = R.string.workspace_transition_intensity_label),
-                    adapter = transitionIntensityAdapter,
-                    step = 0.1f,
-                    valueRange = 0.5f..1.5f,
-                    showAsPercentage = true,
-                )
-            }
-            ExpandAndShrink(visible = showLivePreview && pageTransitionAdapter.state.value != "none") {
-                HomeScrollEffectPreview(
-                    effect = pageTransitionAdapter.state.value,
-                    intensity = transitionIntensityAdapter.state.value,
-                    motionEnabled = solinaMotionEnabled,
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-                )
-            }
-            // Solina app-open animation styles + global animation speed (batch 2).
-            val appOpenStyleEntries = remember {
-                listOf(
-                    app.lawnchair.ui.preferences.components.controls.ListPreferenceEntry("system") { stringResource(R.string.app_open_animation_system) },
-                    app.lawnchair.ui.preferences.components.controls.ListPreferenceEntry("circle") { stringResource(R.string.app_open_animation_circle) },
-                    app.lawnchair.ui.preferences.components.controls.ListPreferenceEntry("adaptive_icon") { stringResource(R.string.app_open_animation_adaptive_icon) },
-                    app.lawnchair.ui.preferences.components.controls.ListPreferenceEntry("reveal") { stringResource(R.string.app_open_animation_reveal) },
-                    app.lawnchair.ui.preferences.components.controls.ListPreferenceEntry("slide_up") { stringResource(R.string.app_open_animation_slide_up) },
-                    app.lawnchair.ui.preferences.components.controls.ListPreferenceEntry("zoom") { stringResource(R.string.app_open_animation_zoom) },
-                    app.lawnchair.ui.preferences.components.controls.ListPreferenceEntry("blink") { stringResource(R.string.app_open_animation_blink) },
-                    app.lawnchair.ui.preferences.components.controls.ListPreferenceEntry("slide_left") { stringResource(R.string.app_open_animation_slide_left) },
-                )
-            }
-            val appOpenStyleAdapter = prefs.appOpenAnimationStyle.getAdapter()
-            val animationSpeedEntries = remember {
-                listOf(
-                    app.lawnchair.ui.preferences.components.controls.ListPreferenceEntry("relaxed") { stringResource(R.string.animation_speed_relaxed) },
-                    app.lawnchair.ui.preferences.components.controls.ListPreferenceEntry("fast") { stringResource(R.string.animation_speed_fast) },
-                )
-            }
-            val animationSpeedAdapter = prefs.solinaAnimationSpeed.getAdapter()
-            ListPreference(
-                adapter = appOpenStyleAdapter,
-                entries = appOpenStyleEntries,
-                label = stringResource(id = R.string.app_open_animation_label),
-            )
-            ListPreference(
-                adapter = animationSpeedAdapter,
-                entries = animationSpeedEntries,
-                label = stringResource(id = R.string.animation_speed_label),
-            )
-            ExpandAndShrink(visible = showLivePreview) {
-                AppOpenStylePreview(
-                    style = appOpenStyleAdapter.state.value,
-                    speed = animationSpeedAdapter.state.value,
-                    motionEnabled = solinaMotionEnabled,
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-                )
-            }
         }
         PreferenceGroup(heading = stringResource(id = R.string.wallpaper)) {
             SwitchPreference(
@@ -452,32 +350,34 @@ fun HomeScreenPreferences(
                 )
             }
         }
-        PreferenceGroup(heading = stringResource(id = R.string.widget_button_text)) {
-            SwitchPreference(
-                adapter = prefs2.roundedWidgets.getAdapter(),
-                label = stringResource(id = R.string.force_rounded_widgets),
-            )
-            SwitchPreference(
-                adapter = prefs2.allowWidgetOverlap.getAdapter(),
-                label = stringResource(id = R.string.allow_widget_overlap),
-            )
-            SwitchPreference(
-                adapter = prefs2.widgetUnlimitedSize.getAdapter(),
-                label = stringResource(id = R.string.widget_unlimited_size_label),
-                description = stringResource(id = R.string.widget_unlimited_size_description),
-            )
-            SwitchPreference(
-                adapter = prefs2.forceWidgetResize.getAdapter(),
-                label = stringResource(id = R.string.force_widget_resize_label),
-                description = stringResource(id = R.string.force_widget_resize_description),
-            )
-            SliderPreference(
-                label = stringResource(id = R.string.widget_padding_label),
-                adapter = prefs2.widgetPaddingFactor.getAdapter(),
-                step = 0.05f,
-                valueRange = 0F..2F,
-                showAsPercentage = true,
-            )
+        AdvancedSection(title = stringResource(id = R.string.widget_button_text)) {
+            PreferenceGroup(heading = stringResource(id = R.string.widget_button_text)) {
+                SwitchPreference(
+                    adapter = prefs2.roundedWidgets.getAdapter(),
+                    label = stringResource(id = R.string.force_rounded_widgets),
+                )
+                SwitchPreference(
+                    adapter = prefs2.allowWidgetOverlap.getAdapter(),
+                    label = stringResource(id = R.string.allow_widget_overlap),
+                )
+                SwitchPreference(
+                    adapter = prefs2.widgetUnlimitedSize.getAdapter(),
+                    label = stringResource(id = R.string.widget_unlimited_size_label),
+                    description = stringResource(id = R.string.widget_unlimited_size_description),
+                )
+                SwitchPreference(
+                    adapter = prefs2.forceWidgetResize.getAdapter(),
+                    label = stringResource(id = R.string.force_widget_resize_label),
+                    description = stringResource(id = R.string.force_widget_resize_description),
+                )
+                SliderPreference(
+                    label = stringResource(id = R.string.widget_padding_label),
+                    adapter = prefs2.widgetPaddingFactor.getAdapter(),
+                    step = 0.05f,
+                    valueRange = 0F..2F,
+                    showAsPercentage = true,
+                )
+            }
         }
     }
 }
@@ -513,56 +413,33 @@ fun HomeScreenTextColorPreference(
 }
 
 @Composable
-fun ColumnScope.HomeScreenPreferencesPreview(modifier: Modifier = Modifier) {
-    if (LocalConfiguration.current.orientation == Configuration.ORIENTATION_PORTRAIT) {
-        val prefs = preferenceManager()
-        val prefs2 = preferenceManager2()
-        val adapters = listOf(
-            prefs.workspaceColumns.getAdapter(),
-            prefs.workspaceRows.getAdapter(),
-            prefs2.homeIconSizeFactor.getAdapter(),
-            prefs2.showIconLabelsOnHomeScreen.getAdapter(),
-            prefs2.homeIconLabelSizeFactor.getAdapter(),
-            prefs2.homeIconLabelVerticalOffset.getAdapter(),
-            prefs2.homeIconLabelColor.getAdapter(),
-            prefs2.workspacePaddingHorizontalFactor.getAdapter(),
-            prefs2.workspacePaddingVerticalFactor.getAdapter(),
-            prefs2.workspaceTextColor.getAdapter(),
-            prefs2.showStatusBar.getAdapter(),
-            prefs2.darkStatusBar.getAdapter(),
-            prefs2.showTopShadow.getAdapter(),
-        )
-        PreferenceGroupHeading(
-            heading = stringResource(id = R.string.preview_label),
-        )
-        DividerColumn(
-            modifier = modifier.padding(horizontal = 16.dp),
-        ) {
-            WithWallpaper { wallpaper ->
-                DummyLauncherBox(
-                    modifier = Modifier
-                        .weight(1f)
-                        .align(Alignment.CenterHorizontally)
-                        .clip(MaterialTheme.shapes.large)
-                        .clipToPercentage(0.55f),
-                ) {
-                    WallpaperPreview(
-                        wallpaper = wallpaper,
-                        modifier = Modifier.fillMaxSize(),
-                    )
-                    key(adapters.map { it.state.value }.toTypedArray()) {
-                        DummyLauncherLayout(
-                            idp = createPreviewIdp {
-                                copy(
-                                    numColumns = prefs.workspaceColumns.get(),
-                                    numRows = prefs.workspaceRows.get(),
-                                )
-                            },
-                            modifier = Modifier.fillMaxSize(),
-                        )
-                    }
-                }
-            }
-        }
+private fun FeedSourcePreference(
+    systemFeedAdapter: PreferenceAdapter<Boolean>,
+    solinaFeedAdapter: PreferenceAdapter<Boolean>,
+    systemFeedAvailable: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    val current = when {
+        solinaFeedAdapter.state.value -> "solina"
+        systemFeedAvailable && systemFeedAdapter.state.value -> "system"
+        else -> "off"
     }
+    val entries = remember(systemFeedAvailable) {
+        listOfNotNull(
+            ListPreferenceEntry("off") { stringResource(R.string.feed_source_off) },
+            ListPreferenceEntry("system") { stringResource(R.string.feed_source_system) }
+                .takeIf { systemFeedAvailable },
+            ListPreferenceEntry("solina") { stringResource(R.string.solina_feed_enable) },
+        )
+    }
+    ListPreference(
+        entries = entries,
+        value = current,
+        onValueChange = { choice ->
+            solinaFeedAdapter.onChange(choice == "solina")
+            systemFeedAdapter.onChange(choice == "system")
+        },
+        label = stringResource(id = R.string.minus_one),
+        modifier = modifier,
+    )
 }

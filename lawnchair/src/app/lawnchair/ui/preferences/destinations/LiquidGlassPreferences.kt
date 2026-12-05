@@ -51,6 +51,7 @@ import app.lawnchair.preferences.observeAsState
 import app.lawnchair.preferences.preferenceManager
 import app.lawnchair.theme.color.tokens.ColorTokens
 import app.lawnchair.ui.preferences.LocalIsExpandedScreen
+import app.lawnchair.ui.preferences.components.controls.ClickablePreference
 import app.lawnchair.ui.preferences.components.controls.ListPreference
 import app.lawnchair.ui.preferences.components.controls.ListPreferenceEntry
 import app.lawnchair.ui.preferences.components.controls.MainSwitchPreference
@@ -217,6 +218,25 @@ fun LiquidGlassPreferences(
                     step = 0.1f,
                     valueRange = 0.0f..2.0f,
                     showAsPercentage = true,
+                )
+            }
+
+            PreferenceGroup {
+                ClickablePreference(
+                    label = stringResource(id = R.string.settings_reset_section),
+                    confirmationText = stringResource(id = R.string.settings_reset_confirm),
+                    onClick = {
+                        prefs.liquidGlassTintSwatch.set(prefs.liquidGlassTintSwatch.defaultValue)
+                        prefs.liquidGlassPreset.set(prefs.liquidGlassPreset.defaultValue)
+                        prefs.liquidGlassDensity.set(prefs.liquidGlassDensity.defaultValue)
+                        prefs.liquidGlassBlurPx.set(prefs.liquidGlassBlurPx.defaultValue)
+                        prefs.liquidGlassRimLight.set(prefs.liquidGlassRimLight.defaultValue)
+                        prefs.liquidGlassBevel.set(prefs.liquidGlassBevel.defaultValue)
+                        prefs.liquidGlassRefraction.set(prefs.liquidGlassRefraction.defaultValue)
+                        prefs.liquidGlassDispersion.set(prefs.liquidGlassDispersion.defaultValue)
+                        prefs.liquidGlassRimWidthDp.set(prefs.liquidGlassRimWidthDp.defaultValue)
+                        prefs.liquidGlassShadow.set(prefs.liquidGlassShadow.defaultValue)
+                    },
                 )
             }
 

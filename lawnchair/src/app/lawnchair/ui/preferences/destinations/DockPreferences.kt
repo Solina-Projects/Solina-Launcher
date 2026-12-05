@@ -55,11 +55,13 @@ import app.lawnchair.ui.preferences.components.WallpaperPreview
 import app.lawnchair.ui.preferences.components.WithWallpaper
 import app.lawnchair.ui.preferences.components.clipToBottomPercentage
 import app.lawnchair.ui.preferences.components.colorpreference.ColorPreference
+import app.lawnchair.ui.preferences.components.controls.ClickablePreference
 import app.lawnchair.ui.preferences.components.controls.MainSwitchPreference
 import app.lawnchair.ui.preferences.components.controls.SliderPreference
 import app.lawnchair.ui.preferences.components.controls.SwitchPreference
 import app.lawnchair.ui.preferences.components.controls.WarningPreference
 import app.lawnchair.ui.preferences.components.createPreviewIdp
+import app.lawnchair.ui.preferences.components.layout.AdvancedSection
 import app.lawnchair.ui.preferences.components.layout.DividerColumn
 import app.lawnchair.ui.preferences.components.layout.ExpandAndShrink
 import app.lawnchair.ui.preferences.components.layout.PreferenceGroup
@@ -245,34 +247,55 @@ fun HotseatBackgroundSettings(prefs: PreferenceManager, prefs2: PreferenceManage
             valueRange = 5..100,
             showUnit = "%",
         )
-        SliderPreference(
-            label = stringResource(id = R.string.hotseat_bg_horizontal_inset_left),
-            adapter = insetLeftAdapter,
-            step = 5,
-            valueRange = 0..100,
-            showUnit = "px",
-        )
-        SliderPreference(
-            label = stringResource(id = R.string.hotseat_bg_horizontal_inset_right),
-            adapter = insetRightAdapter,
-            step = 5,
-            valueRange = 0..100,
-            showUnit = "px",
-        )
-        SliderPreference(
-            label = stringResource(id = R.string.hotseat_bg_vertical_inset_top),
-            adapter = insetTopAdapter,
-            step = 5,
-            valueRange = 0..100,
-            showUnit = "px",
-        )
-        SliderPreference(
-            label = stringResource(id = R.string.hotseat_bg_vertical_inset_bottom),
-            adapter = insetBottomAdapter,
-            step = 5,
-            valueRange = 0..100,
-            showUnit = "px",
-        )
+        AdvancedSection(title = stringResource(id = R.string.settings_dock_fine_tune)) {
+            DividerColumn {
+                SliderPreference(
+                    label = stringResource(id = R.string.hotseat_bg_horizontal_inset_left),
+                    adapter = insetLeftAdapter,
+                    step = 5,
+                    valueRange = 0..100,
+                    showUnit = "px",
+                )
+                SliderPreference(
+                    label = stringResource(id = R.string.hotseat_bg_horizontal_inset_right),
+                    adapter = insetRightAdapter,
+                    step = 5,
+                    valueRange = 0..100,
+                    showUnit = "px",
+                )
+                SliderPreference(
+                    label = stringResource(id = R.string.hotseat_bg_vertical_inset_top),
+                    adapter = insetTopAdapter,
+                    step = 5,
+                    valueRange = 0..100,
+                    showUnit = "px",
+                )
+                SliderPreference(
+                    label = stringResource(id = R.string.hotseat_bg_vertical_inset_bottom),
+                    adapter = insetBottomAdapter,
+                    step = 5,
+                    valueRange = 0..100,
+                    showUnit = "px",
+                )
+            }
+        }
+        PreferenceGroup {
+            ClickablePreference(
+                label = stringResource(id = R.string.settings_reset_section),
+                confirmationText = stringResource(id = R.string.settings_reset_confirm),
+                onClick = {
+                    prefs.hotseatBGStylePreset.set(prefs.hotseatBGStylePreset.defaultValue)
+                    prefs.hotseatBGGlassBorder.set(prefs.hotseatBGGlassBorder.defaultValue)
+                    prefs.hotseatBGGlassBorderWidth.set(prefs.hotseatBGGlassBorderWidth.defaultValue)
+                    prefs.hotseatBGGlossySheen.set(prefs.hotseatBGGlossySheen.defaultValue)
+                    prefs.hotseatBGHorizontalInsetLeft.set(prefs.hotseatBGHorizontalInsetLeft.defaultValue)
+                    prefs.hotseatBGVerticalInsetTop.set(prefs.hotseatBGVerticalInsetTop.defaultValue)
+                    prefs.hotseatBGHorizontalInsetRight.set(prefs.hotseatBGHorizontalInsetRight.defaultValue)
+                    prefs.hotseatBGVerticalInsetBottom.set(prefs.hotseatBGVerticalInsetBottom.defaultValue)
+                    prefs.hotseatBGAlpha.set(prefs.hotseatBGAlpha.defaultValue)
+                },
+            )
+        }
     }
 }
 

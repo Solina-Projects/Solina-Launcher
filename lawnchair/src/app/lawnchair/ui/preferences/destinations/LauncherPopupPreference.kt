@@ -42,15 +42,12 @@ import app.lawnchair.ui.popup.toLauncherOptions
 import app.lawnchair.ui.popup.toOptionOrderString
 import app.lawnchair.ui.preferences.LocalIsExpandedScreen
 import app.lawnchair.ui.preferences.LocalNavController
-import app.lawnchair.ui.preferences.components.NavigationActionPreference
 import app.lawnchair.ui.preferences.components.controls.ClickablePreference
-import app.lawnchair.ui.preferences.components.layout.PreferenceGroup
 import app.lawnchair.ui.preferences.components.layout.PreferenceGroupHeading
 import app.lawnchair.ui.preferences.components.layout.PreferenceLayout
 import app.lawnchair.ui.preferences.components.reorderable.ReorderableDragHandle
 import app.lawnchair.ui.preferences.components.reorderable.ReorderablePreferenceGroup
 import app.lawnchair.ui.preferences.components.reorderable.ReorderableSwitchPreference
-import app.lawnchair.ui.preferences.navigation.GeneralPopupMenus
 import app.lawnchair.ui.preferences.navigation.HomeScreenPopupEditor
 import app.lawnchair.ui.theme.isSelectedThemeDark
 import app.lawnchair.util.PopupKind
@@ -98,14 +95,6 @@ fun LauncherPopupPreference(
                 surfaceStyle = previewProfile.style,
                 cornerRadiusDp = previewProfile.radiusDp,
                 opacityPct = previewProfile.opacityPct,
-            )
-        }
-
-        PreferenceGroup(heading = stringResource(R.string.style)) {
-            NavigationActionPreference(
-                label = stringResource(R.string.popup_menu_style_title),
-                destination = GeneralPopupMenus,
-                subtitle = stringResource(R.string.popup_menu_style_description),
             )
         }
 

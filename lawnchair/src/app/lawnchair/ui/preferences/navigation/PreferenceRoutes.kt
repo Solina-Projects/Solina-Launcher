@@ -40,6 +40,21 @@ data object Dummy : PreferenceRootRoute
 
 // Top-level destinations
 @Serializable
+data object Motion : PreferenceRootRoute, PreferenceDeepLink {
+    override val deepLink = "$URI/motion"
+}
+
+@Serializable
+data object SystemPrivacy : PreferenceRootRoute, PreferenceDeepLink {
+    override val deepLink = "$URI/system"
+}
+
+@Serializable
+data object Permissions : PreferenceRootRoute, PreferenceDeepLink {
+    override val deepLink = "$URI/permissions"
+}
+
+@Serializable
 data object General : PreferenceRootRoute, PreferenceDeepLink {
     override val deepLink = "$URI/general"
 }

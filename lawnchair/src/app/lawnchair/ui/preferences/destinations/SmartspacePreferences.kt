@@ -24,7 +24,6 @@ import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -314,9 +313,6 @@ fun SmartspaceDateAndTimePreferences(
                 enabled = if (showDateAdapter.state.value) !calendarHasMinimumContent else true,
             )
         }
-        ExpandAndShrink(visible = supportCustomizationFormat && showDateAdapter.state.value) {
-            SmartspaceCalendarPreference()
-        }
         ExpandAndShrink(visible = supportCustomizationFormat) {
             SwitchPreference(
                 adapter = showTimeAdapter,
@@ -327,11 +323,6 @@ fun SmartspaceDateAndTimePreferences(
         ExpandAndShrink(visible = supportCustomizationFormat && showTimeAdapter.state.value) {
             SmartspaceTimeFormatPreference()
         }
-        SwitchPreference(
-            adapter = preferenceManager2.smartspacePersianNumerals.getAdapter(),
-            label = stringResource(id = R.string.persian_numerals_label),
-            description = stringResource(id = R.string.persian_numerals_description),
-        )
     }
 }
 
