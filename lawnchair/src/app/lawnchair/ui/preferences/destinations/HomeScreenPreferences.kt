@@ -58,6 +58,7 @@ import app.lawnchair.ui.preferences.components.layout.PreferenceGroup
 import app.lawnchair.ui.preferences.components.layout.PreferenceLayout
 import app.lawnchair.ui.preferences.navigation.Folders
 import app.lawnchair.ui.preferences.navigation.HomeScreenGrid
+import app.lawnchair.ui.preferences.navigation.Predictions
 import app.lawnchair.ui.preferences.navigation.Smartspace
 import app.lawnchair.util.collectAsStateBlocking
 import com.android.launcher3.Launcher
@@ -119,6 +120,13 @@ fun HomeScreenPreferences(
                 label = stringResource(id = R.string.smartspace_widget),
                 destination = Smartspace,
             )
+            // With the deck layout the App drawer category is hidden, so keep suggestions reachable.
+            if (prefs2.deckLayout.getAdapter().state.value) {
+                NavigationActionPreference(
+                    label = stringResource(id = R.string.suggestion_pref_screen_title),
+                    destination = Predictions,
+                )
+            }
         }
 
         PreferenceGroup(heading = stringResource(id = R.string.general_label)) {
