@@ -52,11 +52,9 @@ import app.lawnchair.preferences.PreferenceManager
 import app.lawnchair.ui.preferences.LocalIsExpandedScreen
 import app.lawnchair.ui.preferences.components.NavigationActionPreference
 import app.lawnchair.ui.preferences.components.controls.ClickablePreference
-import app.lawnchair.ui.preferences.components.layout.PreferenceDivider
 import app.lawnchair.ui.preferences.components.layout.PreferenceGroupHeading
 import app.lawnchair.ui.preferences.components.layout.PreferenceGroupItem
 import app.lawnchair.ui.preferences.components.layout.PreferenceLayoutLazyColumn
-import app.lawnchair.ui.preferences.components.layout.preferenceGroupItems
 import app.lawnchair.ui.preferences.navigation.AboutLicenses
 import com.android.launcher3.BuildConfig
 import com.android.launcher3.R
@@ -98,7 +96,7 @@ fun About(
     }
 
     PreferenceLayoutLazyColumn(
-        label = stringResource(id = R.string.about_label),
+        label = stringResource(id = R.string.about_solina_label),
         modifier = modifier,
         backArrowVisible = !LocalIsExpandedScreen.current,
     ) {
@@ -133,21 +131,6 @@ fun About(
         }
         item {
             Spacer(modifier = Modifier.height(4.dp))
-        }
-        item {
-            Text(
-                text = stringResource(id = R.string.developer_credit_subtitle),
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.primary,
-                textAlign = TextAlign.Center,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .combinedClickable(
-                        onClick = {
-                            context.startActivity(Intent(Intent.ACTION_VIEW, TELEGRAM_URL.toUri()))
-                        },
-                    ),
-            )
         }
         item {
             Row(
@@ -203,56 +186,13 @@ fun About(
             Spacer(modifier = Modifier.requiredHeight(16.dp))
         }
         item {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp),
-            ) {
-                uiState.topLinks.forEach { link ->
-                    LawnchairLink(
-                        iconResId = link.iconResId,
-                        label = stringResource(id = link.labelResId),
-                        modifier = Modifier.weight(weight = 1f),
-                        url = link.url,
-                    )
-                }
-            }
+            AboutFeatures()
         }
-        preferenceGroupItems(
-            items = uiState.coreTeam,
-            isFirstChild = false,
-            heading = { stringResource(id = R.string.product) },
-            key = { _, it -> it.name },
-        ) { _, it ->
-            ContributorRow(
-                member = it,
-            )
+        item {
+            AboutTools()
         }
-        if (uiState.supportAndPr.isNotEmpty()) {
-            preferenceGroupItems(
-                items = uiState.supportAndPr,
-                isFirstChild = false,
-                heading = { stringResource(id = R.string.support_and_pr) },
-                key = { _, it -> it.name },
-            ) { _, it ->
-                ContributorRow(
-                    member = it,
-                )
-            }
-        }
-        if (uiState.bottomLinks.isNotEmpty()) {
-            preferenceGroupItems(
-                items = uiState.bottomLinks,
-                isFirstChild = false,
-                heading = { stringResource(id = R.string.community) },
-                key = { _, it -> it.labelResId },
-            ) { _, it ->
-                HorizontalLawnchairLink(
-                    iconResId = it.iconResId,
-                    label = stringResource(id = it.labelResId),
-                    url = it.url,
-                )
-            }
+        item {
+            AboutDeveloper()
         }
         item {
             PreferenceGroupHeading(
@@ -313,6 +253,5 @@ fun About(
     }
 }
 
-private const val TELEGRAM_URL = "https://t.me/N2Solina"
 private const val NOTICE_URL = "https://github.com/Solina-Projects/Solina-Launcher/blob/Solina-Launcher-Test/NOTICE.md"
 private const val PRIVACY_POLICY = "https://github.com/Solina-Projects/Solina-Launcher/blob/Solina-Launcher-Test/PRIVACY.md"

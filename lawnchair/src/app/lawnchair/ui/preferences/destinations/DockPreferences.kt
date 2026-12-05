@@ -80,6 +80,14 @@ fun DockPreferences(modifier: Modifier = Modifier) {
         backArrowVisible = !LocalIsExpandedScreen.current,
         modifier = modifier,
     ) {
+        SectionHeader(
+            style = SectionStyle.Dock,
+            status = stringResource(
+                R.string.header_dock_status,
+                prefs.hotseatColumns.getAdapter().state.value,
+                prefs.hotseatRows.getAdapter().state.value,
+            ),
+        )
         val hotseatBgAdapter = prefs.hotseatBG.getAdapter()
 
         MainSwitchPreference(adapter = prefs2.isHotseatEnabled.getAdapter(), label = stringResource(id = R.string.show_hotseat_title)) {

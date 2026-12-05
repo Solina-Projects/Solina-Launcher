@@ -134,7 +134,7 @@ fun PreferencesDashboard(
             iconResource = R.drawable.ic_general,
             route = General,
             art = DashboardArt.Palette,
-            accentColor = Color(0xFF4F8EF7),
+            accentColor = SectionStyle.Appearance.accent,
             children = listOf(LiquidGlass),
         ),
         DashboardCategoryItem(
@@ -143,7 +143,7 @@ fun PreferencesDashboard(
             iconResource = R.drawable.ic_home_screen,
             route = HomeScreen,
             art = DashboardArt.HomeGrid,
-            accentColor = Color(0xFF26A69A),
+            accentColor = SectionStyle.Home.accent,
             children = listOf(Folders, Smartspace),
         ),
         DashboardCategoryItem(
@@ -152,7 +152,7 @@ fun PreferencesDashboard(
             iconResource = R.drawable.ic_dock,
             route = Dock,
             art = DashboardArt.Dock,
-            accentColor = Color(0xFF7E57C2),
+            accentColor = SectionStyle.Dock.accent,
         ),
         DashboardCategoryItem(
             label = stringResource(R.string.app_drawer_label),
@@ -160,7 +160,7 @@ fun PreferencesDashboard(
             iconResource = R.drawable.ic_apps,
             route = AppDrawer,
             art = DashboardArt.Drawer,
-            accentColor = Color(0xFF42A5F5),
+            accentColor = SectionStyle.Drawer.accent,
             children = listOf(Predictions),
             visible = !deckLayout.state.value,
         ),
@@ -170,7 +170,7 @@ fun PreferencesDashboard(
             iconResource = R.drawable.ic_search,
             route = Search(),
             art = DashboardArt.Search,
-            accentColor = Color(0xFFEC407A),
+            accentColor = SectionStyle.Search.accent,
         ),
         DashboardCategoryItem(
             label = stringResource(R.string.settings_motion_label),
@@ -178,7 +178,7 @@ fun PreferencesDashboard(
             iconResource = R.drawable.ic_gestures,
             route = Motion,
             art = DashboardArt.Motion,
-            accentColor = Color(0xFF66BB6A),
+            accentColor = SectionStyle.Motion.accent,
             children = listOf(Gestures, Quickstep),
         ),
         DashboardCategoryItem(
@@ -187,8 +187,16 @@ fun PreferencesDashboard(
             iconResource = R.drawable.ic_lock,
             route = SystemPrivacy,
             art = DashboardArt.Shield,
-            accentColor = Color(0xFFEF5350),
-            children = listOf(AppLock, Permissions, BackupAndRestore, ExperimentalFeatures, About),
+            accentColor = SectionStyle.System.accent,
+            children = listOf(AppLock, Permissions, BackupAndRestore, ExperimentalFeatures),
+        ),
+        DashboardCategoryItem(
+            label = stringResource(R.string.about_solina_label),
+            description = stringResource(R.string.about_solina_description),
+            iconResource = R.drawable.ic_about,
+            route = About,
+            art = DashboardArt.About,
+            accentColor = SectionStyle.About.accent,
         ),
     ).filter { it.visible }
 
@@ -197,6 +205,8 @@ fun PreferencesDashboard(
         modifier = modifier,
         verticalArrangement = Arrangement.Top,
         backArrowVisible = false,
+        // The small pinned bar: the large one left a third of the screen empty.
+        isExpandedScreen = true,
         actions = {
             PreferencesOverflowMenu(currentRoute = currentRoute, onNavigate = onNavigate)
         },

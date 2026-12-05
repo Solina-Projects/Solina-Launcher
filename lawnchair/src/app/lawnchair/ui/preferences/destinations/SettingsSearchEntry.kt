@@ -19,6 +19,7 @@ package app.lawnchair.ui.preferences.destinations
 import android.content.Context
 import android.content.res.Configuration
 import androidx.annotation.StringRes
+import app.lawnchair.ui.preferences.navigation.About
 import app.lawnchair.ui.preferences.navigation.AppDrawer
 import app.lawnchair.ui.preferences.navigation.Dock
 import app.lawnchair.ui.preferences.navigation.Folders
@@ -148,7 +149,7 @@ private val settingsSearchIndex = listOf(
     SettingsSearchEntry(R.string.live_previews_in_settings_label, SystemPrivacy, R.string.settings_system_label),
     SettingsSearchEntry(R.string.live_information_label, SystemPrivacy, R.string.settings_system_label),
     SettingsSearchEntry(R.string.experimental_features_label, SystemPrivacy, R.string.settings_system_label),
-    SettingsSearchEntry(R.string.about_label, SystemPrivacy, R.string.settings_system_label),
+    SettingsSearchEntry(R.string.about_label, About, R.string.about_solina_label),
     SettingsSearchEntry(R.string.folder_shape_label, Folders, R.string.folders_label),
     SettingsSearchEntry(R.string.folder_surface_style_label, Folders, R.string.folders_label),
     SettingsSearchEntry(R.string.max_folder_columns, Folders, R.string.folders_label),

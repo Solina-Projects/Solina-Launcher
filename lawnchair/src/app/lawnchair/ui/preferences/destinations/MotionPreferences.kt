@@ -2,6 +2,9 @@ package app.lawnchair.ui.preferences.destinations
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Gesture
+import androidx.compose.material.icons.rounded.ViewCarousel
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -76,6 +79,12 @@ fun MotionPreferences(modifier: Modifier = Modifier) {
         backArrowVisible = !LocalIsExpandedScreen.current,
         modifier = modifier,
     ) {
+        SectionHeader(
+            style = SectionStyle.Motion,
+            status = stringResource(
+                if (solinaMotionEnabled) R.string.header_motion_on else R.string.header_motion_off,
+            ),
+        )
         PreferenceGroup {
             SwitchPreference(
                 adapter = prefs.solimaMotion.getAdapter(),
@@ -86,12 +95,14 @@ fun MotionPreferences(modifier: Modifier = Modifier) {
         PreferenceGroup {
             NavigationActionPreference(
                 label = stringResource(id = R.string.gestures_label),
+                icon = Icons.Rounded.Gesture,
                 destination = Gestures,
                 subtitle = stringResource(id = R.string.gestures_description),
             )
             if (LawnchairApp.isQuickstepBuild || LawnchairApp.isRecentsEnabled || BuildConfig.DEBUG) {
                 NavigationActionPreference(
                     label = stringResource(id = R.string.quickstep_label),
+                    icon = Icons.Rounded.ViewCarousel,
                     destination = Quickstep,
                     subtitle = stringResource(id = R.string.quickstep_description),
                 )

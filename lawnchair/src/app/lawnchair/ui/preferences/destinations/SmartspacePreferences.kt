@@ -79,6 +79,10 @@ fun SmartspacePreferences(
         backArrowVisible = !LocalIsExpandedScreen.current && !fromWidget,
         modifier = modifier,
     ) {
+        SectionHeader(
+            style = SectionStyle.Smartspace,
+            status = stringResource(R.string.header_smartspace_status),
+        )
         if (fromWidget) {
             SmartspacePreview()
             LawnchairSmartspaceSettings(smartspaceProvider)

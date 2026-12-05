@@ -16,6 +16,8 @@
 
 package app.lawnchair.ui.preferences.destinations
 
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Category
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -46,6 +48,10 @@ fun FolderPreferences(
         backArrowVisible = !LocalIsExpandedScreen.current,
         modifier = modifier,
     ) {
+        SectionHeader(
+            style = SectionStyle.Folders,
+            status = stringResource(R.string.header_folders_status),
+        )
         val context = LocalContext.current
         val prefs = preferenceManager()
         val prefs2 = preferenceManager2()
@@ -66,6 +72,7 @@ fun FolderPreferences(
         PreferenceGroup(heading = stringResource(id = R.string.general_label)) {
             NavigationActionPreference(
                 label = stringResource(id = R.string.folder_shape_label),
+                icon = Icons.Rounded.Category,
                 destination = GeneralIconShape(ShapeRoute.FOLDER_SHAPE),
                 subtitle = folderIconShapeSubtitle,
                 endWidget = {

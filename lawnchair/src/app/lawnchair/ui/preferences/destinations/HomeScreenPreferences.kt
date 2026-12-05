@@ -20,6 +20,11 @@ import android.content.Context
 import android.widget.Toast
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.Folder
+import androidx.compose.material.icons.rounded.GridView
+import androidx.compose.material.icons.rounded.Today
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -89,6 +94,14 @@ fun HomeScreenPreferences(
         backArrowVisible = !LocalIsExpandedScreen.current,
         modifier = modifier,
     ) {
+        SectionHeader(
+            style = SectionStyle.Home,
+            status = stringResource(
+                R.string.header_home_status,
+                prefs.workspaceColumns.getAdapter().state.value,
+                prefs.workspaceRows.getAdapter().state.value,
+            ),
+        )
         val lockHomeScreenAdapter = prefs2.lockHomeScreen.getAdapter()
         val showDeckLayout = prefs2.showDeckLayout.getAdapter().state.value
 
@@ -116,16 +129,19 @@ fun HomeScreenPreferences(
         PreferenceGroup {
             NavigationActionPreference(
                 label = stringResource(id = R.string.folders_label),
+                icon = Icons.Rounded.Folder,
                 destination = Folders,
             )
             NavigationActionPreference(
                 label = stringResource(id = R.string.smartspace_widget),
+                icon = Icons.Rounded.Today,
                 destination = Smartspace,
             )
             // With the deck layout the App drawer category is hidden, so keep suggestions reachable.
             if (prefs2.deckLayout.getAdapter().state.value) {
                 NavigationActionPreference(
                     label = stringResource(id = R.string.suggestion_pref_screen_title),
+                    icon = Icons.Rounded.AutoAwesome,
                     destination = Predictions,
                 )
             }
@@ -270,6 +286,7 @@ fun HomeScreenPreferences(
         PreferenceGroup(heading = stringResource(id = R.string.layout)) {
             NavigationActionPreference(
                 label = stringResource(id = R.string.home_screen_grid),
+                icon = Icons.Rounded.GridView,
                 destination = HomeScreenGrid,
                 subtitle = stringResource(id = R.string.x_by_y, columns, rows),
             )

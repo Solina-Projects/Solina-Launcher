@@ -55,6 +55,8 @@ import app.lawnchair.ui.preferences.destinations.PreferencesDashboard
 import app.lawnchair.ui.preferences.destinations.QuickstepPreferences
 import app.lawnchair.ui.preferences.destinations.SearchPreferences
 import app.lawnchair.ui.preferences.destinations.SearchProviderPreferences
+import app.lawnchair.ui.preferences.destinations.SectionStyle
+import app.lawnchair.ui.preferences.destinations.SectionTheme
 import app.lawnchair.ui.preferences.destinations.SelectAppsForDrawerFolder
 import app.lawnchair.ui.preferences.destinations.SelectIconPreference
 import app.lawnchair.ui.preferences.destinations.ShapePreference
@@ -115,10 +117,10 @@ fun PreferenceNavigation(
         }
         composable<Motion>(
             deepLinks = getDeepLink(Motion),
-        ) { MotionPreferences() }
+        ) { SectionTheme(SectionStyle.Motion) { MotionPreferences() } }
         composable<SystemPrivacy>(
             deepLinks = getDeepLink(SystemPrivacy),
-        ) { SystemPreferences() }
+        ) { SectionTheme(SectionStyle.System) { SystemPreferences() } }
         composable<Permissions>(
             deepLinks = getDeepLink(Permissions),
         ) { PermissionsPreferences() }
@@ -128,7 +130,7 @@ fun PreferenceNavigation(
 
         composable<General>(
             deepLinks = getDeepLink(General),
-        ) { GeneralPreferences() }
+        ) { SectionTheme(SectionStyle.Appearance) { GeneralPreferences() } }
         composable<GeneralFontSelection> { backStackEntry ->
             val route: GeneralFontSelection = backStackEntry.toRoute()
             val pref = preferenceManager().prefsMap[route.prefKey]
@@ -157,7 +159,7 @@ fun PreferenceNavigation(
 
         composable<HomeScreen>(
             deepLinks = getDeepLink(HomeScreen),
-        ) { HomeScreenPreferences() }
+        ) { SectionTheme(SectionStyle.Home) { HomeScreenPreferences() } }
         composable<HomeScreenGrid>(
             deepLinks = getDeepLink(HomeScreenGrid),
         ) { HomeScreenGridPreferences() }
@@ -167,19 +169,19 @@ fun PreferenceNavigation(
 
         composable<Dock>(
             deepLinks = getDeepLink(Dock),
-        ) { DockPreferences() }
+        ) { SectionTheme(SectionStyle.Dock) { DockPreferences() } }
         composable<DockSearchProvider>(
             deepLinks = getDeepLink(DockSearchProvider),
         ) { SearchProviderPreferences() }
 
         composable<Smartspace>(
             deepLinks = getDeepLink(Smartspace),
-        ) { SmartspacePreferences(fromWidget = false) }
+        ) { SectionTheme(SectionStyle.Smartspace) { SmartspacePreferences(fromWidget = false) } }
         composable<SmartspaceWidget> { SmartspacePreferences(fromWidget = true) }
 
         composable<AppDrawer>(
             deepLinks = getDeepLink(AppDrawer),
-        ) { AppDrawerPreferences() }
+        ) { SectionTheme(SectionStyle.Drawer) { AppDrawerPreferences() } }
         composable<AppDrawerHiddenApps>(
             deepLinks = getDeepLink(AppDrawerHiddenApps),
         ) { HiddenAppsPreferences() }
@@ -196,7 +198,7 @@ fun PreferenceNavigation(
             deepLinks = getDeepLink(Search()),
         ) { backStackEntry ->
             val route: Search = backStackEntry.toRoute()
-            SearchPreferences(currentTab = route.selectedId)
+            SectionTheme(SectionStyle.Search) { SearchPreferences(currentTab = route.selectedId) }
         }
         composable<SearchProviderPreference>(
             deepLinks = getDeepLink(SearchProviderPreference(SearchProviderId.entries.first())),
@@ -207,11 +209,11 @@ fun PreferenceNavigation(
 
         composable<Folders>(
             deepLinks = getDeepLink(Folders),
-        ) { FolderPreferences() }
+        ) { SectionTheme(SectionStyle.Folders) { FolderPreferences() } }
 
         composable<Gestures>(
             deepLinks = getDeepLink(Gestures),
-        ) { GesturePreferences() }
+        ) { SectionTheme(SectionStyle.Gestures) { GesturePreferences() } }
         composable<GesturesPickApp> { PickAppForGesture() }
 
         composable<AppLock>(
@@ -227,7 +229,7 @@ fun PreferenceNavigation(
 
         composable<About>(
             deepLinks = getDeepLink(About),
-        ) { About() }
+        ) { SectionTheme(SectionStyle.About) { About() } }
         composable<AboutLicenses>(
             deepLinks = getDeepLink(AboutLicenses),
         ) { Acknowledgements() }

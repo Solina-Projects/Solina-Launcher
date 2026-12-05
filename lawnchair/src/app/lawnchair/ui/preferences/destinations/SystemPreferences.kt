@@ -4,6 +4,11 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Backup
+import androidx.compose.material.icons.rounded.Lock
+import androidx.compose.material.icons.rounded.Science
+import androidx.compose.material.icons.rounded.VerifiedUser
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -30,11 +35,11 @@ import app.lawnchair.ui.preferences.components.layout.PreferenceLayout
 import app.lawnchair.ui.preferences.components.notificationDotsEnabled
 import app.lawnchair.ui.preferences.components.notificationServiceEnabled
 import app.lawnchair.ui.preferences.data.liveinfo.liveInformationManager
-import app.lawnchair.ui.preferences.navigation.About
 import app.lawnchair.ui.preferences.navigation.AppLock
 import app.lawnchair.ui.preferences.navigation.BackupAndRestore
 import app.lawnchair.ui.preferences.navigation.ExperimentalFeatures
 import app.lawnchair.ui.preferences.navigation.Permissions
+import app.lawnchair.util.isDefaultLauncher
 import com.android.launcher3.BuildConfig
 import com.android.launcher3.R
 
@@ -50,19 +55,28 @@ fun SystemPreferences(modifier: Modifier = Modifier) {
         backArrowVisible = !LocalIsExpandedScreen.current,
         modifier = modifier,
     ) {
+        SectionHeader(
+            style = SectionStyle.System,
+            status = stringResource(
+                if (context.isDefaultLauncher()) R.string.header_default_launcher else R.string.header_not_default_launcher,
+            ),
+        )
         PreferenceGroup(heading = stringResource(id = R.string.settings_privacy_heading)) {
             NavigationActionPreference(
                 label = stringResource(id = R.string.app_lock_title),
+                icon = Icons.Rounded.Lock,
                 destination = AppLock,
                 subtitle = stringResource(id = R.string.app_lock_description),
             )
             NavigationActionPreference(
                 label = stringResource(id = R.string.settings_permissions_label),
+                icon = Icons.Rounded.VerifiedUser,
                 destination = Permissions,
                 subtitle = stringResource(id = R.string.settings_permissions_description),
             )
             NavigationActionPreference(
                 label = stringResource(id = R.string.backup_and_restore_label),
+                icon = Icons.Rounded.Backup,
                 destination = BackupAndRestore,
                 subtitle = stringResource(id = R.string.backup_and_restore_description),
             )
@@ -164,11 +178,8 @@ fun SystemPreferences(modifier: Modifier = Modifier) {
         PreferenceGroup {
             NavigationActionPreference(
                 label = stringResource(id = R.string.experimental_features_label),
+                icon = Icons.Rounded.Science,
                 destination = ExperimentalFeatures,
-            )
-            NavigationActionPreference(
-                label = stringResource(id = R.string.about_label),
-                destination = About,
             )
         }
     }

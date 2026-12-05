@@ -29,6 +29,11 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Animation
+import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.VisibilityOff
+import androidx.compose.material.icons.rounded.Workspaces
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -112,6 +117,10 @@ fun AppDrawerPreferences(
         backArrowVisible = !LocalIsExpandedScreen.current,
         modifier = modifier,
     ) {
+        SectionHeader(
+            style = SectionStyle.Drawer,
+            status = stringResource(R.string.header_drawer_status, prefs2.drawerColumns.getAdapter().state.value),
+        )
         // Live drawer preview (batch 8): reads the same preferences the
         // settings below write, so it updates as the user changes them.
         val showLivePreview = prefs.livePreviewsInSettings.getAdapter().state.value
@@ -203,6 +212,7 @@ fun AppDrawerPreferences(
             ExpandAndShrink(visible = drawerTabsAdapter.state.value) {
                 NavigationActionPreference(
                     label = stringResource(id = R.string.drawer_tab_manage_groups),
+                    icon = Icons.Rounded.Workspaces,
                     destination = AppDrawerFolder,
                 )
             }
@@ -211,6 +221,7 @@ fun AppDrawerPreferences(
         PreferenceGroup {
             NavigationActionPreference(
                 label = stringResource(id = R.string.drawer_open_animation_heading),
+                icon = Icons.Rounded.Animation,
                 subtitle = stringResource(id = R.string.settings_motion_label),
                 destination = Motion,
             )
@@ -220,12 +231,14 @@ fun AppDrawerPreferences(
         PreferenceGroup(heading = stringResource(id = R.string.general_label)) {
             NavigationActionPreference(
                 label = stringResource(id = R.string.hidden_apps_label),
+                icon = Icons.Rounded.VisibilityOff,
                 destination = AppDrawerHiddenApps,
                 subtitle = resources.getQuantityString(R.plurals.apps_count, hiddenApps.size, hiddenApps.size),
             )
             SearchBarPreference(SearchRoute.DRAWER_SEARCH, showLabel = false)
             NavigationActionPreference(
                 label = stringResource(R.string.suggestion_pref_screen_title),
+                icon = Icons.Rounded.AutoAwesome,
                 destination = Predictions,
             )
             AppDrawerHapticFeedbackPreference()

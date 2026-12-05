@@ -16,15 +16,18 @@
 
 package app.lawnchair.ui.preferences.destinations
 
+import android.widget.Toast
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -42,6 +45,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.DarkMode
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -67,6 +72,8 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -75,6 +82,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import app.lawnchair.preferences.getAdapter
 import app.lawnchair.preferences.preferenceManager
+import app.lawnchair.ui.preferences.components.ThemeChoice
 import app.lawnchair.ui.preferences.navigation.BackupAndRestore
 import app.lawnchair.ui.preferences.navigation.Dock
 import app.lawnchair.ui.preferences.navigation.HomeScreen
@@ -83,11 +91,12 @@ import app.lawnchair.ui.preferences.navigation.PreferenceRootRoute
 import app.lawnchair.ui.preferences.navigation.Search
 import app.lawnchair.ui.preferences.navigation.Smartspace
 import com.android.launcher3.R
+import com.android.launcher3.Utilities
 import java.util.Calendar
 import kotlinx.coroutines.delay
 
 /** The small drawing on a category tile, a hint of what the category changes. */
-internal enum class DashboardArt { Palette, HomeGrid, Dock, Drawer, Search, Motion, Shield }
+internal enum class DashboardArt { Palette, HomeGrid, Dock, Drawer, Search, Motion, Shield, About }
 
 private const val ENTRANCE_STAGGER_MS = 45L
 
@@ -119,7 +128,7 @@ internal fun DashboardHero(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(modifier = Modifier.weight(1f)) {
-            SunMark(color = colors.primary, modifier = Modifier.size(44.dp))
+            ThemeToggle()
             Spacer(modifier = Modifier.height(10.dp))
             Text(
                 text = stringResource(greeting),
@@ -161,6 +170,47 @@ private fun HeroChip(
             color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
         )
+    }
+}
+
+/** Sun in the light theme, moon in the dark one. A tap swaps them, a long press follows the system. */
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun ThemeToggle(modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    val themeAdapter = preferenceManager().launcherTheme.getAdapter()
+    val colors = MaterialTheme.colorScheme
+    // What is on screen, which also covers the "system" and "sunrise" choices.
+    val dark = colors.surface.luminance() < 0.5f
+    val description = stringResource(R.string.settings_theme_toggle)
+    val followsSystem = stringResource(R.string.settings_theme_follows_system)
+    Box(
+        modifier = modifier
+            .size(52.dp)
+            .clip(CircleShape)
+            .background(colors.surface.copy(alpha = 0.6f))
+            .combinedClickable(
+                onClick = { themeAdapter.onChange(if (dark) ThemeChoice.LIGHT else ThemeChoice.DARK) },
+                onLongClick = {
+                    if (Utilities.ATLEAST_O_MR1) {
+                        themeAdapter.onChange(ThemeChoice.SYSTEM)
+                        Toast.makeText(context, followsSystem, Toast.LENGTH_SHORT).show()
+                    }
+                },
+            )
+            .semantics { contentDescription = description },
+        contentAlignment = Alignment.Center,
+    ) {
+        if (dark) {
+            Icon(
+                imageVector = Icons.Rounded.DarkMode,
+                contentDescription = null,
+                tint = colors.primary,
+                modifier = Modifier.size(34.dp),
+            )
+        } else {
+            SunMark(color = colors.primary, modifier = Modifier.size(36.dp))
+        }
     }
 }
 
@@ -285,7 +335,10 @@ internal fun DashboardBento(
 ) {
     val motion = preferenceManager().solimaMotion.getAdapter().state.value
     var entered by rememberSaveable { mutableStateOf(false) }
-    val rows = remember(items) { listOf(items.take(1)) + items.drop(1).chunked(2) }
+    // The first and the last tile span the width, the others sit in pairs.
+    val rows = remember(items) {
+        listOf(items.take(1)) + items.drop(1).dropLast(1).chunked(2) + listOf(items.takeLast(1))
+    }
 
     Column(
         modifier = modifier.padding(horizontal = 16.dp),
@@ -404,7 +457,7 @@ private fun DashboardTile(
     }
 }
 
-private fun DrawScope.drawArt(art: DashboardArt, color: Color) {
+internal fun DrawScope.drawArt(art: DashboardArt, color: Color) {
     val h = size.height
     val w = size.width
     val soft = color.copy(alpha = 0.35f)
@@ -470,6 +523,17 @@ private fun DrawScope.drawArt(art: DashboardArt, color: Color) {
             drawPath(path, color, style = Stroke(width = h * 0.07f, cap = StrokeCap.Round))
             drawCircle(soft, dot, Offset(start, h * 0.85f))
             drawCircle(color, dot * 1.3f, Offset(w - dot * 1.6f, h * 0.15f))
+        }
+
+        DashboardArt.About -> {
+            val middle = Offset(w - h * 0.5f, h * 0.5f)
+            drawCircle(color, h * 0.22f, middle)
+            repeat(8) { index ->
+                val angle = Math.PI * index / 4
+                val direction = Offset(kotlin.math.cos(angle).toFloat(), kotlin.math.sin(angle).toFloat())
+                drawLine(color, middle + direction * (h * 0.33f), middle + direction * (h * 0.48f), h * 0.08f, StrokeCap.Round)
+            }
+            repeat(3) { drawCircle(soft, dot * 0.7f, Offset(w - h * (1.35f + it * 0.38f), h * 0.5f)) }
         }
 
         DashboardArt.Shield -> {

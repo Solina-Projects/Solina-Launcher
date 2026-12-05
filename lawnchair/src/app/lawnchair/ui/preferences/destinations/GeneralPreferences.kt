@@ -16,6 +16,13 @@
 
 package app.lawnchair.ui.preferences.destinations
 
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Apps
+import androidx.compose.material.icons.rounded.BlurOn
+import androidx.compose.material.icons.rounded.Category
+import androidx.compose.material.icons.rounded.Menu
+import androidx.compose.material.icons.rounded.Palette
+import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -83,6 +90,10 @@ fun GeneralPreferences(modifier: Modifier = Modifier) {
         label = stringResource(id = R.string.settings_appearance_label),
         modifier = modifier,
     ) {
+        SectionHeader(
+            style = SectionStyle.Appearance,
+            status = stringResource(R.string.settings_appearance_description),
+        )
         val accentColorAdapter = prefs2.accentColor.getAdapter()
         val showColorStyle = !(Utilities.ATLEAST_S && accentColorAdapter.state.value == ColorOption.SystemAccent) ||
             !Utilities.ATLEAST_S
@@ -96,11 +107,13 @@ fun GeneralPreferences(modifier: Modifier = Modifier) {
             }
             NavigationActionPreference(
                 label = stringResource(id = R.string.liquid_glass_studio_title),
+                icon = Icons.Rounded.BlurOn,
                 destination = LiquidGlass,
                 subtitle = stringResource(id = R.string.liquid_glass_studio_description),
             )
             NavigationActionPreference(
                 label = stringResource(id = R.string.popup_menu_style_title),
+                icon = Icons.Rounded.Menu,
                 destination = GeneralPopupMenus,
                 subtitle = stringResource(id = R.string.popup_menu_style_description),
             )
@@ -144,16 +157,19 @@ fun GeneralPreferences(modifier: Modifier = Modifier) {
         ) {
             NavigationActionPreference(
                 label = stringResource(id = R.string.icon_pack),
+                icon = Icons.Rounded.Apps,
                 destination = GeneralIconPack,
                 subtitle = currentIconPackName,
             )
             NavigationActionPreference(
                 label = stringResource(id = R.string.themed_icon_title),
+                icon = Icons.Rounded.Palette,
                 destination = GeneralThemedIcons,
                 subtitle = themedIconsSubtitle,
             )
             NavigationActionPreference(
                 label = stringResource(id = R.string.icon_shape_label),
+                icon = Icons.Rounded.Category,
                 destination = GeneralIconShape(ShapeRoute.APP_SHAPE),
                 subtitle = iconShapeSubtitle,
                 endWidget = {
@@ -162,6 +178,7 @@ fun GeneralPreferences(modifier: Modifier = Modifier) {
             )
             NavigationActionPreference(
                 label = stringResource(id = R.string.advanced_icon_settings_title),
+                icon = Icons.Rounded.Tune,
                 destination = GeneralAdvancedIcons,
             )
         }
