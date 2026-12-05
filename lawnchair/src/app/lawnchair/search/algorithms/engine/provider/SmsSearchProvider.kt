@@ -16,6 +16,8 @@ import app.lawnchair.search.algorithms.engine.SearchProvider
 import app.lawnchair.search.algorithms.engine.SearchResult
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.withContext
@@ -45,6 +47,9 @@ object SmsSearchProvider : SearchProvider, SearchPermission {
             return@flow
         }
 
+        // A newer keystroke cancels this flow, so nothing is read while the user is still typing.
+        delay(TYPING_PAUSE_MS)
+
         val maxResults = prefs2.maxSmsResultCount.firstCached()
         val messages = findSmsByQuery(context, query, maxResults)
         emit(messages.map { SearchResult.Sms(data = it) })
@@ -67,8 +72,18 @@ object SmsSearchProvider : SearchProvider, SearchPermission {
                     Telephony.Sms.BODY,
                     Telephony.Sms.DATE,
                 )
-                val selection = "${Telephony.Sms.ADDRESS} LIKE ? OR ${Telephony.Sms.BODY} LIKE ?"
-                val likeArg = "%$query%"
+                // % and _ typed by the user are text to find, not wildcards.
+                val needsEscape = query.any { it == '%' || it == '_' || it == '\\' }
+                val escape = if (needsEscape) " ESCAPE '\\'" else ""
+                val selection =
+                    "${Telephony.Sms.ADDRESS} LIKE ?$escape OR ${Telephony.Sms.BODY} LIKE ?$escape"
+                val literal = if (needsEscape) {
+                    query.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+                } else {
+                    query
+                }
+                val likeArg = "%$literal%"
+                val senderNames = HashMap<String, String?>()
                 val selectionArgs = arrayOf(likeArg, likeArg)
 
                 // Newest first; one row per conversation (the latest match wins).
@@ -85,6 +100,7 @@ object SmsSearchProvider : SearchProvider, SearchPermission {
                     val dateIndex = cursor.getColumnIndex(Telephony.Sms.DATE)
                     var scanned = 0
                     while (cursor.moveToNext() && results.size < max && scanned < MAX_ROWS_SCANNED) {
+                        ensureActive()
                         scanned++
                         val threadId = cursor.getLong(threadIdIndex)
                         if (!seenThreads.add(threadId)) continue
@@ -95,7 +111,11 @@ object SmsSearchProvider : SearchProvider, SearchPermission {
                             SmsInfo(
                                 threadId = threadId,
                                 address = address,
-                                senderName = resolveSenderName(context, address),
+                                senderName = if (address in senderNames) {
+                                    senderNames[address]
+                                } else {
+                                    resolveSenderName(context, address).also { senderNames[address] = it }
+                                },
                                 snippet = body
                                     .replace('\n', ' ')
                                     .replace('\r', ' ')
@@ -145,5 +165,6 @@ object SmsSearchProvider : SearchProvider, SearchPermission {
 
     private const val TAG = "SmsSearchProvider"
     private const val MAX_ROWS_SCANNED = 200
+    private const val TYPING_PAUSE_MS = 200L
     private const val MAX_SNIPPET_LENGTH = 80
 }

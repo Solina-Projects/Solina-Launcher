@@ -106,9 +106,13 @@ object SolinaDesktopPreviews {
             orientation = LinearLayout.HORIZONTAL
         }
         val currentPage = workspace.currentPage
-        for (pageIndex in 0 until pageCount) {
-            val page = workspace.getPageAt(pageIndex) as? CellLayout ?: continue
-            if (page.width <= 0 || page.height <= 0) continue
+        val pages = (0 until pageCount).mapNotNull { pageIndex ->
+            (workspace.getPageAt(pageIndex) as? CellLayout)
+                ?.takeIf { it.width > 0 && it.height > 0 }
+                ?.let { pageIndex to it }
+        }
+        fun addCard(position: Int) {
+            val (pageIndex, page) = pages.getOrNull(position) ?: return
             val isCurrent = pageIndex == currentPage
             row.addView(
                 buildPageCard(context, page, pageIndex, isCurrent, thumbWidthPx, accentColor) {
@@ -118,6 +122,14 @@ object SolinaDesktopPreviews {
                 },
             )
         }
+
+        // Drawing a page is slow, so only the first one is drawn before the dialog opens.
+        fun addRemainingCards(position: Int) {
+            if (position >= pages.size || !dialog.isShowing) return
+            addCard(position)
+            row.post { addRemainingCards(position + 1) }
+        }
+        addCard(0)
 
         val scroller = HorizontalScrollView(context).apply {
             addView(row)
@@ -163,6 +175,7 @@ object SolinaDesktopPreviews {
         } else {
             dialog.show()
         }
+        row.post { addRemainingCards(1) }
     }
 
     private fun buildPageCard(

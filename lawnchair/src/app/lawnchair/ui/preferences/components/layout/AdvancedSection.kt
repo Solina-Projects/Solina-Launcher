@@ -18,6 +18,7 @@ package app.lawnchair.ui.preferences.components.layout
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -32,9 +33,14 @@ import com.android.launcher3.R
 fun AdvancedSection(
     modifier: Modifier = Modifier,
     title: String = stringResource(id = R.string.advanced),
+    searchLabels: List<String> = emptyList(),
     content: @Composable () -> Unit,
 ) {
     var expanded by rememberSaveable { mutableStateOf(false) }
+    val searched = searchLabels.any { SettingsHighlight.isPending(it) }
+    LaunchedEffect(searched) {
+        if (searched) expanded = true
+    }
     Column(modifier = modifier) {
         PreferenceGroup {
             ClickablePreference(

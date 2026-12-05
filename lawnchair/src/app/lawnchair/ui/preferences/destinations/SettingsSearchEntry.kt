@@ -42,6 +42,8 @@ internal data class SettingsSearchEntry(
     @StringRes val category: Int,
 )
 
+private val drawerSearch = Search(SearchRoute.DRAWER_SEARCH)
+
 /** Every setting the dashboard search can find. Add a line here when a setting is added. */
 private val settingsSearchIndex = listOf(
     SettingsSearchEntry(R.string.theme_label, General, R.string.settings_appearance_label),
@@ -105,16 +107,16 @@ private val settingsSearchIndex = listOf(
     SettingsSearchEntry(R.string.suggestion_pref_screen_title, AppDrawer, R.string.app_drawer_label),
     SettingsSearchEntry(R.string.twoline_label, AppDrawer, R.string.app_drawer_label),
     SettingsSearchEntry(R.string.search_bar_settings, Search(), R.string.search_bar_label),
-    SettingsSearchEntry(R.string.show_app_search_bar, Search(), R.string.search_bar_label),
-    SettingsSearchEntry(R.string.pref_search_auto_show_keyboard, Search(), R.string.search_bar_label),
-    SettingsSearchEntry(R.string.search_card_style_label, Search(), R.string.search_bar_label),
-    SettingsSearchEntry(R.string.show_search_result_types, Search(), R.string.search_bar_label),
-    SettingsSearchEntry(R.string.search_pref_result_people_title, Search(), R.string.search_bar_label),
-    SettingsSearchEntry(R.string.search_pref_result_files_title, Search(), R.string.search_bar_label),
-    SettingsSearchEntry(R.string.search_pref_result_sms_title, Search(), R.string.search_bar_label),
-    SettingsSearchEntry(R.string.search_pref_result_web_title, Search(), R.string.search_bar_label),
-    SettingsSearchEntry(R.string.all_apps_search_result_calculator, Search(), R.string.search_bar_label),
-    SettingsSearchEntry(R.string.app_search_algorithm, Search(), R.string.search_bar_label),
+    SettingsSearchEntry(R.string.show_app_search_bar, drawerSearch, R.string.search_bar_label),
+    SettingsSearchEntry(R.string.pref_search_auto_show_keyboard, drawerSearch, R.string.search_bar_label),
+    SettingsSearchEntry(R.string.search_card_style_label, drawerSearch, R.string.search_bar_label),
+    SettingsSearchEntry(R.string.show_search_result_types, drawerSearch, R.string.search_bar_label),
+    SettingsSearchEntry(R.string.search_pref_result_people_title, drawerSearch, R.string.search_bar_label),
+    SettingsSearchEntry(R.string.search_pref_result_files_title, drawerSearch, R.string.search_bar_label),
+    SettingsSearchEntry(R.string.search_pref_result_sms_title, drawerSearch, R.string.search_bar_label),
+    SettingsSearchEntry(R.string.search_pref_result_web_title, drawerSearch, R.string.search_bar_label),
+    SettingsSearchEntry(R.string.all_apps_search_result_calculator, drawerSearch, R.string.search_bar_label),
+    SettingsSearchEntry(R.string.app_search_algorithm, drawerSearch, R.string.search_bar_label),
     SettingsSearchEntry(R.string.solima_motion_label, Motion, R.string.settings_motion_label),
     SettingsSearchEntry(R.string.app_open_animation_label, Motion, R.string.settings_motion_label),
     SettingsSearchEntry(R.string.animation_speed_label, Motion, R.string.settings_motion_label),

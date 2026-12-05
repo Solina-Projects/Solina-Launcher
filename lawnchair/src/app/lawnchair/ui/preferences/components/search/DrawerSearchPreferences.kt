@@ -24,6 +24,8 @@ import app.lawnchair.ui.preferences.components.controls.SliderPreference
 import app.lawnchair.ui.preferences.components.controls.SwitchPreference
 import app.lawnchair.ui.preferences.components.controls.TwoTargetSwitchPreference
 import app.lawnchair.ui.preferences.components.layout.PreferenceGroup
+import app.lawnchair.ui.preferences.components.layout.ResetSectionPreference
+import app.lawnchair.ui.preferences.components.layout.reset
 import app.lawnchair.ui.preferences.navigation.SearchProviderPreference
 import app.lawnchair.util.FileAccessManager
 import com.android.launcher3.R
@@ -101,6 +103,21 @@ fun DrawerSearchPreference(
                 label = stringResource(id = R.string.search_result_animate_in_label),
                 description = stringResource(id = R.string.search_result_animate_in_summary),
             )
+        }
+
+        ResetSectionPreference {
+            prefs.searchCardStyle.reset()
+            prefs.searchCardCornerRadius.reset()
+            prefs.searchCardAlpha.reset()
+            prefs.searchResultAnimateIn.reset()
+            prefs.qsbSurfaceStyle.reset()
+            prefs.qsbShowHintText.reset()
+            prefs.qsbEndIconPillBg.reset()
+            prefs2.qsb3dEnabled.set(prefs2.qsb3dEnabled.defaultValue)
+            prefs2.qsb3dDepth.set(prefs2.qsb3dDepth.defaultValue)
+            prefs2.qsbIcons3d.set(prefs2.qsbIcons3d.defaultValue)
+            prefs2.qsbBackgroundColor.set(prefs2.qsbBackgroundColor.defaultValue)
+            prefs2.qsbIconColor.set(prefs2.qsbIconColor.defaultValue)
         }
 
         val searchAlgorithm = preferenceManager2().searchAlgorithm.getAdapter().state.value

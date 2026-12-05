@@ -56,6 +56,8 @@ import app.lawnchair.ui.preferences.components.layout.AdvancedSection
 import app.lawnchair.ui.preferences.components.layout.ExpandAndShrink
 import app.lawnchair.ui.preferences.components.layout.PreferenceGroup
 import app.lawnchair.ui.preferences.components.layout.PreferenceLayout
+import app.lawnchair.ui.preferences.components.layout.ResetSectionPreference
+import app.lawnchair.ui.preferences.components.layout.reset
 import app.lawnchair.ui.preferences.navigation.AppDrawerFolder
 import app.lawnchair.ui.preferences.navigation.AppDrawerHiddenApps
 import app.lawnchair.ui.preferences.navigation.Motion
@@ -269,7 +271,10 @@ fun AppDrawerPreferences(
                 ListPreferenceEntry("gradient_fade") { stringResource(R.string.outline_style_gradient_fade) },
             )
         }
-        AdvancedSection(title = stringResource(id = R.string.drawer_apps_outline_heading)) {
+        AdvancedSection(
+            title = stringResource(id = R.string.drawer_apps_outline_heading),
+            searchLabels = listOf(stringResource(id = R.string.drawer_apps_outline_heading)),
+        ) {
             PreferenceGroup(heading = stringResource(id = R.string.drawer_apps_outline_heading)) {
                 SwitchPreference(
                     adapter = drawerOutlineEnabledAdapter,
@@ -414,6 +419,37 @@ fun AppDrawerPreferences(
                 label = stringResource(id = R.string.pref_all_apps_show_scrollbar_title),
                 adapter = prefs2.showScrollbar.getAdapter(),
             )
+        }
+        ResetSectionPreference {
+            prefs.drawerOpacity.reset()
+            prefs.drawerCaddyCardRadius.reset()
+            prefs.drawerCaddyCardStyle.reset()
+            prefs.drawerCaddyDisplayMode.reset()
+            prefs.drawerCaddyShowCounts.reset()
+            prefs.drawerCategoryBarStyle.reset()
+            prefs.drawerShowCategoryBar.reset()
+            prefs.drawerApplyCardToApps.reset()
+            prefs2.drawerIconSizeFactor.set(prefs2.drawerIconSizeFactor.defaultValue)
+            prefs2.showIconLabelsInDrawer.set(prefs2.showIconLabelsInDrawer.defaultValue)
+            prefs2.drawerIconLabelSizeFactor.set(prefs2.drawerIconLabelSizeFactor.defaultValue)
+            prefs2.drawerIconLabelVerticalOffset.set(prefs2.drawerIconLabelVerticalOffset.defaultValue)
+            prefs2.drawerIconLabelColor.set(prefs2.drawerIconLabelColor.defaultValue)
+            prefs2.drawerCellHeightFactor.set(prefs2.drawerCellHeightFactor.defaultValue)
+            prefs2.drawerLeftRightMarginFactor.set(prefs2.drawerLeftRightMarginFactor.defaultValue)
+            prefs2.drawerPaddingTopFactor.set(prefs2.drawerPaddingTopFactor.defaultValue)
+            prefs2.twoLineAllApps.set(prefs2.twoLineAllApps.defaultValue)
+            prefs2.showScrollbar.set(prefs2.showScrollbar.defaultValue)
+            prefs2.rememberPosition.set(prefs2.rememberPosition.defaultValue)
+            prefs2.drawerAppsOutlineEnabled.set(prefs2.drawerAppsOutlineEnabled.defaultValue)
+            prefs2.drawerAppsOutlineTarget.set(prefs2.drawerAppsOutlineTarget.defaultValue)
+            prefs2.drawerAppsOutlineStyle.set(prefs2.drawerAppsOutlineStyle.defaultValue)
+            prefs2.drawerAppsOutlineColor.set(prefs2.drawerAppsOutlineColor.defaultValue)
+            prefs2.drawerAppsOutlineRadiusDp.set(prefs2.drawerAppsOutlineRadiusDp.defaultValue)
+            prefs2.drawerAppsOutlineWidthDp.set(prefs2.drawerAppsOutlineWidthDp.defaultValue)
+            prefs2.appDrawerBackgroundColor.set(prefs2.appDrawerBackgroundColor.defaultValue)
+            prefs2.appDrawerSearchBarBackground.set(prefs2.appDrawerSearchBarBackground.defaultValue)
+            prefs2.workProfileTabBackgroundColor.set(prefs2.workProfileTabBackgroundColor.defaultValue)
+            prefs2.workProfileTabContainerBackground.set(prefs2.workProfileTabContainerBackground.defaultValue)
         }
     }
 }

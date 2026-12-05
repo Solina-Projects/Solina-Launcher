@@ -57,6 +57,7 @@ import app.lawnchair.ui.preferences.components.controls.ListPreferenceEntry
 import app.lawnchair.ui.preferences.components.controls.MainSwitchPreference
 import app.lawnchair.ui.preferences.components.controls.SliderPreference
 import app.lawnchair.ui.preferences.components.controls.SwitchPreference
+import app.lawnchair.ui.preferences.components.layout.AdvancedSection
 import app.lawnchair.ui.preferences.components.layout.PreferenceGroup
 import app.lawnchair.ui.preferences.components.layout.PreferenceLayout
 import com.android.launcher3.R
@@ -162,82 +163,90 @@ fun LiquidGlassPreferences(
                 )
             }
 
-            PreferenceGroup(heading = stringResource(id = R.string.liquid_glass_optics_heading)) {
-                SliderPreference(
-                    label = stringResource(id = R.string.liquid_glass_density_label),
-                    adapter = prefs.liquidGlassDensity.getAdapter(),
-                    step = 0.05f,
-                    valueRange = 0.05f..0.95f,
-                    showAsPercentage = true,
-                )
-                SliderPreference(
-                    label = stringResource(id = R.string.liquid_glass_blur_label),
-                    adapter = prefs.liquidGlassBlurPx.getAdapter(),
-                    step = 2,
-                    valueRange = 0..40,
-                    showUnit = "px",
-                )
-                SliderPreference(
-                    label = stringResource(id = R.string.liquid_glass_rim_light_label),
-                    adapter = prefs.liquidGlassRimLight.getAdapter(),
-                    step = 0.05f,
-                    valueRange = 0.0f..2.0f,
-                    showAsPercentage = true,
-                )
-                SliderPreference(
-                    label = stringResource(id = R.string.liquid_glass_bevel_label),
-                    adapter = prefs.liquidGlassBevel.getAdapter(),
-                    step = 0.1f,
-                    valueRange = 0.0f..2.5f,
-                    showAsPercentage = true,
-                )
-                SliderPreference(
-                    label = stringResource(id = R.string.liquid_glass_refraction_label),
-                    adapter = prefs.liquidGlassRefraction.getAdapter(),
-                    step = 0.02f,
-                    valueRange = 0.0f..0.40f,
-                    showAsPercentage = true,
-                )
-                SliderPreference(
-                    label = stringResource(id = R.string.liquid_glass_dispersion_label),
-                    adapter = prefs.liquidGlassDispersion.getAdapter(),
-                    step = 0.02f,
-                    valueRange = 0.0f..0.40f,
-                    showAsPercentage = true,
-                )
-                SliderPreference(
-                    label = stringResource(id = R.string.liquid_glass_rim_width_label),
-                    adapter = prefs.liquidGlassRimWidthDp.getAdapter(),
-                    step = 4,
-                    valueRange = 8..64,
-                    showUnit = "dp",
-                )
-                SliderPreference(
-                    label = stringResource(id = R.string.liquid_glass_shadow_label),
-                    adapter = prefs.liquidGlassShadow.getAdapter(),
-                    step = 0.1f,
-                    valueRange = 0.0f..2.0f,
-                    showAsPercentage = true,
-                )
-            }
+            AdvancedSection(
+                title = stringResource(id = R.string.liquid_glass_optics_heading),
+                searchLabels = listOf(
+                    stringResource(id = R.string.liquid_glass_density_label),
+                    stringResource(id = R.string.liquid_glass_blur_label),
+                ),
+            ) {
+                PreferenceGroup {
+                    SliderPreference(
+                        label = stringResource(id = R.string.liquid_glass_density_label),
+                        adapter = prefs.liquidGlassDensity.getAdapter(),
+                        step = 0.05f,
+                        valueRange = 0.05f..0.95f,
+                        showAsPercentage = true,
+                    )
+                    SliderPreference(
+                        label = stringResource(id = R.string.liquid_glass_blur_label),
+                        adapter = prefs.liquidGlassBlurPx.getAdapter(),
+                        step = 2,
+                        valueRange = 0..40,
+                        showUnit = "px",
+                    )
+                    SliderPreference(
+                        label = stringResource(id = R.string.liquid_glass_rim_light_label),
+                        adapter = prefs.liquidGlassRimLight.getAdapter(),
+                        step = 0.05f,
+                        valueRange = 0.0f..2.0f,
+                        showAsPercentage = true,
+                    )
+                    SliderPreference(
+                        label = stringResource(id = R.string.liquid_glass_bevel_label),
+                        adapter = prefs.liquidGlassBevel.getAdapter(),
+                        step = 0.1f,
+                        valueRange = 0.0f..2.5f,
+                        showAsPercentage = true,
+                    )
+                    SliderPreference(
+                        label = stringResource(id = R.string.liquid_glass_refraction_label),
+                        adapter = prefs.liquidGlassRefraction.getAdapter(),
+                        step = 0.02f,
+                        valueRange = 0.0f..0.40f,
+                        showAsPercentage = true,
+                    )
+                    SliderPreference(
+                        label = stringResource(id = R.string.liquid_glass_dispersion_label),
+                        adapter = prefs.liquidGlassDispersion.getAdapter(),
+                        step = 0.02f,
+                        valueRange = 0.0f..0.40f,
+                        showAsPercentage = true,
+                    )
+                    SliderPreference(
+                        label = stringResource(id = R.string.liquid_glass_rim_width_label),
+                        adapter = prefs.liquidGlassRimWidthDp.getAdapter(),
+                        step = 4,
+                        valueRange = 8..64,
+                        showUnit = "dp",
+                    )
+                    SliderPreference(
+                        label = stringResource(id = R.string.liquid_glass_shadow_label),
+                        adapter = prefs.liquidGlassShadow.getAdapter(),
+                        step = 0.1f,
+                        valueRange = 0.0f..2.0f,
+                        showAsPercentage = true,
+                    )
+                }
 
-            PreferenceGroup {
-                ClickablePreference(
-                    label = stringResource(id = R.string.settings_reset_section),
-                    confirmationText = stringResource(id = R.string.settings_reset_confirm),
-                    onClick = {
-                        prefs.liquidGlassTintSwatch.set(prefs.liquidGlassTintSwatch.defaultValue)
-                        prefs.liquidGlassPreset.set(prefs.liquidGlassPreset.defaultValue)
-                        prefs.liquidGlassDensity.set(prefs.liquidGlassDensity.defaultValue)
-                        prefs.liquidGlassBlurPx.set(prefs.liquidGlassBlurPx.defaultValue)
-                        prefs.liquidGlassRimLight.set(prefs.liquidGlassRimLight.defaultValue)
-                        prefs.liquidGlassBevel.set(prefs.liquidGlassBevel.defaultValue)
-                        prefs.liquidGlassRefraction.set(prefs.liquidGlassRefraction.defaultValue)
-                        prefs.liquidGlassDispersion.set(prefs.liquidGlassDispersion.defaultValue)
-                        prefs.liquidGlassRimWidthDp.set(prefs.liquidGlassRimWidthDp.defaultValue)
-                        prefs.liquidGlassShadow.set(prefs.liquidGlassShadow.defaultValue)
-                    },
-                )
+                PreferenceGroup {
+                    ClickablePreference(
+                        label = stringResource(id = R.string.settings_reset_section),
+                        confirmationText = stringResource(id = R.string.settings_reset_confirm),
+                        onClick = {
+                            prefs.liquidGlassTintSwatch.set(prefs.liquidGlassTintSwatch.defaultValue)
+                            prefs.liquidGlassPreset.set(prefs.liquidGlassPreset.defaultValue)
+                            prefs.liquidGlassDensity.set(prefs.liquidGlassDensity.defaultValue)
+                            prefs.liquidGlassBlurPx.set(prefs.liquidGlassBlurPx.defaultValue)
+                            prefs.liquidGlassRimLight.set(prefs.liquidGlassRimLight.defaultValue)
+                            prefs.liquidGlassBevel.set(prefs.liquidGlassBevel.defaultValue)
+                            prefs.liquidGlassRefraction.set(prefs.liquidGlassRefraction.defaultValue)
+                            prefs.liquidGlassDispersion.set(prefs.liquidGlassDispersion.defaultValue)
+                            prefs.liquidGlassRimWidthDp.set(prefs.liquidGlassRimWidthDp.defaultValue)
+                            prefs.liquidGlassShadow.set(prefs.liquidGlassShadow.defaultValue)
+                        },
+                    )
+                }
             }
 
             PreferenceGroup(heading = stringResource(id = R.string.liquid_glass_surfaces_heading)) {

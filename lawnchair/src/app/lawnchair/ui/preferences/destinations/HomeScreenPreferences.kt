@@ -56,6 +56,8 @@ import app.lawnchair.ui.preferences.components.layout.AdvancedSection
 import app.lawnchair.ui.preferences.components.layout.ExpandAndShrink
 import app.lawnchair.ui.preferences.components.layout.PreferenceGroup
 import app.lawnchair.ui.preferences.components.layout.PreferenceLayout
+import app.lawnchair.ui.preferences.components.layout.ResetSectionPreference
+import app.lawnchair.ui.preferences.components.layout.reset
 import app.lawnchair.ui.preferences.navigation.Folders
 import app.lawnchair.ui.preferences.navigation.HomeScreenGrid
 import app.lawnchair.ui.preferences.navigation.Predictions
@@ -358,7 +360,16 @@ fun HomeScreenPreferences(
                 )
             }
         }
-        AdvancedSection(title = stringResource(id = R.string.widget_button_text)) {
+        AdvancedSection(
+            title = stringResource(id = R.string.widget_button_text),
+            searchLabels = listOf(
+                stringResource(id = R.string.force_rounded_widgets),
+                stringResource(id = R.string.allow_widget_overlap),
+                stringResource(id = R.string.widget_unlimited_size_label),
+                stringResource(id = R.string.force_widget_resize_label),
+                stringResource(id = R.string.widget_padding_label),
+            ),
+        ) {
             PreferenceGroup(heading = stringResource(id = R.string.widget_button_text)) {
                 SwitchPreference(
                     adapter = prefs2.roundedWidgets.getAdapter(),
@@ -386,6 +397,27 @@ fun HomeScreenPreferences(
                     showAsPercentage = true,
                 )
             }
+        }
+        ResetSectionPreference {
+            prefs.wallpaperScrolling.reset()
+            prefs.infiniteScrolling.reset()
+            prefs2.homeIconSizeFactor.set(prefs2.homeIconSizeFactor.defaultValue)
+            prefs2.showIconLabelsOnHomeScreen.set(prefs2.showIconLabelsOnHomeScreen.defaultValue)
+            prefs2.homeIconLabelSizeFactor.set(prefs2.homeIconLabelSizeFactor.defaultValue)
+            prefs2.homeIconLabelVerticalOffset.set(prefs2.homeIconLabelVerticalOffset.defaultValue)
+            prefs2.homeIconLabelColor.set(prefs2.homeIconLabelColor.defaultValue)
+            prefs2.workspacePaddingHorizontalFactor.set(prefs2.workspacePaddingHorizontalFactor.defaultValue)
+            prefs2.workspacePaddingVerticalFactor.set(prefs2.workspacePaddingVerticalFactor.defaultValue)
+            prefs2.widgetPaddingFactor.set(prefs2.widgetPaddingFactor.defaultValue)
+            prefs2.roundedWidgets.set(prefs2.roundedWidgets.defaultValue)
+            prefs2.allowWidgetOverlap.set(prefs2.allowWidgetOverlap.defaultValue)
+            prefs2.widgetUnlimitedSize.set(prefs2.widgetUnlimitedSize.defaultValue)
+            prefs2.forceWidgetResize.set(prefs2.forceWidgetResize.defaultValue)
+            prefs2.showStatusBar.set(prefs2.showStatusBar.defaultValue)
+            prefs2.darkStatusBar.set(prefs2.darkStatusBar.defaultValue)
+            prefs2.statusBarClock.set(prefs2.statusBarClock.defaultValue)
+            prefs2.showTopShadow.set(prefs2.showTopShadow.defaultValue)
+            prefs2.wallpaperDepthEffect.set(prefs2.wallpaperDepthEffect.defaultValue)
         }
     }
 }

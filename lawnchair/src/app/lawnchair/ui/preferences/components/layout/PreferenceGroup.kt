@@ -71,6 +71,7 @@ fun PreferenceGroupHeading(
         Column(
             verticalArrangement = Arrangement.Center,
             modifier = modifier
+                .searchHighlight(heading)
                 .height(48.dp)
                 .padding(horizontal = 32.dp)
                 .fillMaxWidth(),

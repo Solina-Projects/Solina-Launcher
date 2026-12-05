@@ -60,6 +60,7 @@ import app.lawnchair.preferences.observeAsState
 import app.lawnchair.preferences.preferenceManager
 import app.lawnchair.preferences.rememberTransformAdapter
 import app.lawnchair.ui.preferences.components.layout.PreferenceTemplate
+import app.lawnchair.ui.preferences.components.layout.searchHighlight
 import app.lawnchair.ui.theme.LawnchairTheme
 import app.lawnchair.ui.util.preview.PreferenceGroupPreviewContainer
 import app.lawnchair.ui.util.preview.PreviewLawnchair
@@ -248,7 +249,7 @@ private fun SliderPreference(
                 }
             }
         },
-        modifier = modifier,
+        modifier = modifier.searchHighlight(label),
         description = {
             Slider(
                 state = sliderState,

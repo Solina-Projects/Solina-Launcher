@@ -26,6 +26,8 @@ import app.lawnchair.ui.preferences.components.layout.ExpandAndShrink
 import app.lawnchair.ui.preferences.components.layout.PlayablePreview
 import app.lawnchair.ui.preferences.components.layout.PreferenceGroup
 import app.lawnchair.ui.preferences.components.layout.PreferenceLayout
+import app.lawnchair.ui.preferences.components.layout.ResetSectionPreference
+import app.lawnchair.ui.preferences.components.layout.reset
 import app.lawnchair.ui.preferences.navigation.Gestures
 import app.lawnchair.ui.preferences.navigation.Quickstep
 import com.android.launcher3.BuildConfig
@@ -210,6 +212,20 @@ fun MotionPreferences(modifier: Modifier = Modifier) {
                     )
                 }
             }
+        }
+        ResetSectionPreference {
+            prefs.solimaMotion.reset()
+            prefs.appOpenAnimationStyle.reset()
+            prefs.solinaAnimationSpeed.reset()
+            prefs.workspacePageTransition.reset()
+            prefs.workspaceTransitionIntensity.reset()
+            prefs.drawerOpenAnimationStyle.reset()
+            prefs.drawerAnimationSpeedFactor.reset()
+            prefs.drawerDockRiseFactor.reset()
+            prefs.drawerCascadeStaggerFactor.reset()
+            prefs.drawerOpenSpringBounce.reset()
+            prefs.drawerIconScaleBloom.reset()
+            prefs2.closingAppOverlay.set(prefs2.closingAppOverlay.defaultValue)
         }
     }
 }

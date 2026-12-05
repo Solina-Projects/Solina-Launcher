@@ -65,7 +65,6 @@ import app.lawnchair.preferences.preferenceManager
 import app.lawnchair.preferences2.preferenceManager2
 import app.lawnchair.ui.OverflowMenuGrouped
 import app.lawnchair.ui.preferences.components.AnnouncementPreference
-import app.lawnchair.ui.preferences.components.controls.ClickablePreference
 import app.lawnchair.ui.preferences.components.controls.PreferenceCategory
 import app.lawnchair.ui.preferences.components.controls.WarningPreference
 import app.lawnchair.ui.preferences.components.layout.ClickableIcon
@@ -73,6 +72,7 @@ import app.lawnchair.ui.preferences.components.layout.PreferenceGroup
 import app.lawnchair.ui.preferences.components.layout.PreferenceLayout
 import app.lawnchair.ui.preferences.components.layout.PreferenceTemplate
 import app.lawnchair.ui.preferences.components.layout.ProvideDescriptionTextStyle
+import app.lawnchair.ui.preferences.components.layout.SettingsHighlight
 import app.lawnchair.ui.preferences.data.liveinfo.SyncLiveInformation
 import app.lawnchair.ui.preferences.navigation.About
 import app.lawnchair.ui.preferences.navigation.AppDrawer
@@ -246,10 +246,15 @@ private fun DashboardSearchResults(
     } else {
         PreferenceGroup(modifier = modifier) {
             results.forEach { result ->
-                ClickablePreference(
-                    label = stringResource(result.label),
-                    subtitle = stringResource(result.category),
-                    onClick = { onNavigate(result.route) },
+                val label = stringResource(result.label)
+                // Not a ClickablePreference: that would highlight itself, as it has the searched label.
+                PreferenceTemplate(
+                    title = { Text(text = label) },
+                    description = { Text(text = stringResource(result.category)) },
+                    onClick = {
+                        SettingsHighlight.request(label)
+                        onNavigate(result.route)
+                    },
                 )
             }
         }
