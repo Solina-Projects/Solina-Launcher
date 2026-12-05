@@ -1251,4 +1251,9 @@ Solina Launcher فعالیت‌های شما را زیر نظر نمی‌گیر�
     <string name="settings_dock_fine_tune">حاشیه‌های پس‌زمینه</string>
     <string name="smartspace_appearance">ظاهر</string>
     <string name="smartspace_text_color">رنگ نوشته‌ها</string>
+    <string name="settings_greeting_morning">صبح بخیر</string>
+    <string name="settings_greeting_afternoon">روز بخیر</string>
+    <string name="settings_greeting_evening">عصر بخیر</string>
+    <string name="settings_greeting_night">شب بخیر</string>
+    <string name="settings_phone_map_hint">روی هر بخش گوشی بزن تا تنظیمش کنی</string>
 </resources>

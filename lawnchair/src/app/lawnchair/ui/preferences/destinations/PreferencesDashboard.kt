@@ -65,7 +65,6 @@ import app.lawnchair.preferences.preferenceManager
 import app.lawnchair.preferences2.preferenceManager2
 import app.lawnchair.ui.OverflowMenuGrouped
 import app.lawnchair.ui.preferences.components.AnnouncementPreference
-import app.lawnchair.ui.preferences.components.controls.PreferenceCategory
 import app.lawnchair.ui.preferences.components.controls.WarningPreference
 import app.lawnchair.ui.preferences.components.layout.ClickableIcon
 import app.lawnchair.ui.preferences.components.layout.PreferenceGroup
@@ -102,11 +101,12 @@ import com.android.launcher3.R
 import com.android.launcher3.util.MSDLPlayerWrapper
 import com.google.android.msdl.data.model.MSDLToken
 
-private data class DashboardCategoryItem(
+internal data class DashboardCategoryItem(
     val label: String,
     val description: String,
     @DrawableRes val iconResource: Int,
     val route: PreferenceRootRoute,
+    val art: DashboardArt,
     val accentColor: Color,
     /** Pages reached from this category, so it stays highlighted on two-pane screens. */
     val children: List<PreferenceRootRoute> = emptyList(),
@@ -133,6 +133,7 @@ fun PreferencesDashboard(
             description = stringResource(R.string.settings_appearance_description),
             iconResource = R.drawable.ic_general,
             route = General,
+            art = DashboardArt.Palette,
             accentColor = Color(0xFF4F8EF7),
             children = listOf(LiquidGlass),
         ),
@@ -141,6 +142,7 @@ fun PreferencesDashboard(
             description = stringResource(R.string.home_screen_description),
             iconResource = R.drawable.ic_home_screen,
             route = HomeScreen,
+            art = DashboardArt.HomeGrid,
             accentColor = Color(0xFF26A69A),
             children = listOf(Folders, Smartspace),
         ),
@@ -149,6 +151,7 @@ fun PreferencesDashboard(
             description = stringResource(R.string.dock_description),
             iconResource = R.drawable.ic_dock,
             route = Dock,
+            art = DashboardArt.Dock,
             accentColor = Color(0xFF7E57C2),
         ),
         DashboardCategoryItem(
@@ -156,6 +159,7 @@ fun PreferencesDashboard(
             description = stringResource(R.string.app_drawer_description),
             iconResource = R.drawable.ic_apps,
             route = AppDrawer,
+            art = DashboardArt.Drawer,
             accentColor = Color(0xFF42A5F5),
             children = listOf(Predictions),
             visible = !deckLayout.state.value,
@@ -165,6 +169,7 @@ fun PreferencesDashboard(
             description = stringResource(R.string.drawer_search_description),
             iconResource = R.drawable.ic_search,
             route = Search(),
+            art = DashboardArt.Search,
             accentColor = Color(0xFFEC407A),
         ),
         DashboardCategoryItem(
@@ -172,6 +177,7 @@ fun PreferencesDashboard(
             description = stringResource(R.string.settings_motion_description),
             iconResource = R.drawable.ic_gestures,
             route = Motion,
+            art = DashboardArt.Motion,
             accentColor = Color(0xFF66BB6A),
             children = listOf(Gestures, Quickstep),
         ),
@@ -180,6 +186,7 @@ fun PreferencesDashboard(
             description = stringResource(R.string.settings_system_description),
             iconResource = R.drawable.ic_lock,
             route = SystemPrivacy,
+            art = DashboardArt.Shield,
             accentColor = Color(0xFFEF5350),
             children = listOf(AppLock, Permissions, BackupAndRestore, ExperimentalFeatures, About),
         ),
@@ -206,22 +213,16 @@ fun PreferencesDashboard(
             Spacer(modifier = Modifier.height(8.dp))
         }
 
+        if (searchQuery.isBlank()) {
+            DashboardHero(onNavigate = onNavigate)
+            Spacer(modifier = Modifier.height(12.dp))
+        }
+
         DashboardSearchBar(state = searchFieldState)
-        Spacer(modifier = Modifier.height(10.dp))
+        Spacer(modifier = Modifier.height(12.dp))
 
         if (searchQuery.isBlank()) {
-            PreferenceGroup {
-                items.forEach { item ->
-                    PreferenceCategory(
-                        label = item.label,
-                        description = item.description,
-                        iconResource = item.iconResource,
-                        onNavigate = { onNavigate(item.route) },
-                        isSelected = currentRoute == item.route || currentRoute in item.children,
-                        accentColor = item.accentColor,
-                    )
-                }
-            }
+            DashboardBento(items = items, currentRoute = currentRoute, onNavigate = onNavigate)
         } else {
             DashboardSearchResults(query = searchQuery, onNavigate = onNavigate)
         }

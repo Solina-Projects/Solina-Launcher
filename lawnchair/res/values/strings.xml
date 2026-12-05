@@ -1581,4 +1581,9 @@
     <string name="settings_reset_section">Reset to defaults</string>
     <string name="settings_reset_confirm">The settings on this section go back to their original values.</string>
     <string name="settings_dock_fine_tune">Background margins</string>
+    <string name="settings_greeting_morning">Good morning</string>
+    <string name="settings_greeting_afternoon">Good afternoon</string>
+    <string name="settings_greeting_evening">Good evening</string>
+    <string name="settings_greeting_night">Good night</string>
+    <string name="settings_phone_map_hint">Tap a part of the phone to change it</string>
 </resources>
