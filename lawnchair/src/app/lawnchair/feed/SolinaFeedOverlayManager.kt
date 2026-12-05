@@ -113,7 +113,6 @@ class SolinaFeedOverlayManager(
     }
 
     override fun openOverlay() {
-        feedView?.refresh()
         settle(1f)
     }
 
@@ -128,7 +127,7 @@ class SolinaFeedOverlayManager(
     override fun onActivityResumed() {
         // Permissions are granted while the launcher is paused (system dialog),
         // so re-read card data whenever we come back.
-        feedView?.refreshCards()
+        feedView?.refreshIfChanged()
     }
 
     override fun requestCardPermission(type: FeedCardType) {
@@ -150,6 +149,10 @@ class SolinaFeedOverlayManager(
     }
 
     private fun setProgress(value: Float) {
+        // Update the cards once, as the page starts to appear.
+        if (progress <= 0f && value > 0f) {
+            feedView?.refreshIfChanged()
+        }
         progress = value
         applyTranslation()
         callbacks?.onOverlayScrollChanged(progress)
@@ -175,9 +178,6 @@ class SolinaFeedOverlayManager(
     private fun settle(target: Float, duration: Long = SETTLE_DURATION_MS) {
         settleAnimator?.cancel()
         settleAnimator = null
-        if (target == 1f) {
-            feedView?.refresh()
-        }
         if (!motionEnabled || duration == 0L) {
             setProgress(target)
             return

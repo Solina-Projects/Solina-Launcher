@@ -1184,4 +1184,34 @@ Solina Launcher فعالیت‌های شما را زیر نظر نمی‌گیر�
     <string name="popup_kind_app_drawer">برنامه‌های کشوی برنامه‌ها</string>
     <string name="popup_kind_app_home">برنامه‌های صفحه اصلی</string>
     <string name="popup_kind_app_dock">برنامه‌های داک</string>
+    <string name="solima_motion_label">حرکت‌های Solina</string>
+    <string name="solima_motion_summary">فنر هنگام لمس آیکون، ظاهر شدن پلکانی آیکون‌های پوشه و کشو، و تغییر تم متحرک</string>
+    <plurals name="apps_count">
+        <item quantity="one">%1$d برنامه</item>
+        <item quantity="other">%1$d برنامه</item>
+    </plurals>
+    <plurals name="time_minutes_ago">
+        <item quantity="one">%d دقیقه پیش</item>
+        <item quantity="other">%d دقیقه پیش</item>
+    </plurals>
+    <plurals name="time_hours_ago">
+        <item quantity="one">%d ساعت پیش</item>
+        <item quantity="other">%d ساعت پیش</item>
+    </plurals>
+    <plurals name="time_days_ago">
+        <item quantity="one">%d روز پیش</item>
+        <item quantity="other">%d روز پیش</item>
+    </plurals>
+    <plurals name="time_weeks_ago">
+        <item quantity="one">%d هفته پیش</item>
+        <item quantity="other">%d هفته پیش</item>
+    </plurals>
+    <plurals name="time_months_ago">
+        <item quantity="one">%d ماه پیش</item>
+        <item quantity="other">%d ماه پیش</item>
+    </plurals>
+    <plurals name="time_years_ago">
+        <item quantity="one">%d سال پیش</item>
+        <item quantity="other">%d سال پیش</item>
+    </plurals>
 </resources>

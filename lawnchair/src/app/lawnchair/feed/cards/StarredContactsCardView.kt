@@ -44,10 +44,10 @@ class StarredContactsCardView @JvmOverloads constructor(
     private data class StarredContact(val id: Long, val name: String)
 
     override fun refreshContent() {
-        contentLayout.removeAllViews()
         if (ContextCompat.checkSelfPermission(context, Manifest.permission.READ_CONTACTS) !=
             PackageManager.PERMISSION_GRANTED
         ) {
+            contentLayout.removeAllViews()
             contentLayout.addView(
                 makeBodyText(context.getString(R.string.solina_feed_contacts_no_permission)),
             )
@@ -58,7 +58,11 @@ class StarredContactsCardView @JvmOverloads constructor(
             )
             return
         }
-        val contacts = readStarredContacts()
+        loadInBackground(::readStarredContacts, ::showContacts)
+    }
+
+    private fun showContacts(contacts: List<StarredContact>) {
+        contentLayout.removeAllViews()
         if (contacts.isEmpty()) {
             contentLayout.addView(
                 makeBodyText(context.getString(R.string.solina_feed_contacts_empty)),

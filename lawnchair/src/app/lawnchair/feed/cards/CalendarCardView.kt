@@ -59,14 +59,11 @@ class CalendarCardView @JvmOverloads constructor(
     }
 
     override fun refreshContent() {
-        // Keep the date line; rebuild everything below it.
-        while (contentLayout.childCount > 1) {
-            contentLayout.removeViewAt(1)
-        }
         dateView.text = JalaliDate.todayText()
         if (ContextCompat.checkSelfPermission(context, Manifest.permission.READ_CALENDAR) !=
             PackageManager.PERMISSION_GRANTED
         ) {
+            clearEvents()
             contentLayout.addView(
                 makeBodyText(context.getString(R.string.solina_feed_calendar_no_permission)),
             )
@@ -77,7 +74,18 @@ class CalendarCardView @JvmOverloads constructor(
             )
             return
         }
-        val events = readTodayEvents()
+        loadInBackground(::readTodayEvents, ::showEvents)
+    }
+
+    /** Keeps the date line and removes everything below it. */
+    private fun clearEvents() {
+        while (contentLayout.childCount > 1) {
+            contentLayout.removeViewAt(1)
+        }
+    }
+
+    private fun showEvents(events: List<String>) {
+        clearEvents()
         if (events.isEmpty()) {
             contentLayout.addView(
                 makeBodyText(context.getString(R.string.solina_feed_calendar_no_events)),
@@ -105,7 +113,9 @@ class CalendarCardView @JvmOverloads constructor(
             CalendarContract.Instances.BEGIN,
             CalendarContract.Instances.ALL_DAY,
         )
-        val timeFormat = SimpleDateFormat("HH:mm", Locale("fa", "IR"))
+        val locale = resources.configuration.locales[0]
+        val isPersian = locale.language == "fa"
+        val timeFormat = SimpleDateFormat("HH:mm", locale)
         val events = mutableListOf<String>()
         try {
             context.contentResolver.query(
@@ -126,7 +136,8 @@ class CalendarCardView @JvmOverloads constructor(
                         context.getString(R.string.solina_feed_calendar_all_day)
                     } else {
                         val begin = if (beginIndex >= 0) cursor.getLong(beginIndex) else 0L
-                        timeFormat.format(Date(begin)).toPersianDigits()
+                        val time = timeFormat.format(Date(begin))
+                        if (isPersian) time.toPersianDigits() else time
                     }
                     events.add("$whenText — $title")
                 }

@@ -66,6 +66,8 @@ class SolinaFeedView(
         addView(container)
     }
 
+    private var builtCards: List<FeedCardConfig> = emptyList()
+    private var headerDate: TextView? = null
     private var downX = 0f
     private var downY = 0f
     private var closeSwipeFired = false
@@ -107,6 +109,7 @@ class SolinaFeedView(
         container.addView(buildHeader())
         container.addView(buildHint())
         val cards = SolinaFeedStore.load(context).filter { it.enabled }
+        builtCards = cards
         cards.forEachIndexed { index, config ->
             val card = createCard(config.type)
             val params = LinearLayout.LayoutParams(
@@ -130,8 +133,18 @@ class SolinaFeedView(
         }
     }
 
+    /** Rebuilds only when the card list changed; otherwise just updates the data. */
+    fun refreshIfChanged() {
+        if (SolinaFeedStore.load(context).filter { it.enabled } != builtCards) {
+            refresh()
+        } else {
+            refreshCards()
+        }
+    }
+
     /** Re-read each visible card's data without rebuilding the list. */
-    fun refreshCards() {
+    private fun refreshCards() {
+        headerDate?.text = JalaliDate.todayText()
         for (i in 0 until container.childCount) {
             (container.getChildAt(i) as? SolinaFeedCardView)?.refreshContent()
         }
@@ -164,6 +177,7 @@ class SolinaFeedView(
             setTextColor(resolveTextColor(android.R.attr.textColorSecondary))
             text = JalaliDate.todayText()
         }
+        headerDate = date
         titles.addView(title)
         titles.addView(date)
         val close = TextView(context).apply {

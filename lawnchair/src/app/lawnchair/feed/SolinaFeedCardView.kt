@@ -29,6 +29,7 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.annotation.StringRes
 import com.android.launcher3.R
+import com.android.launcher3.util.Executors
 
 /**
  * Callbacks a card uses to ask the feed to change it. The feed persists the
@@ -103,6 +104,22 @@ abstract class SolinaFeedCardView @JvmOverloads constructor(
         titleView.setText(cardTitleRes)
         applyConfig()
         refreshContent()
+    }
+
+    private var loadGeneration = 0
+
+    /**
+     * Runs [load] on a background thread and hands the result to [show] on the
+     * main thread. A newer call supersedes an older one that is still running.
+     */
+    protected fun <T> loadInBackground(load: () -> T, show: (T) -> Unit) {
+        val generation = ++loadGeneration
+        Executors.UI_HELPER_EXECUTOR.execute {
+            val result = load()
+            Executors.MAIN_EXECUTOR.execute {
+                if (generation == loadGeneration) show(result)
+            }
+        }
     }
 
     /** Subclasses reload their data here (events, contacts, playback state...). */
