@@ -23,7 +23,6 @@ import android.graphics.drawable.GradientDrawable
 import android.util.AttributeSet
 import android.util.TypedValue
 import android.view.Gravity
-import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -71,7 +70,7 @@ abstract class SolinaFeedCardView @JvmOverloads constructor(
 
     protected val contentLayout: LinearLayout = LinearLayout(context).apply {
         orientation = LinearLayout.VERTICAL
-        layoutParams = LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT)
+        layoutParams = LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT)
     }
 
     private val titleView: TextView = TextView(context).apply {
@@ -86,7 +85,7 @@ abstract class SolinaFeedCardView @JvmOverloads constructor(
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.TOP
             setPadding(dp(16), dp(14), dp(16), dp(14))
-            layoutParams = LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT)
+            layoutParams = LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT)
             addView(titleView)
             addView(contentLayout)
         }
@@ -138,11 +137,8 @@ abstract class SolinaFeedCardView @JvmOverloads constructor(
             setColor(Color.argb(0x2E, Color.red(accent), Color.green(accent), Color.blue(accent)))
             setStroke(dp(1), Color.argb(0x66, Color.red(accent), Color.green(accent), Color.blue(accent)))
         }
-        val heightPx = (config.span.heightDp * resources.displayMetrics.density).toInt()
-        val lp = layoutParams as? ViewGroup.MarginLayoutParams
-            ?: LayoutParams(LayoutParams.MATCH_PARENT, heightPx)
-        lp.height = heightPx
-        layoutParams = lp
+        // The size is a minimum: a card always grows to show all of its content.
+        minimumHeight = (config.span.heightDp * resources.displayMetrics.density).toInt()
     }
 
     private fun showCardMenu() {

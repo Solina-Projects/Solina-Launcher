@@ -1618,4 +1618,5 @@
     <string name="header_not_default_launcher">Solina is not the default launcher</string>
     <string name="header_folders_status">Shape, look and size of folders</string>
     <string name="header_smartspace_status">Date, time, calendar and cards</string>
+    <string name="solina_wallpaper_failed">Could not set the wallpaper</string>
 </resources>

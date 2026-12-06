@@ -16,7 +16,12 @@
 
 package app.lawnchair.feed
 
+import android.content.Context
+import android.icu.text.DateFormat
 import android.icu.text.SimpleDateFormat
+import app.lawnchair.preferences2.PreferenceManager2
+import app.lawnchair.preferences2.firstCached
+import app.lawnchair.smartspace.model.SmartspaceCalendar
 import java.util.Calendar
 import java.util.Date
 import java.util.Locale
@@ -64,6 +69,21 @@ object JalaliDate {
             jd = 1 + (days - 186) % 30
         }
         return Triple(jy, jm, jd)
+    }
+
+    /**
+     * Today in the calendar the user reads: Jalali for Persian phones or when At a Glance
+     * is set to the Persian calendar, otherwise the full date of the system language.
+     */
+    fun localizedToday(context: Context): String {
+        val locale = context.resources.configuration.locales[0]
+        val persianCalendar = PreferenceManager2.getInstance(context)
+            .smartspaceCalendar.firstCached() == SmartspaceCalendar.Persian
+        return if (locale.language == "fa" || persianCalendar) {
+            todayText()
+        } else {
+            DateFormat.getDateInstance(DateFormat.FULL, locale).format(Date())
+        }
     }
 
     /** e.g. «پنجشنبه، ۱۲ آذر ۱۴۰۵». */

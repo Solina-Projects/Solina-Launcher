@@ -1288,4 +1288,5 @@ Solina Launcher فعالیت‌های شما را زیر نظر نمی‌گیر�
     <string name="header_not_default_launcher">سولینا لانچر پیش‌فرض نیست</string>
     <string name="header_folders_status">شکل، ظاهر و اندازه‌ی پوشه‌ها</string>
     <string name="header_smartspace_status">تاریخ، ساعت، تقویم و کارت‌ها</string>
+    <string name="solina_wallpaper_failed">تنظیم والپیپر انجام نشد</string>
 </resources>

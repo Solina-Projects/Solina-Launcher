@@ -170,8 +170,11 @@ object SolinaFeedStore {
     fun moveCard(context: Context, cardId: String, delta: Int) {
         val cards = load(context).toMutableList()
         val index = cards.indexOfFirst { it.id == cardId }
-        val target = (index + delta).coerceIn(0, cards.size - 1)
-        if (index < 0 || target == index) return
+        if (index < 0 || delta == 0) return
+        // Hidden cards are skipped, so one tap always moves past the next visible card.
+        var target = index + delta
+        while (target in cards.indices && !cards[target].enabled) target += delta
+        if (target !in cards.indices) return
         val card = cards.removeAt(index)
         cards.add(target, card)
         save(context, cards)

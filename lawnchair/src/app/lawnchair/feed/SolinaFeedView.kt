@@ -16,11 +16,14 @@
 
 package app.lawnchair.feed
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.MotionEvent
+import android.view.VelocityTracker
 import android.view.View
+import android.view.ViewConfiguration
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.ScrollView
@@ -32,6 +35,8 @@ import app.lawnchair.feed.cards.StarredContactsCardView
 import app.lawnchair.preferences.PreferenceManager
 import app.lawnchair.theme.color.tokens.ColorTokens
 import com.android.launcher3.R
+import com.android.launcher3.Utilities
+import kotlin.math.abs
 
 /** What the feed view asks its overlay manager to do. */
 interface SolinaFeedViewHost {
@@ -56,6 +61,14 @@ class SolinaFeedView(
 
     var host: SolinaFeedViewHost? = null
 
+    private val touchSlop = ViewConfiguration.get(context).scaledTouchSlop
+    private var velocityTracker: VelocityTracker? = null
+    private var dragging = false
+
+    /** +1 when the page closes by swiping right (RTL), -1 when it closes by swiping left. */
+    private val closeDirection: Float
+        get() = if (Utilities.isRtl(resources)) 1f else -1f
+
     private val container: LinearLayout = LinearLayout(context).apply {
         orientation = LinearLayout.VERTICAL
         setPadding(dp(16), dp(16), dp(16), dp(32))
@@ -70,34 +83,89 @@ class SolinaFeedView(
     private var headerDate: TextView? = null
     private var downX = 0f
     private var downY = 0f
-    private var closeSwipeFired = false
 
     init {
         setBackgroundColor(ColorTokens.ColorBackground.resolveColor(context))
         addView(scrollView)
-        scrollView.setOnTouchListener { _, event ->
-            when (event.actionMasked) {
-                MotionEvent.ACTION_DOWN -> {
-                    downX = event.x
-                    downY = event.y
-                    closeSwipeFired = false
-                }
+        refresh()
+    }
 
-                MotionEvent.ACTION_MOVE -> {
-                    if (!closeSwipeFired) {
-                        val dx = event.x - downX
-                        val dy = event.y - downY
-                        if (dx > dp(120) && dx > Math.abs(dy) * 1.5f) {
-                            closeSwipeFired = true
-                            host?.requestClose()
-                        }
-                    }
+    override fun onInterceptTouchEvent(ev: MotionEvent): Boolean {
+        when (ev.actionMasked) {
+            MotionEvent.ACTION_DOWN -> {
+                startGesture(ev)
+                // Keep the app drawer and notification swipes of the home screen from
+                // stealing vertical scrolls that happen on this page.
+                parent?.requestDisallowInterceptTouchEvent(true)
+            }
+
+            MotionEvent.ACTION_MOVE -> {
+                track(ev)
+                if (isCloseDrag(ev)) dragging = true
+            }
+        }
+        return dragging
+    }
+
+    @SuppressLint("ClickableViewAccessibility")
+    override fun onTouchEvent(ev: MotionEvent): Boolean {
+        when (ev.actionMasked) {
+            MotionEvent.ACTION_DOWN -> return true
+
+            MotionEvent.ACTION_MOVE -> {
+                track(ev)
+                if (!dragging && isCloseDrag(ev)) dragging = true
+                if (dragging && width > 0) {
+                    val distance = (ev.rawX - downX) * closeDirection
+                    host?.onCloseDrag((distance / width).coerceIn(0f, 1f))
                 }
             }
-            // Never consume: the ScrollView still needs the events.
-            false
+
+            MotionEvent.ACTION_UP -> if (dragging) {
+                track(ev)
+                velocityTracker?.computeCurrentVelocity(1000)
+                val velocity = (velocityTracker?.xVelocity ?: 0f) * closeDirection
+                val distance = (ev.rawX - downX) * closeDirection
+                val flung = velocity > dp(600)
+                val close = flung || (distance > width * 0.35f && velocity > -dp(600))
+                host?.onCloseDragEnd(close)
+                endGesture()
+            }
+
+            MotionEvent.ACTION_CANCEL -> if (dragging) {
+                host?.onCloseDragEnd(false)
+                endGesture()
+            }
         }
-        refresh()
+        return true
+    }
+
+    private fun startGesture(ev: MotionEvent) {
+        endGesture()
+        downX = ev.rawX
+        downY = ev.rawY
+        velocityTracker = VelocityTracker.obtain()
+        track(ev)
+    }
+
+    private fun endGesture() {
+        dragging = false
+        velocityTracker?.recycle()
+        velocityTracker = null
+    }
+
+    /** The page moves under the finger, so velocity is measured in screen coordinates. */
+    private fun track(ev: MotionEvent) {
+        val copy = MotionEvent.obtain(ev)
+        copy.setLocation(ev.rawX, ev.rawY)
+        velocityTracker?.addMovement(copy)
+        copy.recycle()
+    }
+
+    private fun isCloseDrag(ev: MotionEvent): Boolean {
+        val dx = (ev.rawX - downX) * closeDirection
+        val dy = abs(ev.rawY - downY)
+        return dx > touchSlop && dx > dy * 1.5f
     }
 
     /** Rebuild the header and the enabled cards from the store. */
@@ -144,7 +212,7 @@ class SolinaFeedView(
 
     /** Re-read each visible card's data without rebuilding the list. */
     private fun refreshCards() {
-        headerDate?.text = JalaliDate.todayText()
+        headerDate?.text = JalaliDate.localizedToday(context)
         for (i in 0 until container.childCount) {
             (container.getChildAt(i) as? SolinaFeedCardView)?.refreshContent()
         }
@@ -175,7 +243,7 @@ class SolinaFeedView(
         val date = TextView(context).apply {
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
             setTextColor(resolveTextColor(android.R.attr.textColorSecondary))
-            text = JalaliDate.todayText()
+            text = JalaliDate.localizedToday(context)
         }
         headerDate = date
         titles.addView(title)

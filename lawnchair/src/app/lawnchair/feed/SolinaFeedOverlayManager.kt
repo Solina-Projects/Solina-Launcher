@@ -64,6 +64,20 @@ class SolinaFeedOverlayManager(
             PreferenceManager.getInstance(launcher).solimaMotion.get()
         }.getOrDefault(true)
 
+    /** True while any part of the page is on screen. */
+    val isShowing: Boolean
+        get() = progress > 0f
+
+    override fun onCloseDrag(fraction: Float) {
+        settleAnimator?.cancel()
+        settleAnimator = null
+        setProgress(1f - fraction)
+    }
+
+    override fun onCloseDragEnd(close: Boolean) {
+        settle(if (close) 0f else 1f)
+    }
+
     private val isRtl: Boolean
         get() = Utilities.isRtl(launcher.resources)
 

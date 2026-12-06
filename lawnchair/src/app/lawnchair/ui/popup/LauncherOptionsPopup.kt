@@ -121,7 +121,7 @@ object LauncherOptionsPopup {
             "desktop_previews" to OptionItem(
                 launcher,
                 R.string.solina_desktop_previews,
-                R.drawable.ic_home_screen,
+                R.drawable.ic_view_carousel,
                 LauncherEvent.IGNORE,
                 onShowDesktopPreviews,
             ),
@@ -213,7 +213,7 @@ object LauncherOptionsPopup {
 
             "desktop_previews" -> LauncherOptionMetadata(
                 label = R.string.solina_desktop_previews,
-                icon = R.drawable.ic_home_screen,
+                icon = R.drawable.ic_view_carousel,
             )
 
             "all_apps" -> LauncherOptionMetadata(

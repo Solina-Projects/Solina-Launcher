@@ -322,6 +322,10 @@ class SolinaLauncher : QuickstepLauncher() {
     }
 
     override fun onStateBack() {
+        if (prefs.solinaFeedEnabled.get() && solinaFeedOverlay.isShowing) {
+            solinaFeedOverlay.requestClose()
+            return
+        }
         val searchInput = mAppsView?.searchUiManager?.editText
         val isSearching = mAppsView?.isSearching == true || searchInput?.hasFocus() == true
         if (isSearching) {

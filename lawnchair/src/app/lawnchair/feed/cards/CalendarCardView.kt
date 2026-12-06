@@ -59,7 +59,7 @@ class CalendarCardView @JvmOverloads constructor(
     }
 
     override fun refreshContent() {
-        dateView.text = JalaliDate.todayText()
+        dateView.text = JalaliDate.localizedToday(context)
         if (ContextCompat.checkSelfPermission(context, Manifest.permission.READ_CALENDAR) !=
             PackageManager.PERMISSION_GRANTED
         ) {
