@@ -7,6 +7,7 @@ import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.icu.text.DateFormat
 import android.icu.text.SimpleDateFormat
 import android.widget.RemoteViews
 import com.android.launcher3.R
@@ -85,9 +86,11 @@ class PersianCalendarWidgetProvider : AppWidgetProvider() {
             "مهر", "آبان", "آذر", "دی", "بهمن", "اسفند",
         )
         val weekday = SimpleDateFormat("EEEE", locale).format(now)
-        val dateText = "$weekday، $day ${monthNames[month - 1]} $year"
-            .toPersianDigits()
-        views.setTextViewText(R.id.solina_persian_calendar_date, dateText)
+        views.setTextViewText(R.id.solina_persian_calendar_day, "$day".toPersianDigits())
+        views.setTextViewText(
+            R.id.solina_persian_calendar_date,
+            "$weekday، ${monthNames[month - 1]} $year".toPersianDigits(),
+        )
         val openCalendar = Intent.makeMainSelectorActivity(
             Intent.ACTION_MAIN,
             Intent.CATEGORY_APP_CALENDAR,
@@ -103,7 +106,7 @@ class PersianCalendarWidgetProvider : AppWidgetProvider() {
         )
         views.setTextViewText(
             R.id.solina_persian_calendar_caption,
-            context.getString(R.string.solina_persian_calendar_caption),
+            DateFormat.getDateInstance(DateFormat.LONG, Locale.getDefault()).format(now),
         )
         manager.updateAppWidget(widgetId, views)
     }
