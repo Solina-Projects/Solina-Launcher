@@ -22,6 +22,7 @@ import com.android.launcher3.Launcher
 import com.android.launcher3.LauncherAppState
 import com.android.launcher3.LauncherSettings.Favorites
 import com.android.launcher3.R
+import com.android.launcher3.celllayout.CellLayoutLayoutParams
 import com.android.launcher3.model.data.ItemInfo
 
 /**
@@ -73,7 +74,7 @@ object HomeArrange {
                 movable.add(info!!)
             } else {
                 // Anything else on the page (widgets, the pinned smartspace) keeps its cells.
-                val lp = child.layoutParams as? CellLayout.LayoutParams ?: continue
+                val lp = child.layoutParams as? CellLayoutLayoutParams ?: continue
                 for (x in maxOf(0, lp.cellX) until minOf(countX, lp.cellX + lp.cellHSpan)) {
                     for (y in maxOf(0, lp.cellY) until minOf(countY, lp.cellY + lp.cellVSpan)) {
                         occupied[x][y] = true
