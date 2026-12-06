@@ -29,9 +29,13 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import app.lawnchair.feed.cards.CalendarCardView
+import app.lawnchair.feed.cards.CountdownCardView
 import app.lawnchair.feed.cards.CustomCardView
+import app.lawnchair.feed.cards.DeviceCardView
 import app.lawnchair.feed.cards.MediaCardView
+import app.lawnchair.feed.cards.NotesCardView
 import app.lawnchair.feed.cards.StarredContactsCardView
+import app.lawnchair.feed.cards.TodayCardView
 import app.lawnchair.preferences.PreferenceManager
 import app.lawnchair.theme.color.tokens.ColorTokens
 import com.android.launcher3.R
@@ -227,6 +231,10 @@ class SolinaFeedView(
         FeedCardType.MEDIA -> MediaCardView(context)
         FeedCardType.CONTACTS -> StarredContactsCardView(context)
         FeedCardType.CUSTOM -> CustomCardView(context)
+        FeedCardType.TODAY -> TodayCardView(context)
+        FeedCardType.NOTES -> NotesCardView(context)
+        FeedCardType.COUNTDOWN -> CountdownCardView(context)
+        FeedCardType.DEVICE -> DeviceCardView(context)
     }
 
     private fun buildHeader(): View {

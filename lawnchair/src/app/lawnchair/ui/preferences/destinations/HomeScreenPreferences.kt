@@ -259,6 +259,30 @@ fun HomeScreenPreferences(
                     label = stringResource(id = R.string.solina_feed_card_custom),
                     description = stringResource(id = R.string.solina_feed_card_custom_description),
                 )
+                SwitchPreference(
+                    checked = cardEnabled(FeedCardType.TODAY),
+                    onCheckedChange = { onCardToggle(FeedCardType.TODAY, it) },
+                    label = stringResource(id = R.string.solina_feed_card_today),
+                    description = stringResource(id = R.string.solina_feed_card_today_description),
+                )
+                SwitchPreference(
+                    checked = cardEnabled(FeedCardType.NOTES),
+                    onCheckedChange = { onCardToggle(FeedCardType.NOTES, it) },
+                    label = stringResource(id = R.string.solina_feed_card_notes),
+                    description = stringResource(id = R.string.solina_feed_card_notes_description),
+                )
+                SwitchPreference(
+                    checked = cardEnabled(FeedCardType.COUNTDOWN),
+                    onCheckedChange = { onCardToggle(FeedCardType.COUNTDOWN, it) },
+                    label = stringResource(id = R.string.solina_feed_card_countdown),
+                    description = stringResource(id = R.string.solina_feed_card_countdown_description),
+                )
+                SwitchPreference(
+                    checked = cardEnabled(FeedCardType.DEVICE),
+                    onCheckedChange = { onCardToggle(FeedCardType.DEVICE, it) },
+                    label = stringResource(id = R.string.solina_feed_card_device),
+                    description = stringResource(id = R.string.solina_feed_card_device_description),
+                )
             }
         }
         PreferenceGroup(heading = stringResource(R.string.style)) {

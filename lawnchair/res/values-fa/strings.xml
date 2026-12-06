@@ -1289,4 +1289,30 @@ Solina Launcher فعالیت‌های شما را زیر نظر نمی‌گیر�
     <string name="header_folders_status">شکل، ظاهر و اندازه‌ی پوشه‌ها</string>
     <string name="header_smartspace_status">تاریخ، ساعت، تقویم و کارت‌ها</string>
     <string name="solina_wallpaper_failed">تنظیم والپیپر انجام نشد</string>
+    <string name="solina_wallpaper_apply_title">تنظیم والپیپر روی</string>
+    <string name="solina_wallpaper_target_home">صفحه‌ی خانه</string>
+    <string name="solina_wallpaper_target_lock">صفحه‌ی قفل</string>
+    <string name="solina_wallpaper_target_both">خانه و قفل</string>
+    <string name="solina_feed_card_today">امروز</string>
+    <string name="solina_feed_card_notes">یادداشت سریع</string>
+    <string name="solina_feed_card_countdown">شمارش معکوس</string>
+    <string name="solina_feed_card_device">باتری و حافظه</string>
+    <string name="solina_feed_card_today_description">تاریخ امروز به هر دو تقویم.</string>
+    <string name="solina_feed_card_notes_description">یک یادداشت کوتاه. برای ویرایش روی کارت بزنید.</string>
+    <string name="solina_feed_card_countdown_description">روزهای مانده تا تاریخی که انتخاب می‌کنید.</string>
+    <string name="solina_feed_card_device_description">شارژ باتری و حافظه‌ی آزاد. بدون نیاز به مجوز.</string>
+    <string name="solina_feed_notes_empty">برای نوشتن یادداشت بزنید.</string>
+    <string name="solina_feed_countdown_empty">برای انتخاب تاریخ بزنید.</string>
+    <string name="solina_feed_countdown_today">امروز</string>
+    <string name="solina_feed_device_battery">باتری %1$d%%</string>
+    <string name="solina_feed_device_battery_charging">باتری %1$d%% (در حال شارژ)</string>
+    <string name="solina_feed_device_storage">حافظه‌ی آزاد: %1$s از %2$s</string>
+    <plurals name="solina_feed_countdown_days">
+        <item quantity="one">%d روز مانده</item>
+        <item quantity="other">%d روز مانده</item>
+    </plurals>
+    <plurals name="solina_feed_countdown_ago">
+        <item quantity="one">%d روز پیش</item>
+        <item quantity="other">%d روز پیش</item>
+    </plurals>
 </resources>

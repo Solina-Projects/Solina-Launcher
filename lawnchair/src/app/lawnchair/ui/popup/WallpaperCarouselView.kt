@@ -2,6 +2,7 @@ package app.lawnchair.ui.popup
 
 import android.animation.ValueAnimator
 import android.annotation.SuppressLint
+import android.app.AlertDialog
 import android.app.WallpaperManager
 import android.content.Context
 import android.graphics.Bitmap
@@ -154,7 +155,22 @@ class WallpaperCarouselView @JvmOverloads constructor(
         }
     }
 
+    /** Asks where the wallpaper goes before applying it. */
     private fun setWallpaper(wallpaper: Wallpaper) {
+        val both = WallpaperManager.FLAG_SYSTEM or WallpaperManager.FLAG_LOCK
+        val targets = intArrayOf(WallpaperManager.FLAG_SYSTEM, WallpaperManager.FLAG_LOCK, both)
+        val labels = arrayOf(
+            context.getString(R.string.solina_wallpaper_target_home),
+            context.getString(R.string.solina_wallpaper_target_lock),
+            context.getString(R.string.solina_wallpaper_target_both),
+        )
+        AlertDialog.Builder(context)
+            .setTitle(R.string.solina_wallpaper_apply_title)
+            .setItems(labels) { _, which -> applyWallpaper(wallpaper, targets[which]) }
+            .show()
+    }
+
+    private fun applyWallpaper(wallpaper: Wallpaper, flags: Int) {
         val currentCardView = getChildAt(currentItemIndex) as CardView
         val spinner = createLoadingSpinner()
 
@@ -175,7 +191,7 @@ class WallpaperCarouselView @JvmOverloads constructor(
                         bitmap,
                         null,
                         true,
-                        WallpaperManager.FLAG_SYSTEM,
+                        flags,
                     )
                     viewModel.updateWallpaperRank(wallpaper)
                     true

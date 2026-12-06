@@ -1619,4 +1619,30 @@
     <string name="header_folders_status">Shape, look and size of folders</string>
     <string name="header_smartspace_status">Date, time, calendar and cards</string>
     <string name="solina_wallpaper_failed">Could not set the wallpaper</string>
+    <string name="solina_wallpaper_apply_title">Set wallpaper on</string>
+    <string name="solina_wallpaper_target_home">Home screen</string>
+    <string name="solina_wallpaper_target_lock">Lock screen</string>
+    <string name="solina_wallpaper_target_both">Home and lock screen</string>
+    <string name="solina_feed_card_today">Today</string>
+    <string name="solina_feed_card_notes">Quick note</string>
+    <string name="solina_feed_card_countdown">Countdown</string>
+    <string name="solina_feed_card_device">Battery and storage</string>
+    <string name="solina_feed_card_today_description">Today\'s date in both calendars.</string>
+    <string name="solina_feed_card_notes_description">A short note. Tap the card to edit it.</string>
+    <string name="solina_feed_card_countdown_description">Days left until a date you pick.</string>
+    <string name="solina_feed_card_device_description">Battery level and free storage. No permission needed.</string>
+    <string name="solina_feed_notes_empty">Tap to write a note.</string>
+    <string name="solina_feed_countdown_empty">Tap to pick a date.</string>
+    <string name="solina_feed_countdown_today">Today</string>
+    <string name="solina_feed_device_battery">Battery %1$d%%</string>
+    <string name="solina_feed_device_battery_charging">Battery %1$d%% (charging)</string>
+    <string name="solina_feed_device_storage">Free storage: %1$s of %2$s</string>
+    <plurals name="solina_feed_countdown_days">
+        <item quantity="one">%d day left</item>
+        <item quantity="other">%d days left</item>
+    </plurals>
+    <plurals name="solina_feed_countdown_ago">
+        <item quantity="one">%d day ago</item>
+        <item quantity="other">%d days ago</item>
+    </plurals>
 </resources>

@@ -29,6 +29,10 @@ enum class FeedCardType {
     MEDIA,
     CONTACTS,
     CUSTOM,
+    TODAY,
+    NOTES,
+    COUNTDOWN,
+    DEVICE,
 }
 
 /** Card height presets. The user picks one per card from the long-press menu. */
@@ -95,6 +99,10 @@ object SolinaFeedStore {
         FeedCardConfig("media", FeedCardType.MEDIA, enabled = true, FeedCardSpan.SMALL, 0),
         FeedCardConfig("contacts", FeedCardType.CONTACTS, enabled = false, FeedCardSpan.MEDIUM, 0),
         FeedCardConfig("custom", FeedCardType.CUSTOM, enabled = false, FeedCardSpan.SMALL, 0),
+        FeedCardConfig("today", FeedCardType.TODAY, enabled = false, FeedCardSpan.SMALL, 1),
+        FeedCardConfig("notes", FeedCardType.NOTES, enabled = false, FeedCardSpan.MEDIUM, 4),
+        FeedCardConfig("countdown", FeedCardType.COUNTDOWN, enabled = false, FeedCardSpan.SMALL, 3),
+        FeedCardConfig("device", FeedCardType.DEVICE, enabled = false, FeedCardSpan.SMALL, 2),
     )
 
     fun load(context: Context): List<FeedCardConfig> {
