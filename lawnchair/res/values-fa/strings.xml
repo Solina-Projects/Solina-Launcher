@@ -1323,4 +1323,6 @@ Solina Launcher فعالیت‌های شما را زیر نظر نمی‌گیر�
     <string name="solina_arrange_already">آیکن‌ها همین حالا به همین شکل مرتب‌اند</string>
     <string name="solina_arrange_done">آیکن‌ها مرتب شدند</string>
     <string name="solina_arrange_undo">واگرد</string>
+    <string name="solina_home_menu_tiles">منوی کاشی‌دار</string>
+    <string name="solina_home_menu_tiles_description">منوی نگه‌داشتن صفحه‌ی خانه را با کاشی‌های بزرگ در یک برگه‌ی پایینی نشان بده.</string>
 </resources>

@@ -380,6 +380,13 @@ class SolinaLauncher : QuickstepLauncher() {
     }
 
     override fun showDefaultOptions(x: Float, y: Float) {
+        if (prefs.homeMenuTiles.get()) {
+            val options = OptionsPopupView.getOptions(this)
+            if (options.isNotEmpty()) {
+                app.lawnchair.ui.popup.HomeMenuSheet.show(this, options)
+                return
+            }
+        }
         val showWallpaperCarousel = "+carousel" in preferenceManager2.launcherPopupOrder.firstCached()
 
         if (showWallpaperCarousel) {

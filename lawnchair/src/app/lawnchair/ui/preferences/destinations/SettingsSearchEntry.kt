@@ -65,6 +65,7 @@ private val settingsSearchIndex = listOf(
     SettingsSearchEntry(R.string.home_screen_lock, HomeScreen, R.string.home_screen_label),
     SettingsSearchEntry(R.string.auto_add_shortcuts_label, HomeScreen, R.string.home_screen_label),
     SettingsSearchEntry(R.string.infinite_scrolling_label, HomeScreen, R.string.home_screen_label),
+    SettingsSearchEntry(R.string.solina_home_menu_tiles, HomeScreen, R.string.home_screen_label),
     SettingsSearchEntry(R.string.solina_desktop_previews, HomeScreen, R.string.home_screen_label),
     SettingsSearchEntry(R.string.remove_all_views_from_home_screen, HomeScreen, R.string.home_screen_label),
     SettingsSearchEntry(R.string.minus_one, HomeScreen, R.string.home_screen_label),

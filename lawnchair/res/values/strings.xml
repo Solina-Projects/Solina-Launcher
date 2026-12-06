@@ -1653,4 +1653,6 @@
     <string name="solina_arrange_already">Icons are already arranged this way</string>
     <string name="solina_arrange_done">Icons arranged</string>
     <string name="solina_arrange_undo">Undo</string>
+    <string name="solina_home_menu_tiles">Tile menu</string>
+    <string name="solina_home_menu_tiles_description">Show the home screen long-press menu as large tiles in a bottom sheet.</string>
 </resources>

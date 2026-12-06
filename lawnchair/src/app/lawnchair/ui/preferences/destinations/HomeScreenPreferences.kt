@@ -164,6 +164,11 @@ fun HomeScreenPreferences(
                 label = stringResource(id = R.string.infinite_scrolling_label),
                 description = stringResource(id = R.string.infinite_scrolling_description),
             )
+            SwitchPreference(
+                prefs.homeMenuTiles.getAdapter(),
+                label = stringResource(id = R.string.solina_home_menu_tiles),
+                description = stringResource(id = R.string.solina_home_menu_tiles_description),
+            )
             // Solina (Supernova borrow batch 9): Desktop Previews — an overlay with a
             // thumbnail of every home page; tapping one jumps to that page.
             ClickablePreference(
