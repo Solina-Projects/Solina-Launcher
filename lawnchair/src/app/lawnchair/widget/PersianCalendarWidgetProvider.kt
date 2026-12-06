@@ -10,6 +10,7 @@ import android.content.Intent
 import android.icu.text.DateFormat
 import android.icu.text.SimpleDateFormat
 import android.widget.RemoteViews
+import app.lawnchair.feed.JalaliDate
 import com.android.launcher3.R
 import java.util.Calendar
 import java.util.Date
@@ -69,6 +70,7 @@ class PersianCalendarWidgetProvider : AppWidgetProvider() {
                 ComponentName(context, PersianCalendarWidgetProvider::class.java),
             )
             ids.forEach { updateWidget(context, manager, it) }
+            scheduleMidnightUpdate(context)
         }
     }
 
@@ -106,7 +108,7 @@ class PersianCalendarWidgetProvider : AppWidgetProvider() {
         )
         views.setTextViewText(
             R.id.solina_persian_calendar_caption,
-            DateFormat.getDateInstance(DateFormat.LONG, Locale.getDefault()).format(now),
+            JalaliDate.gregorianText(Locale.getDefault(), DateFormat.LONG, now),
         )
         manager.updateAppWidget(widgetId, views)
     }

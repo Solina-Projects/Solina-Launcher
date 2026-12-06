@@ -25,7 +25,6 @@ import app.lawnchair.feed.JalaliDate
 import app.lawnchair.feed.JalaliDate.toPersianDigits
 import app.lawnchair.feed.SolinaFeedCardView
 import com.android.launcher3.R
-import java.util.Date
 
 /** Today in both calendars. Needs no permission. */
 class TodayCardView @JvmOverloads constructor(
@@ -50,7 +49,7 @@ class TodayCardView @JvmOverloads constructor(
 
     override fun refreshContent() {
         val locale = resources.configuration.locales[0]
-        val gregorian = DateFormat.getDateInstance(DateFormat.FULL, locale).format(Date())
+        val gregorian = JalaliDate.gregorianText(locale, DateFormat.FULL)
         val jalali = JalaliDate.todayText()
         val persian = locale.language == "fa"
         primary.text = if (persian) jalali else gregorian

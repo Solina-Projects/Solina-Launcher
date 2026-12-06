@@ -31,9 +31,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.style.TextAlign
@@ -95,8 +97,13 @@ object HomeMenuSheet {
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                val bitmap = item.icon.toBitmap(96, 96).asImageBitmap()
-                Image(bitmap = bitmap, contentDescription = null, modifier = Modifier.size(28.dp))
+                val bitmap = remember(item) { item.icon.toBitmap(96, 96).asImageBitmap() }
+                Image(
+                    bitmap = bitmap,
+                    contentDescription = null,
+                    modifier = Modifier.size(28.dp),
+                    colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.onSurface),
+                )
                 Text(
                     text = item.label.toString(),
                     style = MaterialTheme.typography.labelMedium,

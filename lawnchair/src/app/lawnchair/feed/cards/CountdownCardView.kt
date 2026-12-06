@@ -22,8 +22,11 @@ import android.util.AttributeSet
 import app.lawnchair.feed.JalaliDate.toPersianDigits
 import app.lawnchair.feed.SolinaFeedCardView
 import com.android.launcher3.R
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
+import java.time.temporal.ChronoUnit
 import java.util.Calendar
-import java.util.concurrent.TimeUnit
 
 /** Days left until a date the user picks. Tap the card to change the date. */
 class CountdownCardView @JvmOverloads constructor(
@@ -47,7 +50,8 @@ class CountdownCardView @JvmOverloads constructor(
             contentLayout.addView(makeBodyText(context.getString(R.string.solina_feed_countdown_empty)))
             return
         }
-        val days = TimeUnit.MILLISECONDS.toDays(target - startOfToday()).toInt()
+        val targetDay = Instant.ofEpochMilli(target).atZone(ZoneId.systemDefault()).toLocalDate()
+        val days = ChronoUnit.DAYS.between(LocalDate.now(), targetDay).toInt()
         val text = when {
             days > 0 -> resources.getQuantityString(R.plurals.solina_feed_countdown_days, days, days)
             days == 0 -> context.getString(R.string.solina_feed_countdown_today)
@@ -62,13 +66,6 @@ class CountdownCardView @JvmOverloads constructor(
             },
         )
     }
-
-    private fun startOfToday(): Long = Calendar.getInstance().apply {
-        set(Calendar.HOUR_OF_DAY, 0)
-        set(Calendar.MINUTE, 0)
-        set(Calendar.SECOND, 0)
-        set(Calendar.MILLISECOND, 0)
-    }.timeInMillis
 
     private fun pickDate() {
         val now = Calendar.getInstance().apply {

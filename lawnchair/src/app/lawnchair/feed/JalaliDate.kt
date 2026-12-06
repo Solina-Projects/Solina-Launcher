@@ -19,6 +19,7 @@ package app.lawnchair.feed
 import android.content.Context
 import android.icu.text.DateFormat
 import android.icu.text.SimpleDateFormat
+import android.icu.util.ULocale
 import app.lawnchair.preferences2.PreferenceManager2
 import app.lawnchair.preferences2.firstCached
 import app.lawnchair.smartspace.model.SmartspaceCalendar
@@ -71,6 +72,12 @@ object JalaliDate {
         return Triple(jy, jm, jd)
     }
 
+    /** Full or long Gregorian date; the locale's default calendar (Persian for fa) is overridden. */
+    fun gregorianText(locale: Locale, style: Int, now: Date = Date()): String {
+        val gregorian = ULocale("${ULocale.forLocale(locale).baseName}@calendar=gregorian")
+        return DateFormat.getDateInstance(style, gregorian).format(now)
+    }
+
     /**
      * Today in the calendar the user reads: Jalali for Persian phones or when At a Glance
      * is set to the Persian calendar, otherwise the full date of the system language.
@@ -82,7 +89,7 @@ object JalaliDate {
         return if (locale.language == "fa" || persianCalendar) {
             todayText()
         } else {
-            DateFormat.getDateInstance(DateFormat.FULL, locale).format(Date())
+            gregorianText(locale, DateFormat.FULL)
         }
     }
 

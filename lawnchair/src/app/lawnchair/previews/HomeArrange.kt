@@ -32,7 +32,9 @@ object HomeArrange {
 
     private enum class Mode { TOP, BOTTOM, ALPHABETICAL }
 
-    private class Slot(val item: ItemInfo, val cellX: Int, val cellY: Int)
+    private class Slot(val item: ItemInfo, val cellX: Int, val cellY: Int) {
+        val id = item.id
+    }
 
     @JvmStatic
     fun show(launcher: Launcher) {
@@ -60,19 +62,21 @@ object HomeArrange {
         val movable = mutableListOf<ItemInfo>()
         for (i in 0 until container.childCount) {
             val child = container.getChildAt(i)
-            val info = child.tag as? ItemInfo ?: continue
-            val isIcon = info.spanX == 1 && info.spanY == 1 &&
+            val info = child.tag as? ItemInfo
+            val isIcon = info != null && info.spanX == 1 && info.spanY == 1 &&
                 (
                     info.itemType == Favorites.ITEM_TYPE_APPLICATION ||
                         info.itemType == Favorites.ITEM_TYPE_DEEP_SHORTCUT ||
                         info.itemType == Favorites.ITEM_TYPE_FOLDER
                     )
             if (isIcon) {
-                movable.add(info)
+                movable.add(info!!)
             } else {
-                for (x in info.cellX until minOf(countX, info.cellX + info.spanX)) {
-                    for (y in info.cellY until minOf(countY, info.cellY + info.spanY)) {
-                        if (x >= 0 && y >= 0) occupied[x][y] = true
+                // Anything else on the page (widgets, the pinned smartspace) keeps its cells.
+                val lp = child.layoutParams as? CellLayout.LayoutParams ?: continue
+                for (x in maxOf(0, lp.cellX) until minOf(countX, lp.cellX + lp.cellHSpan)) {
+                    for (y in maxOf(0, lp.cellY) until minOf(countY, lp.cellY + lp.cellVSpan)) {
+                        occupied[x][y] = true
                     }
                 }
             }
@@ -102,8 +106,24 @@ object HomeArrange {
         AlertDialog.Builder(launcher)
             .setTitle(R.string.solina_arrange_done)
             .setPositiveButton(android.R.string.ok, null)
-            .setNegativeButton(R.string.solina_arrange_undo) { _, _ -> apply(launcher, screenId, before) }
+            .setNegativeButton(R.string.solina_arrange_undo) { _, _ ->
+                // The model reloads after arranging, so look the items up again by id.
+                val current = currentItems(launcher)
+                apply(launcher, screenId, before.mapNotNull { slot -> current[slot.id]?.let { Slot(it, slot.cellX, slot.cellY) } })
+            }
             .show()
+    }
+
+    private fun currentItems(launcher: Launcher): Map<Int, ItemInfo> {
+        val items = HashMap<Int, ItemInfo>()
+        val workspace = launcher.workspace
+        for (page in 0 until workspace.pageCount) {
+            val children = (workspace.getPageAt(page) as? CellLayout)?.shortcutsAndWidgets ?: continue
+            for (i in 0 until children.childCount) {
+                (children.getChildAt(i).tag as? ItemInfo)?.let { items[it.id] = it }
+            }
+        }
+        return items
     }
 
     private fun apply(launcher: Launcher, screenId: Int, slots: List<Slot>) {
