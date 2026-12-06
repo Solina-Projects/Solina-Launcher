@@ -32,6 +32,8 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import app.lawnchair.preferences.PreferenceManager
+import app.lawnchair.preferences2.PreferenceManager2
+import app.lawnchair.preferences2.firstCached
 import com.android.launcher3.CellLayout
 import com.android.launcher3.Launcher
 import com.android.launcher3.LauncherState
@@ -154,7 +156,24 @@ object SolinaDesktopPreviews {
             gravity = Gravity.END
             topMargin = (12 * density).toInt()
         }
-        root.addView(closeButton, closeParams)
+        val buttons = LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.END
+        }
+        // Reordering, choosing the home page and adding pages all live in the edit mode strip.
+        if (!PreferenceManager2.getInstance(context).lockHomeScreen.firstCached()) {
+            buttons.addView(
+                Button(context).apply {
+                    text = context.getString(R.string.edit_home_screen)
+                    setOnClickListener {
+                        dialog.dismiss()
+                        launcher.stateManager.goToState(LauncherState.EDIT_MODE)
+                    }
+                },
+            )
+        }
+        buttons.addView(closeButton)
+        root.addView(buttons, closeParams)
 
         dialog.setContentView(root)
         dialog.window?.apply {
@@ -222,8 +241,10 @@ object SolinaDesktopPreviews {
             thumb,
             ViewGroup.LayoutParams(thumbWidthPx, thumbHeightPx),
         )
+        val isHome = pageIndex == (context as? Launcher)?.workspace?.defaultPage
         val labelText = context.getString(R.string.solina_desktop_previews_page, pageIndex + 1) +
-            if (isCurrent) " • ${context.getString(R.string.solina_desktop_previews_current)}" else ""
+            (if (isCurrent) " • ${context.getString(R.string.solina_desktop_previews_current)}" else "") +
+            (if (isHome) " • ${context.getString(R.string.edit_mode_page_strip_default)}" else "")
         val label = TextView(context).apply {
             text = labelText
             gravity = Gravity.CENTER

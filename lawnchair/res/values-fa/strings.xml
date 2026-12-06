@@ -1315,4 +1315,12 @@ Solina Launcher فعالیت‌های شما را زیر نظر نمی‌گیر�
         <item quantity="one">%d روز پیش</item>
         <item quantity="other">%d روز پیش</item>
     </plurals>
+    <string name="solina_arrange_title">مرتب کردن آیکن‌ها</string>
+    <string name="solina_arrange_top">جمع کردن آیکن‌ها به بالا</string>
+    <string name="solina_arrange_bottom">جمع کردن آیکن‌ها به پایین</string>
+    <string name="solina_arrange_alphabetical">مرتب‌سازی الفبایی</string>
+    <string name="solina_arrange_nothing">این صفحه چیزی برای مرتب کردن ندارد</string>
+    <string name="solina_arrange_already">آیکن‌ها همین حالا به همین شکل مرتب‌اند</string>
+    <string name="solina_arrange_done">آیکن‌ها مرتب شدند</string>
+    <string name="solina_arrange_undo">واگرد</string>
 </resources>

@@ -1645,4 +1645,12 @@
         <item quantity="one">%d day ago</item>
         <item quantity="other">%d days ago</item>
     </plurals>
+    <string name="solina_arrange_title">Arrange icons</string>
+    <string name="solina_arrange_top">Move icons to the top</string>
+    <string name="solina_arrange_bottom">Move icons to the bottom</string>
+    <string name="solina_arrange_alphabetical">Sort A to Z</string>
+    <string name="solina_arrange_nothing">This page has nothing to arrange</string>
+    <string name="solina_arrange_already">Icons are already arranged this way</string>
+    <string name="solina_arrange_done">Icons arranged</string>
+    <string name="solina_arrange_undo">Undo</string>
 </resources>

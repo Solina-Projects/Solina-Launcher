@@ -41,6 +41,7 @@ import android.view.InputDevice;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.View.OnTouchListener;
+import android.view.ScaleGestureDetector;
 import android.view.ViewConfiguration;
 
 import com.android.launcher3.AbstractFloatingView;
@@ -82,7 +83,11 @@ public class WorkspaceTouchListener extends GestureDetector.SimpleOnGestureListe
     private int mLongPressState = STATE_CANCELLED;
 
     private final GestureDetector mGestureDetector;
+    private final ScaleGestureDetector mPinchDetector;
     private boolean mDoubleTapPending = false;
+    // Solina: pinching two fingers together opens the Desktop Previews.
+    private float mPinchScale = 1f;
+    private boolean mPinchFired = false;
 
     DevicePolicyManager mDpm;
 
@@ -93,6 +98,23 @@ public class WorkspaceTouchListener extends GestureDetector.SimpleOnGestureListe
         // likely to cause movement.
         mTouchSlop = 2 * ViewConfiguration.get(launcher).getScaledTouchSlop();
         mGestureDetector = new GestureDetector(workspace.getContext(), this);
+        mPinchDetector = new ScaleGestureDetector(workspace.getContext(),
+                new ScaleGestureDetector.SimpleOnScaleGestureListener() {
+                    @Override
+                    public boolean onScale(ScaleGestureDetector detector) {
+                        mPinchScale *= detector.getScaleFactor();
+                        if (!mPinchFired && mPinchScale < 0.75f && canHandleLongPress()) {
+                            mPinchFired = true;
+                            // Make the workspace drop the gesture on the next event.
+                            mLongPressState = STATE_PENDING_PARENT_INFORM;
+                            mWorkspace.getParent().requestDisallowInterceptTouchEvent(true);
+                            mWorkspace.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS,
+                                    HapticFeedbackConstants.FLAG_IGNORE_VIEW_SETTING);
+                            app.lawnchair.previews.SolinaDesktopPreviews.show(mLauncher);
+                        }
+                        return true;
+                    }
+                });
         mDpm = (DevicePolicyManager) workspace.getContext().getSystemService(Context.DEVICE_POLICY_SERVICE);
     }
 
@@ -101,6 +123,11 @@ public class WorkspaceTouchListener extends GestureDetector.SimpleOnGestureListe
         int action = ev.getActionMasked();
         if (action == ACTION_DOWN) {
             mDoubleTapPending = false;
+            mPinchScale = 1f;
+            mPinchFired = false;
+        }
+        if (ev.getPointerCount() > 1 || mPinchFired) {
+            mPinchDetector.onTouchEvent(ev);
         }
 
         mGestureDetector.onTouchEvent(ev);

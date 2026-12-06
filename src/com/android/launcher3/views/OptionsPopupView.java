@@ -219,7 +219,8 @@ public class OptionsPopupView<T extends Context & ActivityContext> extends Arrow
             OptionsPopupView::startWallpaperPicker,
             OptionsPopupView::onWidgetsClicked,
             OptionsPopupView::startSettings,
-            OptionsPopupView::showDesktopPreviews
+            OptionsPopupView::showDesktopPreviews,
+            OptionsPopupView::arrangeHome
         );
     }
 
@@ -250,6 +251,13 @@ public class OptionsPopupView<T extends Context & ActivityContext> extends Arrow
     private static boolean showDesktopPreviews(View view) {
         Launcher launcher = Launcher.getLauncher(view.getContext());
         app.lawnchair.previews.SolinaDesktopPreviews.show(launcher);
+        return true;
+    }
+
+    /** Solina: opens the dialog that tidies the icons of the current home page. */
+    private static boolean arrangeHome(View view) {
+        Launcher launcher = Launcher.getLauncher(view.getContext());
+        app.lawnchair.previews.HomeArrange.show(launcher);
         return true;
     }
 
