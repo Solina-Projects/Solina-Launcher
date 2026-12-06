@@ -42,6 +42,10 @@ import kotlin.math.abs
 interface SolinaFeedViewHost {
     fun requestCardPermission(type: FeedCardType)
     fun requestClose()
+
+    /** The page is being dragged closed; [fraction] runs from 0 (open) to 1 (closed). */
+    fun onCloseDrag(fraction: Float)
+    fun onCloseDragEnd(close: Boolean)
 }
 
 /**
