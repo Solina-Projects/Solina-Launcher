@@ -20,17 +20,22 @@ import com.android.launcher3.Launcher
 import com.android.launcher3.LauncherState
 import com.android.launcher3.R
 import com.android.launcher3.statemanager.StateManager
+import java.lang.ref.WeakReference
 
 /** Shrinks the home pages towards the bottom corner of the thumb so the top is within reach. */
 object SolinaOneHanded {
 
     private const val SCALE = 0.78f
-    private var active = false
-    private var listening = false
+
+    // Tied to one launcher instance: a recreated launcher starts at normal size again.
+    private var activeFor: WeakReference<Launcher>? = null
+    private var listeningFor: WeakReference<Launcher>? = null
+
+    private fun isActive(launcher: Launcher) = activeFor?.get() === launcher
 
     @JvmStatic
     fun toggle(launcher: Launcher) {
-        if (active) {
+        if (isActive(launcher)) {
             reset(launcher)
             return
         }
@@ -48,14 +53,14 @@ object SolinaOneHanded {
     private fun enter(launcher: Launcher, rightHand: Boolean) {
         if (!launcher.isInState(LauncherState.NORMAL)) return
         val workspace = launcher.workspace
-        if (!listening) {
-            listening = true
+        if (listeningFor?.get() !== launcher) {
+            listeningFor = WeakReference(launcher)
             // Any state change (edit mode, all apps, ...) restores the normal layout first.
             launcher.stateManager.addStateListener(object : StateManager.StateListener<LauncherState> {
                 override fun onStateTransitionStart(toState: LauncherState) = reset(launcher, animate = false)
             })
         }
-        active = true
+        activeFor = WeakReference(launcher)
         workspace.pivotX = if (rightHand) workspace.width.toFloat() else 0f
         workspace.pivotY = workspace.height.toFloat()
         workspace.animate().scaleX(SCALE).scaleY(SCALE).setDuration(220).start()
@@ -65,8 +70,8 @@ object SolinaOneHanded {
     @JvmStatic
     @JvmOverloads
     fun reset(launcher: Launcher, animate: Boolean = true) {
-        if (!active) return
-        active = false
+        if (!isActive(launcher)) return
+        activeFor = null
         val workspace = launcher.workspace
         workspace.animate().cancel()
         if (animate) {
