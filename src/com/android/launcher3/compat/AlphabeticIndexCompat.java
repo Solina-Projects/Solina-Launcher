@@ -34,6 +34,8 @@ public class AlphabeticIndexCompat {
             indexBuilder.addLabels(locales.get(i));
         }
         indexBuilder.addLabels(Locale.ENGLISH);
+        // Solina: Persian app names get their own letters even when the phone is set to English.
+        indexBuilder.addLabels(new Locale("fa"));
         mBaseIndex = indexBuilder.buildImmutableIndex();
 
         if (primaryLocale.getLanguage().equals(Locale.JAPANESE.getLanguage())) {

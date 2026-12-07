@@ -1353,4 +1353,20 @@ Solina Launcher فعالیت‌های شما را زیر نظر نمی‌گیر�
     <string name="solina_one_handed_title">حالت یک‌دستی</string>
     <string name="solina_one_handed_right">دست راست</string>
     <string name="solina_one_handed_left">دست چپ</string>
+    <string name="drawer_look_heading">ظاهر کشو</string>
+    <string name="drawer_look_glass">شیشه‌ای</string>
+    <string name="drawer_look_glass_summary">سطوح مات و شفاف مثل شیشه</string>
+    <string name="drawer_look_minimal">مینیمال</string>
+    <string name="drawer_look_minimal_summary">ساده و آرام، تب‌های متنی</string>
+    <string name="drawer_look_colorful">رنگی</string>
+    <string name="drawer_look_colorful_summary">کارت‌های هم‌رنگ و گوشه‌های گرد</string>
+    <string name="drawer_look_confirm">سبک تب‌ها، کارت‌ها و جستجوی کشو جایگزین می‌شود. بعداً می‌توانید هرکدام را جدا تغییر دهید.</string>
+    <string name="drawer_list_mode_label">نمای لیستی</string>
+    <string name="drawer_list_mode_summary">برنامه‌ها به‌جای شبکه، به‌صورت ردیف نمایش داده می‌شوند</string>
+    <string name="drawer_auto_hide_search_label">پنهان شدن جستجو هنگام اسکرول</string>
+    <string name="drawer_auto_hide_search_summary">با اسکرول به پایین کنار می‌رود و با بالا آمدن برمی‌گردد</string>
+    <string name="drawer_entry_animations_label">انیمیشن ورود</string>
+    <string name="drawer_entry_animations_summary">هنگام تغییر تب، آیکن‌ها نرم وارد می‌شوند</string>
+    <string name="drawer_scroller_pop_label">پرش حباب حرف اسکرولر</string>
+    <string name="drawer_scroller_pop_summary">با کشیدن اسکرولر، حباب حرف بزرگ می‌شود</string>
 </resources>

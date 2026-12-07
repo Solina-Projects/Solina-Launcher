@@ -42,6 +42,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import app.lawnchair.allapps.DrawerLook
 import app.lawnchair.preferences.PreferenceAdapter
 import app.lawnchair.preferences.getAdapter
 import app.lawnchair.preferences.preferenceManager
@@ -51,6 +52,7 @@ import app.lawnchair.ui.preferences.components.AppDrawerHapticFeedbackPreference
 import app.lawnchair.ui.preferences.components.DrawerLivePreview
 import app.lawnchair.ui.preferences.components.NavigationActionPreference
 import app.lawnchair.ui.preferences.components.colorpreference.ColorPreference
+import app.lawnchair.ui.preferences.components.controls.ClickablePreference
 import app.lawnchair.ui.preferences.components.controls.ListPreference
 import app.lawnchair.ui.preferences.components.controls.ListPreferenceEntry
 import app.lawnchair.ui.preferences.components.controls.SliderPreference
@@ -139,6 +141,43 @@ fun AppDrawerPreferences(
                 tabsEnabled = drawerTabsValue,
                 showCategoryBar = drawerCategoryBarValue,
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+            )
+        }
+
+        val lookPreset = prefs.drawerLookPreset.getAdapter().state.value
+        PreferenceGroup(heading = stringResource(id = R.string.drawer_look_heading)) {
+            listOf(
+                Triple(DrawerLook.PRESET_GLASS, R.string.drawer_look_glass, R.string.drawer_look_glass_summary),
+                Triple(DrawerLook.PRESET_MINIMAL, R.string.drawer_look_minimal, R.string.drawer_look_minimal_summary),
+                Triple(DrawerLook.PRESET_COLORFUL, R.string.drawer_look_colorful, R.string.drawer_look_colorful_summary),
+            ).forEach { (id, title, summary) ->
+                ClickablePreference(
+                    label = stringResource(id = title),
+                    subtitle = stringResource(id = summary) +
+                        if (lookPreset == id) " \u2713" else "",
+                    confirmationText = stringResource(id = R.string.drawer_look_confirm),
+                    onClick = { DrawerLook.applyPreset(prefs, id) },
+                )
+            }
+            SwitchPreference(
+                adapter = prefs.drawerListMode.getAdapter(),
+                label = stringResource(id = R.string.drawer_list_mode_label),
+                description = stringResource(id = R.string.drawer_list_mode_summary),
+            )
+            SwitchPreference(
+                adapter = prefs.drawerAutoHideSearch.getAdapter(),
+                label = stringResource(id = R.string.drawer_auto_hide_search_label),
+                description = stringResource(id = R.string.drawer_auto_hide_search_summary),
+            )
+            SwitchPreference(
+                adapter = prefs.drawerEntryAnimations.getAdapter(),
+                label = stringResource(id = R.string.drawer_entry_animations_label),
+                description = stringResource(id = R.string.drawer_entry_animations_summary),
+            )
+            SwitchPreference(
+                adapter = prefs.drawerScrollerPop.getAdapter(),
+                label = stringResource(id = R.string.drawer_scroller_pop_label),
+                description = stringResource(id = R.string.drawer_scroller_pop_summary),
             )
         }
 

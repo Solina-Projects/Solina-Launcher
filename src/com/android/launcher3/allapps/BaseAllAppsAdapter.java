@@ -262,7 +262,10 @@ public abstract class BaseAllAppsAdapter<T extends Context & ActivityContext> ex
     public ViewHolder onCreateViewHolder(ViewGroup parent, int viewType) {
         switch (viewType) {
             case VIEW_TYPE_ICON:
-                int layout = mActivityContext.getDeviceProfile().inv.enableTwoLinesInAllApps
+                boolean listMode = app.lawnchair.preferences.PreferenceManager
+                        .getInstance(mLayoutInflater.getContext()).getDrawerListMode().get();
+                int layout = listMode ? R.layout.all_apps_icon_row
+                        : mActivityContext.getDeviceProfile().inv.enableTwoLinesInAllApps
                         ? R.layout.all_apps_icon_twoline : R.layout.all_apps_icon;
                 BubbleTextView icon = (BubbleTextView) mLayoutInflater.inflate(
                         layout, parent, false);
@@ -271,8 +274,10 @@ public abstract class BaseAllAppsAdapter<T extends Context & ActivityContext> ex
                 icon.setOnClickListener(mOnIconClickListener);
                 icon.setOnLongClickListener(mOnIconLongClickListener);
                 // Ensure the all apps icon height matches the workspace icons in portrait mode.
-                icon.getLayoutParams().height =
-                        mActivityContext.getDeviceProfile().getAllAppsProfile().getCellHeightPx();
+                if (!listMode) {
+                    icon.getLayoutParams().height =
+                            mActivityContext.getDeviceProfile().getAllAppsProfile().getCellHeightPx();
+                }
                 return new ViewHolder(icon);
             case VIEW_TYPE_EMPTY_SEARCH:
                 return new ViewHolder(mLayoutInflater.inflate(R.layout.all_apps_empty_search,

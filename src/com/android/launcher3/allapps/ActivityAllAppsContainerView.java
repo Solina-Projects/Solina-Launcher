@@ -173,6 +173,8 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
                 @Override
                 public void onScrolled(@NonNull RecyclerView recyclerView, int dx, int dy) {
                     updateHeaderScroll(recyclerView.computeVerticalScrollOffset());
+                    app.lawnchair.allapps.DrawerLook.onListScrolled(mSearchContainer, dy,
+                            recyclerView.computeVerticalScrollOffset(), isSearching());
                 }
             };
     private final Paint mNavBarScrimPaint;
@@ -586,6 +588,7 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
         updateBackgroundVisibility(mActivityContext.getDeviceProfile());
         // Reset the base recycler view after transitioning home.
         updateHeaderScroll(0);
+        app.lawnchair.allapps.DrawerLook.restore(mSearchContainer);
         if (exitSearch) {
             // Reset the search bar and search RV after transitioning home.
             MAIN_EXECUTOR.getHandler().post(mSearchUiManager::resetSearch);

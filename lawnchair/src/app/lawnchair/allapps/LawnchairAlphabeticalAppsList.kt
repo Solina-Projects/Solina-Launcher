@@ -364,6 +364,9 @@ class LawnchairAlphabeticalAppsList<T>(
         selectedTabId = newTabId
         animateTabSwitch(direction)
         updateAdapterItems()
+        (categoryBar.parent as? RecyclerView)?.let { rv ->
+            rv.post { DrawerLook.staggerChildren(rv, prefs.solimaMotion.get()) }
+        }
         if (wasOnWorkTab) {
             switchDrawerPage(SolinaDrawerTabs.PAGE_MAIN)
         }

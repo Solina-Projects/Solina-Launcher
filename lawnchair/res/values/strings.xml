@@ -1683,4 +1683,20 @@
     <string name="solina_one_handed_title">One-handed mode</string>
     <string name="solina_one_handed_right">Right hand</string>
     <string name="solina_one_handed_left">Left hand</string>
+    <string name="drawer_look_heading">Drawer look</string>
+    <string name="drawer_look_glass">Glass</string>
+    <string name="drawer_look_glass_summary">Frosted, translucent surfaces</string>
+    <string name="drawer_look_minimal">Minimal</string>
+    <string name="drawer_look_minimal_summary">Flat and quiet, text tabs</string>
+    <string name="drawer_look_colorful">Colorful</string>
+    <string name="drawer_look_colorful_summary">Tonal cards, round corners</string>
+    <string name="drawer_look_confirm">This replaces the drawer tab, card and search styles. You can still change each one afterwards.</string>
+    <string name="drawer_list_mode_label">List layout</string>
+    <string name="drawer_list_mode_summary">Show apps as rows instead of a grid</string>
+    <string name="drawer_auto_hide_search_label">Hide search while scrolling</string>
+    <string name="drawer_auto_hide_search_summary">The search bar slides away going down and returns going up</string>
+    <string name="drawer_entry_animations_label">Entrance animations</string>
+    <string name="drawer_entry_animations_summary">Icons glide in when you switch tabs</string>
+    <string name="drawer_scroller_pop_label">Scroller letter bubble pop</string>
+    <string name="drawer_scroller_pop_summary">The letter bubble grows when you drag the scroller</string>
 </resources>

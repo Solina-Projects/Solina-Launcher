@@ -247,6 +247,14 @@ class PreferenceManager @Inject constructor(
     val drawerAnimationSpeedFactor = FloatPref("pref_drawerAnimationSpeedFactor", 1.15f, recreate)
     val drawerOpenSpringBounce = BoolPref("pref_drawerOpenSpringBounce", true, recreate)
 
+    // Drawer redesign: which look preset was applied last ("custom" = hand-tuned), list layout,
+    // search bar that hides while scrolling down, soft entrance animations, scroller bubble pop.
+    val drawerLookPreset = StringPref("pref_drawerLookPreset", "custom")
+    val drawerListMode = BoolPref("pref_drawerListMode", false, recreate)
+    val drawerAutoHideSearch = BoolPref("pref_drawerAutoHideSearch", true)
+    val drawerEntryAnimations = BoolPref("pref_drawerEntryAnimations", true)
+    val drawerScrollerPop = BoolPref("pref_drawerScrollerPop", true)
+
     // Solina motion: master switch for the d3motion-inspired animations
     // (icon press spring, folder icon stagger, drawer icon stagger, theme switch).
     val solimaMotion = BoolPref("pref_solimaMotion", true, recreate)
