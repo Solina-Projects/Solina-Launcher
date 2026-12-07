@@ -26,6 +26,7 @@ object LauncherOptionsPopup {
         LauncherOptionPopupItem("arrange", false),
         LauncherOptionPopupItem("select_icons", false),
         LauncherOptionPopupItem("presets", false),
+        LauncherOptionPopupItem("one_handed", false),
         LauncherOptionPopupItem("all_apps", true),
         LauncherOptionPopupItem("home_settings", true),
         LauncherOptionPopupItem("sys_settings", false),
@@ -69,6 +70,7 @@ object LauncherOptionsPopup {
         onArrangeHome: (View) -> Boolean,
         onSelectIcons: (View) -> Boolean,
         onPresets: (View) -> Boolean,
+        onOneHanded: (View) -> Boolean,
     ): ArrayList<OptionItem> {
         val prefs2 = getInstance(launcher!!)
         val lockHomeScreen = prefs2.lockHomeScreen.firstCached()
@@ -151,6 +153,13 @@ object LauncherOptionsPopup {
                 R.drawable.ic_palette,
                 LauncherEvent.IGNORE,
                 onPresets,
+            ),
+            "one_handed" to OptionItem(
+                launcher,
+                R.string.solina_one_handed_title,
+                R.drawable.ic_home_screen,
+                LauncherEvent.IGNORE,
+                onOneHanded,
             ),
             "enterAllApps" to OptionItem(
                 launcher,
@@ -257,6 +266,11 @@ object LauncherOptionsPopup {
             "presets" -> LauncherOptionMetadata(
                 label = R.string.solina_presets_title,
                 icon = R.drawable.ic_palette,
+            )
+
+            "one_handed" -> LauncherOptionMetadata(
+                label = R.string.solina_one_handed_title,
+                icon = R.drawable.ic_home_screen,
             )
 
             "all_apps" -> LauncherOptionMetadata(

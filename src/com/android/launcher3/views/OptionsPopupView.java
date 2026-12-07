@@ -222,7 +222,8 @@ public class OptionsPopupView<T extends Context & ActivityContext> extends Arrow
             OptionsPopupView::showDesktopPreviews,
             OptionsPopupView::arrangeHome,
             OptionsPopupView::selectIcons,
-            OptionsPopupView::showPresets
+            OptionsPopupView::showPresets,
+            OptionsPopupView::toggleOneHanded
         );
     }
 
@@ -274,6 +275,13 @@ public class OptionsPopupView<T extends Context & ActivityContext> extends Arrow
     private static boolean showPresets(View view) {
         Launcher launcher = Launcher.getLauncher(view.getContext());
         app.lawnchair.previews.HomePresets.show(launcher);
+        return true;
+    }
+
+    /** Solina: shrinks the home pages towards the thumb for one-handed use. */
+    private static boolean toggleOneHanded(View view) {
+        Launcher launcher = Launcher.getLauncher(view.getContext());
+        app.lawnchair.previews.SolinaOneHanded.toggle(launcher);
         return true;
     }
 

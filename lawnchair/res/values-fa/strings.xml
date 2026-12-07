@@ -1346,4 +1346,11 @@ Solina Launcher فعالیت‌های شما را زیر نظر نمی‌گیر�
     <string name="solina_preset_minimal">مینیمال (بدون نام زیر آیکن)</string>
     <string name="solina_preset_standard">استاندارد</string>
     <string name="solina_preset_large">آیکن بزرگ با نام</string>
+    <string name="solina_drop_spring">جهش هنگام رها کردن</string>
+    <string name="solina_drop_spring_description">یک جهش فنری کوچک وقتی آیکن می‌نشیند. تابع کلید انیمیشن‌هاست.</string>
+    <string name="solina_select_folder">قرار دادن در پوشه‌ی جدید</string>
+    <string name="solina_select_folder_min">دست‌کم دو برنامه یا میانبر انتخاب کنید (پوشه‌ها با هم ادغام نمی‌شوند)</string>
+    <string name="solina_one_handed_title">حالت یک‌دستی</string>
+    <string name="solina_one_handed_right">دست راست</string>
+    <string name="solina_one_handed_left">دست چپ</string>
 </resources>

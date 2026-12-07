@@ -1676,4 +1676,11 @@
     <string name="solina_preset_minimal">Minimal (no labels)</string>
     <string name="solina_preset_standard">Standard</string>
     <string name="solina_preset_large">Large icons with labels</string>
+    <string name="solina_drop_spring">Drop bounce</string>
+    <string name="solina_drop_spring_description">A small springy pop when an icon lands. Follows the animations switch.</string>
+    <string name="solina_select_folder">Put in a new folder</string>
+    <string name="solina_select_folder_min">Pick at least two apps or shortcuts (folders cannot be merged)</string>
+    <string name="solina_one_handed_title">One-handed mode</string>
+    <string name="solina_one_handed_right">Right hand</string>
+    <string name="solina_one_handed_left">Left hand</string>
 </resources>

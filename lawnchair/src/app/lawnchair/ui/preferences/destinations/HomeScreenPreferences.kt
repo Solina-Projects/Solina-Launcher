@@ -175,6 +175,11 @@ fun HomeScreenPreferences(
                 description = stringResource(id = R.string.solina_drop_haptics_description),
             )
             SwitchPreference(
+                prefs.dropSpring.getAdapter(),
+                label = stringResource(id = R.string.solina_drop_spring),
+                description = stringResource(id = R.string.solina_drop_spring_description),
+            )
+            SwitchPreference(
                 prefs.homeMenuTiles.getAdapter(),
                 label = stringResource(id = R.string.solina_home_menu_tiles),
                 description = stringResource(id = R.string.solina_home_menu_tiles_description),

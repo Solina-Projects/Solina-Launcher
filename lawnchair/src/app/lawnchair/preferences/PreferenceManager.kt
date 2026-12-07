@@ -127,6 +127,7 @@ class PreferenceManager @Inject constructor(
     val homeMenuTiles = BoolPref("pref_homeMenuTiles", false)
     val pinchDesktopPreviews = BoolPref("pref_pinchDesktopPreviews", true)
     val dropHaptics = BoolPref("pref_dropHaptics", true)
+    val dropSpring = BoolPref("pref_dropSpring", true)
     val enableDebugMenu = BoolPref("pref_enableDebugMenu", false)
     val vibrationFeedbackLevel: IntPref = IntPref(
         "pref_vibrationFeedbackLevel",

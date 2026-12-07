@@ -506,6 +506,7 @@ class SolinaLauncher : QuickstepLauncher() {
 
     override fun onResume() {
         super.onResume()
+        app.lawnchair.previews.SolinaOneHanded.reset(this, animate = false)
         restartIfPending()
         refreshPredictionContainersFromModel()
 

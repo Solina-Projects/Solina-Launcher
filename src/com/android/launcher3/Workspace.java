@@ -2557,6 +2557,24 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
         return false;
     }
 
+    /**
+     * Solina: the dropped icon pops in with a small overshoot once the drag view lands. The cell
+     * is still invisible while the drag view flies in, so the starting scale is not seen.
+     */
+    private void solinaDropSpring(View cell) {
+        if (!mPreferenceManger.getDropSpring().get() || !mPreferenceManger.getSolimaMotion().get()) {
+            return;
+        }
+        cell.setScaleX(0.88f);
+        cell.setScaleY(0.88f);
+        cell.animate().cancel();
+        cell.animate().scaleX(1f).scaleY(1f)
+                .setStartDelay(SolinaMotion.scaleDuration(getContext(), 160))
+                .setDuration(SolinaMotion.scaleDuration(getContext(), 320))
+                .setInterpolator(new android.view.animation.OvershootInterpolator(2.2f))
+                .start();
+    }
+
     @Override
     public void prepareAccessibilityDrop() {}
 
@@ -2787,6 +2805,7 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
                     animateWidgetDrop(info, parent, d.dragView, null, animationType, cell, false);
                 } else {
                     int duration = snappedToNewPage ? ADJACENT_SCREEN_DROP_DURATION : -1;
+                    solinaDropSpring(cell);
                     mLauncher.getDragLayer().animateViewIntoPosition(d.dragView, cell, duration,
                             this);
                 }

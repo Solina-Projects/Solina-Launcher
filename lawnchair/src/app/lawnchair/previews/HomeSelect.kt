@@ -22,6 +22,8 @@ import com.android.launcher3.Launcher
 import com.android.launcher3.LauncherAppState
 import com.android.launcher3.LauncherSettings.Favorites
 import com.android.launcher3.R
+import com.android.launcher3.folder.Folder
+import com.android.launcher3.model.data.FolderInfo
 import com.android.launcher3.model.data.ItemInfo
 
 /** Pick several icons of the current page, then move them to another page or remove them. */
@@ -68,12 +70,17 @@ object HomeSelect {
     private fun chooseAction(launcher: Launcher, chosen: List<ItemInfo>, fromScreen: Int) {
         val actions = arrayOf(
             launcher.getString(R.string.solina_select_move),
+            launcher.getString(R.string.solina_select_folder),
             launcher.getString(R.string.solina_select_remove),
         )
         AlertDialog.Builder(launcher)
             .setTitle(launcher.getString(R.string.solina_select_chosen, chosen.size))
             .setItems(actions) { _, which ->
-                if (which == 0) chooseTargetPage(launcher, chosen, fromScreen) else confirmRemove(launcher, chosen)
+                when (which) {
+                    0 -> chooseTargetPage(launcher, chosen, fromScreen)
+                    1 -> makeFolder(launcher, chosen)
+                    else -> confirmRemove(launcher, chosen)
+                }
             }
             .setNegativeButton(android.R.string.cancel, null)
             .show()
@@ -145,6 +152,31 @@ object HomeSelect {
             current[id]?.let { launcher.modelWriter.moveItemInDatabase(it, Favorites.CONTAINER_DESKTOP, fromScreen, x, y) }
         }
         LauncherAppState.INSTANCE.get(launcher).model.reloadIfActive()
+    }
+
+    /** Puts the chosen apps and shortcuts into one new folder, at the spot of the first one. */
+    private fun makeFolder(launcher: Launcher, chosen: List<ItemInfo>) {
+        val apps = chosen.filter { it !is FolderInfo && Folder.willAccept(it) }
+        if (apps.size < 2) {
+            Toast.makeText(launcher, R.string.solina_select_folder_min, Toast.LENGTH_SHORT).show()
+            return
+        }
+        val workspace = launcher.workspace
+        val page = workspace.getPageAt(workspace.currentPage) as? CellLayout ?: return
+        val screenId = workspace.getScreenIdForPageIndex(workspace.currentPage)
+        val container = page.shortcutsAndWidgets
+        val ordered = apps.sortedWith(compareBy({ it.cellY }, { it.cellX }))
+        val x = ordered.first().cellX
+        val y = ordered.first().cellY
+        val views = (0 until container.childCount).map { container.getChildAt(it) }
+            .filter { view -> ordered.any { it === view.tag } }
+        views.forEach { page.removeView(it) }
+        val icon = launcher.addFolder(page, Favorites.CONTAINER_DESKTOP, screenId, x, y)
+        ordered.forEach {
+            it.cellX = -1
+            it.cellY = -1
+            icon.folder.addFolderContent(it)
+        }
     }
 
     private fun confirmRemove(launcher: Launcher, chosen: List<ItemInfo>) {
