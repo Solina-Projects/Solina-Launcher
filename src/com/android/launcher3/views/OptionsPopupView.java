@@ -220,7 +220,8 @@ public class OptionsPopupView<T extends Context & ActivityContext> extends Arrow
             OptionsPopupView::onWidgetsClicked,
             OptionsPopupView::startSettings,
             OptionsPopupView::showDesktopPreviews,
-            OptionsPopupView::arrangeHome
+            OptionsPopupView::arrangeHome,
+            OptionsPopupView::selectIcons
         );
     }
 
@@ -258,6 +259,13 @@ public class OptionsPopupView<T extends Context & ActivityContext> extends Arrow
     private static boolean arrangeHome(View view) {
         Launcher launcher = Launcher.getLauncher(view.getContext());
         app.lawnchair.previews.HomeArrange.show(launcher);
+        return true;
+    }
+
+    /** Solina: pick several icons of the current page to move or remove together. */
+    private static boolean selectIcons(View view) {
+        Launcher launcher = Launcher.getLauncher(view.getContext());
+        app.lawnchair.previews.HomeSelect.show(launcher);
         return true;
     }
 

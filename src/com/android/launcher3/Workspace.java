@@ -2562,6 +2562,11 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
 
     @Override
     public void onDrop(final DragObject d, DragOptions options) {
+        // Solina: a short tick when an item is dropped on the home screen.
+        if (mPreferenceManger.getDropHaptics().get() && mPreferenceManger.getSolimaMotion().get()) {
+            performHapticFeedback(HapticFeedbackConstants.CONFIRM,
+                    HapticFeedbackConstants.FLAG_IGNORE_VIEW_SETTING);
+        }
         mDragViewVisualCenter = d.getVisualCenter(mDragViewVisualCenter);
         CellLayout dropTargetLayout = mDropToLayout;
 

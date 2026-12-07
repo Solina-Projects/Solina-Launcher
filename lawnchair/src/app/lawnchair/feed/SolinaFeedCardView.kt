@@ -39,6 +39,7 @@ interface FeedCardHost {
     fun onCardResize(cardId: String, span: FeedCardSpan)
     fun onCardRecolor(cardId: String, colorIndex: Int)
     fun onCardMove(cardId: String, delta: Int)
+    fun onCardDragStart(card: SolinaFeedCardView)
     fun onCardUpdate(cardId: String, update: (FeedCardConfig) -> FeedCardConfig)
     fun requestCardPermission(type: FeedCardType)
     fun requestClose()
@@ -64,6 +65,9 @@ abstract class SolinaFeedCardView @JvmOverloads constructor(
         private set
     protected var host: FeedCardHost? = null
         private set
+
+    val cardId: String?
+        get() = cardConfig?.id
 
     @get:StringRes
     protected abstract val cardTitleRes: Int
@@ -92,7 +96,9 @@ abstract class SolinaFeedCardView @JvmOverloads constructor(
         addView(inner)
         isLongClickable = true
         setOnLongClickListener {
-            showCardMenu()
+            performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS)
+            val host = host
+            if (host != null) host.onCardDragStart(this) else showCardMenu()
             true
         }
     }
@@ -141,7 +147,8 @@ abstract class SolinaFeedCardView @JvmOverloads constructor(
         minimumHeight = (config.span.heightDp * resources.displayMetrics.density).toInt()
     }
 
-    private fun showCardMenu() {
+    /** Opens the remove / resize / recolor menu; also used when a drag ends without moving. */
+    fun showCardMenu() {
         val config = cardConfig ?: return
         val host = host ?: return
         val labels = mutableListOf<String>()

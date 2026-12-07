@@ -165,6 +165,16 @@ fun HomeScreenPreferences(
                 description = stringResource(id = R.string.infinite_scrolling_description),
             )
             SwitchPreference(
+                prefs.pinchDesktopPreviews.getAdapter(),
+                label = stringResource(id = R.string.solina_pinch_previews),
+                description = stringResource(id = R.string.solina_pinch_previews_description),
+            )
+            SwitchPreference(
+                prefs.dropHaptics.getAdapter(),
+                label = stringResource(id = R.string.solina_drop_haptics),
+                description = stringResource(id = R.string.solina_drop_haptics_description),
+            )
+            SwitchPreference(
                 prefs.homeMenuTiles.getAdapter(),
                 label = stringResource(id = R.string.solina_home_menu_tiles),
                 description = stringResource(id = R.string.solina_home_menu_tiles_description),

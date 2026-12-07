@@ -1325,4 +1325,18 @@ Solina Launcher فعالیت‌های شما را زیر نظر نمی‌گیر�
     <string name="solina_arrange_undo">واگرد</string>
     <string name="solina_home_menu_tiles">منوی کاشی‌دار</string>
     <string name="solina_home_menu_tiles_description">منوی نگه‌داشتن صفحه‌ی خانه را با کاشی‌های بزرگ در یک برگه‌ی پایینی نشان بده.</string>
+    <string name="solina_pinch_previews">جمع کردن برای دیدن صفحه‌ها</string>
+    <string name="solina_pinch_previews_description">با جمع کردن دو انگشت روی صفحه‌ی خانه، پیش‌نمایش صفحه‌ها باز می‌شود.</string>
+    <string name="solina_drop_haptics">لرزش هنگام رها کردن</string>
+    <string name="solina_drop_haptics_description">یک لرزش کوتاه وقتی آیکنی را رها می‌کنید. تابع کلید انیمیشن‌هاست.</string>
+    <string name="solina_select_title">انتخاب آیکن‌ها</string>
+    <string name="solina_select_next">بعدی</string>
+    <string name="solina_select_nothing">این صفحه آیکنی برای انتخاب ندارد</string>
+    <string name="solina_select_none_chosen">آیکنی انتخاب نشد</string>
+    <string name="solina_select_chosen">%1$d آیکن انتخاب شد</string>
+    <string name="solina_select_move">انتقال به صفحه‌ی دیگر</string>
+    <string name="solina_select_remove">حذف از صفحه‌ی خانه</string>
+    <string name="solina_select_remove_confirm">%1$d آیکن از صفحه‌ی خانه حذف شود؟</string>
+    <string name="solina_select_no_page">صفحه‌ی دیگری نیست</string>
+    <string name="solina_select_page_full">در آن صفحه جای کافی نیست</string>
 </resources>

@@ -103,7 +103,9 @@ public class WorkspaceTouchListener extends GestureDetector.SimpleOnGestureListe
                     @Override
                     public boolean onScale(ScaleGestureDetector detector) {
                         mPinchScale *= detector.getScaleFactor();
-                        if (!mPinchFired && mPinchScale < 0.75f && canHandleLongPress()) {
+                        if (!mPinchFired && mPinchScale < 0.75f && canHandleLongPress()
+                                && app.lawnchair.preferences.PreferenceManager
+                                        .getInstance(mLauncher).getPinchDesktopPreviews().get()) {
                             mPinchFired = true;
                             // Make the workspace drop the gesture on the next event.
                             mLongPressState = STATE_PENDING_PARENT_INFORM;

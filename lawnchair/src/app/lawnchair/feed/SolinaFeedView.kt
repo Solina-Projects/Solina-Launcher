@@ -306,6 +306,68 @@ class SolinaFeedView(
         refresh()
     }
 
+    // ---- Long-press then drag a card to reorder; lifting without moving opens the menu. ----
+    private var dragCard: SolinaFeedCardView? = null
+    private var dragLastY = 0f
+    private var dragTotal = 0f
+
+    override fun onCardDragStart(card: SolinaFeedCardView) {
+        dragCard = card
+        dragTotal = 0f
+        // The finger is already down on a child; end that gesture for the children.
+        val cancel = MotionEvent.obtain(0, 0, MotionEvent.ACTION_CANCEL, 0f, 0f, 0)
+        super.dispatchTouchEvent(cancel)
+        cancel.recycle()
+        card.animate().scaleX(1.03f).scaleY(1.03f).translationZ(dp(8).toFloat()).setDuration(120).start()
+        parent?.requestDisallowInterceptTouchEvent(true)
+    }
+
+    override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
+        val card = dragCard
+        if (card == null) {
+            lastRawY = ev.rawY
+            return super.dispatchTouchEvent(ev)
+        }
+        when (ev.actionMasked) {
+            MotionEvent.ACTION_MOVE -> {
+                dragTotal += ev.rawY - lastRawY
+                card.translationY = dragTotal
+            }
+
+            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                dragCard = null
+                card.animate().scaleX(1f).scaleY(1f).translationZ(0f).translationY(0f).setDuration(120).start()
+                if (ev.actionMasked == MotionEvent.ACTION_UP) finishDrag(card)
+            }
+        }
+        lastRawY = ev.rawY
+        return true
+    }
+
+    private var lastRawY = 0f
+
+    private fun finishDrag(card: SolinaFeedCardView) {
+        val id = card.cardId ?: return
+        if (abs(dragTotal) < touchSlop) {
+            card.showCardMenu()
+            return
+        }
+        val cards = (0 until container.childCount).mapNotNull { container.getChildAt(it) as? SolinaFeedCardView }
+        val from = cards.indexOf(card)
+        val centre = card.top + card.height / 2f + dragTotal
+        val before = cards.indexOfFirst { centre < it.top + it.height / 2f }
+        // `before` is the card to insert in front of; dragging downwards leaves a gap at `from`.
+        val target = when {
+            before < 0 -> cards.lastIndex
+            before > from -> before - 1
+            else -> before
+        }
+        val steps = target - from
+        if (from < 0 || steps == 0) return
+        repeat(abs(steps)) { SolinaFeedStore.moveCard(context, id, if (steps > 0) 1 else -1) }
+        refresh()
+    }
+
     override fun onCardMove(cardId: String, delta: Int) {
         SolinaFeedStore.moveCard(context, cardId, delta)
         refresh()

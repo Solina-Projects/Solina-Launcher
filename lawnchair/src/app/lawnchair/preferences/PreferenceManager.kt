@@ -125,6 +125,8 @@ class PreferenceManager @Inject constructor(
     val wallpaperScrolling = BoolPref("pref_wallpaperScrolling", true)
     val infiniteScrolling = BoolPref("pref_infiniteScrolling", false)
     val homeMenuTiles = BoolPref("pref_homeMenuTiles", false)
+    val pinchDesktopPreviews = BoolPref("pref_pinchDesktopPreviews", true)
+    val dropHaptics = BoolPref("pref_dropHaptics", true)
     val enableDebugMenu = BoolPref("pref_enableDebugMenu", false)
     val vibrationFeedbackLevel: IntPref = IntPref(
         "pref_vibrationFeedbackLevel",
