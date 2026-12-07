@@ -221,7 +221,8 @@ public class OptionsPopupView<T extends Context & ActivityContext> extends Arrow
             OptionsPopupView::startSettings,
             OptionsPopupView::showDesktopPreviews,
             OptionsPopupView::arrangeHome,
-            OptionsPopupView::selectIcons
+            OptionsPopupView::selectIcons,
+            OptionsPopupView::showPresets
         );
     }
 
@@ -266,6 +267,13 @@ public class OptionsPopupView<T extends Context & ActivityContext> extends Arrow
     private static boolean selectIcons(View view) {
         Launcher launcher = Launcher.getLauncher(view.getContext());
         app.lawnchair.previews.HomeSelect.show(launcher);
+        return true;
+    }
+
+    /** Solina: one-tap looks for the home screen. */
+    private static boolean showPresets(View view) {
+        Launcher launcher = Launcher.getLauncher(view.getContext());
+        app.lawnchair.previews.HomePresets.show(launcher);
         return true;
     }
 

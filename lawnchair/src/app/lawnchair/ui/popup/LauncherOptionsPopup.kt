@@ -25,6 +25,7 @@ object LauncherOptionsPopup {
         LauncherOptionPopupItem("desktop_previews", true),
         LauncherOptionPopupItem("arrange", false),
         LauncherOptionPopupItem("select_icons", false),
+        LauncherOptionPopupItem("presets", false),
         LauncherOptionPopupItem("all_apps", true),
         LauncherOptionPopupItem("home_settings", true),
         LauncherOptionPopupItem("sys_settings", false),
@@ -67,6 +68,7 @@ object LauncherOptionsPopup {
         onShowDesktopPreviews: (View) -> Boolean,
         onArrangeHome: (View) -> Boolean,
         onSelectIcons: (View) -> Boolean,
+        onPresets: (View) -> Boolean,
     ): ArrayList<OptionItem> {
         val prefs2 = getInstance(launcher!!)
         val lockHomeScreen = prefs2.lockHomeScreen.firstCached()
@@ -143,6 +145,13 @@ object LauncherOptionsPopup {
                 LauncherEvent.IGNORE,
                 onSelectIcons,
             ),
+            "presets" to OptionItem(
+                launcher,
+                R.string.solina_presets_title,
+                R.drawable.ic_palette,
+                LauncherEvent.IGNORE,
+                onPresets,
+            ),
             "enterAllApps" to OptionItem(
                 launcher,
                 R.string.all_apps_button_label,
@@ -177,7 +186,7 @@ object LauncherOptionsPopup {
                     // that changes the layout, including setting the default home page.
                     it.identifier != "edit_mode" && it.identifier != "widgets" &&
                         it.identifier != "default_page" && it.identifier != "arrange" &&
-                        it.identifier != "select_icons"
+                        it.identifier != "select_icons" && it.identifier != "presets"
                 } else {
                     true
                 }
@@ -243,6 +252,11 @@ object LauncherOptionsPopup {
             "select_icons" -> LauncherOptionMetadata(
                 label = R.string.solina_select_title,
                 icon = R.drawable.ic_apps,
+            )
+
+            "presets" -> LauncherOptionMetadata(
+                label = R.string.solina_presets_title,
+                icon = R.drawable.ic_palette,
             )
 
             "all_apps" -> LauncherOptionMetadata(

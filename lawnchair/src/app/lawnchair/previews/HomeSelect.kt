@@ -116,9 +116,33 @@ object HomeSelect {
             Toast.makeText(launcher, R.string.solina_select_page_full, Toast.LENGTH_SHORT).show()
             return
         }
+        // Remember where everything was, so the move can be undone.
+        val before = chosen.map { Triple(it.id, it.cellX, it.cellY) }
+        val fromScreen = chosen.first().screenId
         val writer = launcher.modelWriter
         chosen.forEachIndexed { index, item ->
             writer.moveItemInDatabase(item, Favorites.CONTAINER_DESKTOP, screenId, free[index].first, free[index].second)
+        }
+        LauncherAppState.INSTANCE.get(launcher).model.reloadIfActive()
+        AlertDialog.Builder(launcher)
+            .setTitle(R.string.solina_select_moved)
+            .setPositiveButton(android.R.string.ok, null)
+            .setNegativeButton(R.string.solina_arrange_undo) { _, _ -> undoMove(launcher, before, fromScreen) }
+            .show()
+    }
+
+    private fun undoMove(launcher: Launcher, before: List<Triple<Int, Int, Int>>, fromScreen: Int) {
+        // The model reloaded after the move, so find the items again by id.
+        val workspace = launcher.workspace
+        val current = HashMap<Int, ItemInfo>()
+        for (page in 0 until workspace.pageCount) {
+            val children = (workspace.getPageAt(page) as? CellLayout)?.shortcutsAndWidgets ?: continue
+            for (i in 0 until children.childCount) {
+                (children.getChildAt(i).tag as? ItemInfo)?.let { current[it.id] = it }
+            }
+        }
+        before.forEach { (id, x, y) ->
+            current[id]?.let { launcher.modelWriter.moveItemInDatabase(it, Favorites.CONTAINER_DESKTOP, fromScreen, x, y) }
         }
         LauncherAppState.INSTANCE.get(launcher).model.reloadIfActive()
     }

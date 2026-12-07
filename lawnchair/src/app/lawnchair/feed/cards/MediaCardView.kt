@@ -16,15 +16,23 @@
 
 package app.lawnchair.feed.cards
 
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.media.AudioManager
+import android.media.MediaMetadata
+import android.media.session.MediaController
+import android.media.session.MediaSessionManager
+import android.media.session.PlaybackState
+import android.provider.Settings
 import android.util.AttributeSet
 import android.view.KeyEvent
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.core.app.NotificationManagerCompat
 import app.lawnchair.feed.SolinaFeedCardView
 import com.android.launcher3.R
+import com.android.launcher3.notification.NotificationListener
 
 /**
  * Media card: now-playing state plus previous / play-pause / next controls.
@@ -74,18 +82,60 @@ class MediaCardView @JvmOverloads constructor(
         }
     }
 
+    private var controller: MediaController? = null
+    private var accessButton: TextView? = null
+
+    private val hasNotificationAccess: Boolean
+        get() = NotificationManagerCompat.getEnabledListenerPackages(context).contains(context.packageName)
+
     override fun refreshContent() {
+        controller = findController()
+        val current = controller
+        val title = current?.metadata?.getString(MediaMetadata.METADATA_KEY_TITLE)
+        val artist = current?.metadata?.getString(MediaMetadata.METADATA_KEY_ARTIST)
         val audioManager = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
-        statusView.text = context.getString(
-            if (audioManager.isMusicActive) {
-                R.string.solina_feed_media_playing
-            } else {
-                R.string.solina_feed_media_nothing
-            },
-        )
+        statusView.text = when {
+            !title.isNullOrBlank() -> if (artist.isNullOrBlank()) title else "$title — $artist"
+            audioManager.isMusicActive -> context.getString(R.string.solina_feed_media_playing)
+            else -> context.getString(R.string.solina_feed_media_nothing)
+        }
+        // Song names need notification access; offer it once, until it is granted.
+        val showAccess = !hasNotificationAccess
+        if (showAccess && accessButton == null) {
+            accessButton = makeActionButton(context.getString(R.string.solina_feed_media_allow_info)) {
+                context.startActivity(
+                    Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                )
+            }.also { contentLayout.addView(it) }
+        } else if (!showAccess && accessButton != null) {
+            contentLayout.removeView(accessButton)
+            accessButton = null
+        }
+    }
+
+    /** The active player, preferring one that is playing. Null without notification access. */
+    private fun findController(): MediaController? {
+        if (!hasNotificationAccess) return null
+        return try {
+            val manager = context.getSystemService(Context.MEDIA_SESSION_SERVICE) as MediaSessionManager
+            val sessions = manager.getActiveSessions(ComponentName(context, NotificationListener::class.java))
+            sessions.firstOrNull { it.playbackState?.state == PlaybackState.STATE_PLAYING } ?: sessions.firstOrNull()
+        } catch (_: SecurityException) {
+            null
+        }
     }
 
     private fun sendMediaKey(keyCode: Int) {
+        val controls = controller?.transportControls
+        if (controls != null) {
+            when (keyCode) {
+                KeyEvent.KEYCODE_MEDIA_PREVIOUS -> controls.skipToPrevious()
+                KeyEvent.KEYCODE_MEDIA_NEXT -> controls.skipToNext()
+                else -> if (controller?.playbackState?.state == PlaybackState.STATE_PLAYING) controls.pause() else controls.play()
+            }
+            postDelayed({ refreshContent() }, 400)
+            return
+        }
         val audioManager = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
         audioManager.dispatchMediaKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, keyCode))
         audioManager.dispatchMediaKeyEvent(KeyEvent(KeyEvent.ACTION_UP, keyCode))

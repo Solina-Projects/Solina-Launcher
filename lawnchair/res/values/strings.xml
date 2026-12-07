@@ -1669,4 +1669,11 @@
     <string name="solina_select_remove_confirm">Remove %1$d icons from the home screen?</string>
     <string name="solina_select_no_page">There is no other page</string>
     <string name="solina_select_page_full">That page does not have enough free space</string>
+    <string name="solina_feed_media_allow_info">Show song name (needs notification access)</string>
+    <string name="solina_select_moved">Icons moved</string>
+    <string name="solina_presets_title">Home looks</string>
+    <string name="solina_presets_applied">Look applied</string>
+    <string name="solina_preset_minimal">Minimal (no labels)</string>
+    <string name="solina_preset_standard">Standard</string>
+    <string name="solina_preset_large">Large icons with labels</string>
 </resources>

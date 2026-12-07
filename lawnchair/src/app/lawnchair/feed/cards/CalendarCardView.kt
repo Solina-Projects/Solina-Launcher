@@ -19,6 +19,7 @@ package app.lawnchair.feed.cards
 import android.Manifest
 import android.content.ContentUris
 import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.icu.text.SimpleDateFormat
 import android.provider.CalendarContract
@@ -92,8 +93,23 @@ class CalendarCardView @JvmOverloads constructor(
             )
         } else {
             events.take(3).forEach { event ->
-                contentLayout.addView(makeBodyText(event))
+                contentLayout.addView(
+                    makeBodyText(event).apply {
+                        setPadding(0, dp(4), 0, dp(4))
+                        setOnClickListener { openCalendarApp() }
+                    },
+                )
             }
+        }
+    }
+
+    private fun openCalendarApp() {
+        val intent = Intent.makeMainSelectorActivity(Intent.ACTION_MAIN, Intent.CATEGORY_APP_CALENDAR)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        try {
+            context.startActivity(intent)
+        } catch (_: Exception) {
+            // No calendar app installed.
         }
     }
 
