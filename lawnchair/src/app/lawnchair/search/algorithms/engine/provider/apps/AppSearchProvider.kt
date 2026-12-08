@@ -6,6 +6,7 @@ import app.lawnchair.preferences2.firstCached
 import app.lawnchair.search.algorithms.PersianSearch
 import app.lawnchair.search.algorithms.engine.SearchResult
 import app.lawnchair.search.algorithms.filterHiddenApps
+import app.lawnchair.security.AppUsageStore
 import com.android.launcher3.model.AllAppsList
 import com.android.launcher3.model.data.AppInfo
 
@@ -37,7 +38,7 @@ object AppSearchProvider {
         return apps.asSequence()
             .map { it to PersianSearch.score(SearchTextNormalizer.normalize(it.title.toString()), queries, it.targetPackage) }
             .filter { it.second >= 0 }
-            .sortedBy { it.second }
+            .sortedWith(compareBy({ it.second }, { -AppUsageStore.count(it.first.targetPackage) }))
             .map { it.first }
             .filterHiddenApps(query, hiddenApps, hiddenAppsInSearch)
             .take(maxResultsCount)

@@ -103,6 +103,7 @@ private val settingsSearchIndex = listOf(
     SettingsSearchEntry(R.string.drawer_remember_tab_label, AppDrawer, R.string.app_drawer_label),
     SettingsSearchEntry(R.string.drawer_new_tab_label, AppDrawer, R.string.app_drawer_label),
     SettingsSearchEntry(R.string.drawer_sort_label, AppDrawer, R.string.app_drawer_label),
+    SettingsSearchEntry(R.string.drawer_lock_badge_label, AppDrawer, R.string.app_drawer_label),
     SettingsSearchEntry(R.string.drawer_look_glass, AppDrawer, R.string.app_drawer_label),
     SettingsSearchEntry(R.string.drawer_look_minimal, AppDrawer, R.string.app_drawer_label),
     SettingsSearchEntry(R.string.drawer_look_colorful, AppDrawer, R.string.app_drawer_label),

@@ -348,6 +348,8 @@ public abstract class BaseAllAppsAdapter<T extends Context & ActivityContext> ex
                 icon.applyFromApplicationInfo(adapterItem.itemInfo);
                 icon.setOnFocusChangeListener(mIconFocusListener);
                 AllAppsCardStyler.styleAppIconView(icon, mActivityContext);
+                app.lawnchair.allapps.LockBadge.apply(icon, adapterItem.itemInfo == null
+                        ? null : adapterItem.itemInfo.getTargetPackage());
                 if (privateProfileManager != null) {
                     // Set the alpha of the private space icon to 0 upon expanding the header so the
                     // alpha can animate -> 1. This should only be in effect when doing a

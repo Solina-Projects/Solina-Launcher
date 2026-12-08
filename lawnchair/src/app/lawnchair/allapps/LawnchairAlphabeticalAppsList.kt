@@ -12,6 +12,7 @@ import app.lawnchair.data.folder.service.FolderService
 import app.lawnchair.launcher
 import app.lawnchair.preferences.PreferenceManager
 import app.lawnchair.preferences2.PreferenceManager2
+import app.lawnchair.security.AppUsageStore
 import app.lawnchair.util.categorizeAppsWithSystemAndGoogle
 import com.android.launcher3.InvariantDeviceProfile.OnIDPChangeListener
 import com.android.launcher3.R
@@ -350,10 +351,20 @@ class LawnchairAlphabeticalAppsList<T>(
             val remainingApps = validApps.filterNot { app ->
                 prefs.folderApps.get() && app.toComponentKey().toString() in folderedAppKeys
             }
-            position = if (prefs.drawerSortMode.get() == "newest") {
+            val sortMode = prefs.drawerSortMode.get()
+            position = if (sortMode == "newest" || sortMode == "most_used") {
                 // Newest first. The letter scroller only makes sense for A-Z order, so these
                 // rows are added without letter sections.
-                remainingApps.sortedByDescending { rawInstallTime(it.targetPackage) }
+                val ordered = if (sortMode == "most_used") {
+                    AppUsageStore.ensure(context)
+                    remainingApps.sortedWith(
+                        compareByDescending<AppInfo> { AppUsageStore.count(it.targetPackage) }
+                            .thenBy { it.title.toString().lowercase(Locale.ROOT) },
+                    )
+                } else {
+                    remainingApps.sortedByDescending { rawInstallTime(it.targetPackage) }
+                }
+                ordered
                     .forEach { app ->
                         mAdapterItems.add(AdapterItem.asApp(app))
                         position++

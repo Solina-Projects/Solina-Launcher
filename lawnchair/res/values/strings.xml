@@ -1711,4 +1711,7 @@
     <string name="drawer_sort_label">App order</string>
     <string name="drawer_sort_alpha">A to Z</string>
     <string name="drawer_sort_newest">Newest first (no letter scroller)</string>
+    <string name="drawer_sort_most_used">Most used first (no letter scroller)</string>
+    <string name="drawer_lock_badge_label">Lock badge on icons</string>
+    <string name="drawer_lock_badge_summary">Show a small padlock on locked apps</string>
 </resources>

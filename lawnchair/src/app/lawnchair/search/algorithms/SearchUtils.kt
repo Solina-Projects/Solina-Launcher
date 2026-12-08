@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.pm.ShortcutInfo
 import app.lawnchair.launcher
 import app.lawnchair.search.algorithms.engine.provider.apps.SearchTextNormalizer
+import app.lawnchair.security.AppUsageStore
 import app.lawnchair.ui.preferences.components.HiddenAppsInSearch
 import com.android.launcher3.model.data.AppInfo
 import com.android.launcher3.popup.PopupPopulator
@@ -21,7 +22,7 @@ object SearchUtils {
         return apps.asSequence()
             .map { it to PersianSearch.score(SearchTextNormalizer.normalize(it.title.toString()), queries, it.targetPackage) }
             .filter { it.second >= 0 }
-            .sortedBy { it.second }
+            .sortedWith(compareBy({ it.second }, { -AppUsageStore.count(it.first.targetPackage) }))
             .map { it.first }
             .filterHiddenApps(queryTextLower, hiddenApps, hiddenAppsInSearch)
             .take(maxResultsCount)

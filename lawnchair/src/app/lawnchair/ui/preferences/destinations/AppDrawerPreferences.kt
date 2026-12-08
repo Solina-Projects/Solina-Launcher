@@ -179,8 +179,14 @@ fun AppDrawerPreferences(
                 entries = listOf(
                     ListPreferenceEntry("alpha") { stringResource(R.string.drawer_sort_alpha) },
                     ListPreferenceEntry("newest") { stringResource(R.string.drawer_sort_newest) },
+                    ListPreferenceEntry("most_used") { stringResource(R.string.drawer_sort_most_used) },
                 ),
                 label = stringResource(id = R.string.drawer_sort_label),
+            )
+            SwitchPreference(
+                adapter = prefs.drawerLockBadge.getAdapter(),
+                label = stringResource(id = R.string.drawer_lock_badge_label),
+                description = stringResource(id = R.string.drawer_lock_badge_summary),
             )
             SwitchPreference(
                 adapter = prefs.drawerNewTab.getAdapter(),

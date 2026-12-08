@@ -48,6 +48,7 @@ import app.lawnchair.root.RootHelperManager
 import app.lawnchair.root.RootNotAvailableException
 import app.lawnchair.security.AppLockStore
 import app.lawnchair.security.AppUnlockActivity
+import app.lawnchair.security.AppUsageStore
 import app.lawnchair.theme.ThemeProvider
 import app.lawnchair.ui.popup.LauncherOptionsPopup
 import app.lawnchair.ui.popup.LawnchairShortcut
@@ -105,6 +106,9 @@ class SolinaLauncher : QuickstepLauncher() {
         item: ItemInfo?,
     ): RunnableList? {
         val packageName = intent?.component?.packageName ?: intent?.`package` ?: item?.targetComponent?.packageName
+        if (packageName != null && packageName != this.packageName) {
+            AppUsageStore.record(this, packageName)
+        }
         if (packageName != null && AppLockStore.isLocked(this, packageName)) {
             startActivity(
                 Intent(this, AppUnlockActivity::class.java)
