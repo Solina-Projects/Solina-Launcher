@@ -3,11 +3,11 @@ package app.lawnchair.search.algorithms.engine.provider.apps
 import android.content.Context
 import app.lawnchair.preferences2.PreferenceManager2
 import app.lawnchair.preferences2.firstCached
+import app.lawnchair.search.algorithms.PersianSearch
 import app.lawnchair.search.algorithms.engine.SearchResult
 import app.lawnchair.search.algorithms.filterHiddenApps
 import com.android.launcher3.model.AllAppsList
 import com.android.launcher3.model.data.AppInfo
-import com.android.launcher3.search.StringMatcherUtility
 
 object AppSearchProvider {
 
@@ -33,9 +33,12 @@ object AppSearchProvider {
     private fun normalSearch(apps: List<AppInfo>, query: String, maxResultsCount: Int, hiddenApps: Set<String>, hiddenAppsInSearch: String): List<AppInfo> {
         // Do an intersection of the words in the query and each title, and filter out all the
         // apps that don't match all of the words in the query.
-        val matcher = StringMatcherUtility.StringMatcher.getInstance()
+        val queries = PersianSearch.expand(query)
         return apps.asSequence()
-            .filter { StringMatcherUtility.matches(query, SearchTextNormalizer.normalize(it.title.toString()), matcher) }
+            .map { it to PersianSearch.score(SearchTextNormalizer.normalize(it.title.toString()), queries) }
+            .filter { it.second >= 0 }
+            .sortedBy { it.second }
+            .map { it.first }
             .filterHiddenApps(query, hiddenApps, hiddenAppsInSearch)
             .take(maxResultsCount)
             .toList()

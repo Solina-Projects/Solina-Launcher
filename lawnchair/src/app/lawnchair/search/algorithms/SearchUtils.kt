@@ -7,7 +7,6 @@ import app.lawnchair.search.algorithms.engine.provider.apps.SearchTextNormalizer
 import app.lawnchair.ui.preferences.components.HiddenAppsInSearch
 import com.android.launcher3.model.data.AppInfo
 import com.android.launcher3.popup.PopupPopulator
-import com.android.launcher3.search.StringMatcherUtility
 import com.android.launcher3.shortcuts.ShortcutRequest
 import me.xdrop.fuzzywuzzy.FuzzySearch
 import me.xdrop.fuzzywuzzy.algorithms.WeightedRatio
@@ -18,9 +17,12 @@ object SearchUtils {
         // apps that don't match all of the words in the query.
         val queryTextLower = SearchTextNormalizer.normalize(query)
         if (queryTextLower.isEmpty() || maxResultsCount <= 0) return emptyList()
-        val matcher = StringMatcherUtility.StringMatcher.getInstance()
+        val queries = PersianSearch.expand(queryTextLower)
         return apps.asSequence()
-            .filter { StringMatcherUtility.matches(queryTextLower, SearchTextNormalizer.normalize(it.title.toString()), matcher) }
+            .map { it to PersianSearch.score(SearchTextNormalizer.normalize(it.title.toString()), queries) }
+            .filter { it.second >= 0 }
+            .sortedBy { it.second }
+            .map { it.first }
             .filterHiddenApps(queryTextLower, hiddenApps, hiddenAppsInSearch)
             .take(maxResultsCount)
             .toList()

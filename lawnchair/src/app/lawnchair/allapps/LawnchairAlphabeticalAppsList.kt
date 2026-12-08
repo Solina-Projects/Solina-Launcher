@@ -128,7 +128,9 @@ class LawnchairAlphabeticalAppsList<T>(
         if (isWorkOrPrivateSpace(appList)) return super.addAppsWithSections(appList, position)
 
         val validApps = appList.filterNotNull()
-        val categorizedApps = categorizeAppsWithSystemAndGoogle(validApps, context)
+        // Categorizing asks PackageManager about every app, so only do it when a branch below
+        // actually needs the categories.
+        val categorizedApps by lazy { categorizeAppsWithSystemAndGoogle(validApps, context) }
 
         // Resolves one drawer folder to the apps it contains, skipping hidden apps
         // and apps already claimed by an earlier folder (first folder wins).
@@ -168,14 +170,10 @@ class LawnchairAlphabeticalAppsList<T>(
         // Tabs show every visible group — even a 1-app or empty one — while the folder
         // rendering below only folds groups of 2+ apps into a folder icon.
         val tabGroupEntries = mutableListOf<Pair<FolderEntry, List<AppInfo>>>()
-        val tabClaimedKeys = mutableSetOf<String>()
+        // A tab lists every app of its group, so one app can belong to several groups.
         folderList.forEach { folderEntry ->
             if (folderEntry.hide) return@forEach
-            val resolvedApps = resolveFolderApps(folderEntry, tabClaimedKeys)
-            tabGroupEntries.add(folderEntry to resolvedApps)
-            resolvedApps.forEach { app ->
-                tabClaimedKeys.add(app.toComponentKey().toString())
-            }
+            tabGroupEntries.add(folderEntry to resolveFolderApps(folderEntry, emptySet()))
         }
 
         val categoryLookup = linkedMapOf<String, Pair<String, List<AppInfo>>>()
