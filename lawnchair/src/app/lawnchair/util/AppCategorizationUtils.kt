@@ -29,7 +29,9 @@ fun categorizeAppsWithSystemAndGoogle(
 
         when {
             packageName.startsWith("com.google.", ignoreCase = true) -> googleApps.add(app)
+
             intent != null && ApplicationInfoWrapper(context, intent).isSystem() -> systemApps.add(app)
+
             else -> when (persianCategoryOf(packageName, app.title?.toString().orEmpty())) {
                 "Messengers" -> messengerApps.add(app)
                 "Banking" -> bankingApps.add(app)
