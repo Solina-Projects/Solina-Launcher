@@ -101,8 +101,10 @@ class LawnchairLocalSearchAlgorithm(context: Context) : LawnchairSearchAlgorithm
                 val calcResult = CalculatorSearchProvider.search(context, query).firstOrNull()
 
                 nonAppProvidersFlow.collect { nonAppResults ->
-                    val allResults =
+                    val everything =
                         appResults + shortcutResults + (calcResult ?: emptyList()) + nonAppResults + generateActionResults(query)
+                    val scope = PreferenceManager.getInstance(context).searchScope.get()
+                    val allResults = if (scope == "all") everything else everything.filter { it.inScope(scope) }
 
                     val searchTargets = translateToSearchTargets(allResults)
                     setFirstItemQuickLaunch(searchTargets)
@@ -220,6 +222,15 @@ class LawnchairLocalSearchAlgorithm(context: Context) : LawnchairSearchAlgorithm
         return sectionBuilders.flatMap { builder ->
             builder.build(context, factory, results)
         }
+    }
+
+    /** Search scope from the settings: everything, or only one kind of result. */
+    private fun SearchResult.inScope(scope: String): Boolean = when (scope) {
+        "apps" -> this is SearchResult.App || this is SearchResult.Shortcut || this is SearchResult.Action
+        "files" -> this is SearchResult.File || this is SearchResult.Action
+        "contacts" -> this is SearchResult.Contact || this is SearchResult.Sms || this is SearchResult.Action
+        "settings" -> this is SearchResult.Setting || this is SearchResult.Action
+        else -> true
     }
 
     companion object {

@@ -1403,4 +1403,10 @@ Solina Launcher فعالیت‌های شما را زیر نظر نمی‌گیر�
     <string name="drawer_select_no_group">هنوز گروهی نیست. روی یک تب نگه دارید و گروه بسازید.</string>
     <string name="drawer_reveal_show">نمایش برنامه‌های مخفی (با قفل صفحه)</string>
     <string name="drawer_reveal_hide">پنهان کردن دوباره‌ی مخفی‌ها</string>
+    <string name="search_scope_label">جستجو در</string>
+    <string name="search_scope_all">همه‌چیز</string>
+    <string name="search_scope_apps">فقط برنامه‌ها</string>
+    <string name="search_scope_files">فقط فایل‌ها</string>
+    <string name="search_scope_contacts">فقط مخاطبین و پیام‌ها</string>
+    <string name="search_scope_settings">فقط تنظیمات</string>
 </resources>

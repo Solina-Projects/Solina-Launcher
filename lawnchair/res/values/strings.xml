@@ -1733,4 +1733,10 @@
     <string name="drawer_select_no_group">There is no group yet. Long-press a tab to create one.</string>
     <string name="drawer_reveal_show">Show hidden apps (needs your screen lock)</string>
     <string name="drawer_reveal_hide">Hide the hidden apps again</string>
+    <string name="search_scope_label">Search in</string>
+    <string name="search_scope_all">Everything</string>
+    <string name="search_scope_apps">Apps only</string>
+    <string name="search_scope_files">Files only</string>
+    <string name="search_scope_contacts">Contacts and messages only</string>
+    <string name="search_scope_settings">Settings only</string>
 </resources>

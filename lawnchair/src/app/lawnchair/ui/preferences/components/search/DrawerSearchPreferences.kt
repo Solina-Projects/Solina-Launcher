@@ -57,6 +57,17 @@ fun DrawerSearchPreference(
                 adapter = prefs2.autoShowKeyboardInDrawer.getAdapter(),
                 label = stringResource(id = R.string.pref_search_auto_show_keyboard),
             )
+            ListPreference(
+                adapter = prefs.searchScope.getAdapter(),
+                entries = listOf(
+                    ListPreferenceEntry("all") { stringResource(R.string.search_scope_all) },
+                    ListPreferenceEntry("apps") { stringResource(R.string.search_scope_apps) },
+                    ListPreferenceEntry("files") { stringResource(R.string.search_scope_files) },
+                    ListPreferenceEntry("contacts") { stringResource(R.string.search_scope_contacts) },
+                    ListPreferenceEntry("settings") { stringResource(R.string.search_scope_settings) },
+                ),
+                label = stringResource(id = R.string.search_scope_label),
+            )
             SearchProvider(
                 context = context,
             )

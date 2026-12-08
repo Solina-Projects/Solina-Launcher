@@ -135,6 +135,7 @@ private val settingsSearchIndex = listOf(
     SettingsSearchEntry(R.string.search_pref_result_web_title, drawerSearch, R.string.search_bar_label),
     SettingsSearchEntry(R.string.all_apps_search_result_calculator, drawerSearch, R.string.search_bar_label),
     SettingsSearchEntry(R.string.app_search_algorithm, drawerSearch, R.string.search_bar_label),
+    SettingsSearchEntry(R.string.search_scope_label, drawerSearch, R.string.search_bar_label),
     SettingsSearchEntry(R.string.solima_motion_label, Motion, R.string.settings_motion_label),
     SettingsSearchEntry(R.string.app_open_animation_label, Motion, R.string.settings_motion_label),
     SettingsSearchEntry(R.string.animation_speed_label, Motion, R.string.settings_motion_label),
