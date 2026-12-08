@@ -175,6 +175,11 @@ fun AppDrawerPreferences(
                 description = stringResource(id = R.string.drawer_entry_animations_summary),
             )
             SwitchPreference(
+                adapter = prefs.drawerRememberTab.getAdapter(),
+                label = stringResource(id = R.string.drawer_remember_tab_label),
+                description = stringResource(id = R.string.drawer_remember_tab_summary),
+            )
+            SwitchPreference(
                 adapter = prefs.drawerScrollerPop.getAdapter(),
                 label = stringResource(id = R.string.drawer_scroller_pop_label),
                 description = stringResource(id = R.string.drawer_scroller_pop_summary),

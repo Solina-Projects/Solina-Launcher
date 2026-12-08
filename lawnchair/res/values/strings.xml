@@ -1699,4 +1699,7 @@
     <string name="drawer_entry_animations_summary">Icons glide in when you switch tabs</string>
     <string name="drawer_scroller_pop_label">Scroller letter bubble pop</string>
     <string name="drawer_scroller_pop_summary">The letter bubble grows when you drag the scroller</string>
+    <string name="drawer_remember_tab_label">Remember last tab</string>
+    <string name="drawer_remember_tab_summary">The drawer opens on the tab you used last</string>
+    <string name="drawer_tab_empty_hint">%1$s \u2014 empty, long-press the tab to add apps</string>
 </resources>

@@ -1369,4 +1369,7 @@ Solina Launcher فعالیت‌های شما را زیر نظر نمی‌گیر�
     <string name="drawer_entry_animations_summary">هنگام تغییر تب، آیکن‌ها نرم وارد می‌شوند</string>
     <string name="drawer_scroller_pop_label">پرش حباب حرف اسکرولر</string>
     <string name="drawer_scroller_pop_summary">با کشیدن اسکرولر، حباب حرف بزرگ می‌شود</string>
+    <string name="drawer_remember_tab_label">یادآوری آخرین تب</string>
+    <string name="drawer_remember_tab_summary">کشو روی آخرین تب استفاده‌شده باز می‌شود</string>
+    <string name="drawer_tab_empty_hint">%1$s \u2014 خالی است، برای افزودن برنامه روی تب نگه دارید</string>
 </resources>

@@ -104,7 +104,7 @@ object PersianSearch {
     }
 
     /** Lower is better; -1 when [title] matches none of [queries]. */
-    fun score(title: String, queries: List<String>): Int {
+    fun score(title: String, queries: List<String>, packageName: String? = null): Int {
         val matcher = StringMatcherUtility.StringMatcher.getInstance()
         var best = -1
         for (q in queries) {
@@ -116,6 +116,11 @@ object PersianSearch {
                 else -> -1
             }
             if (s >= 0 && (best < 0 || s < best)) best = s
+        }
+        // Last resort: the package name, so "com.zhiliaoapp" or "whatsapp" find the app.
+        if (best < 0 && packageName != null) {
+            val pkg = packageName.lowercase()
+            if (queries.any { it.length >= 3 && ' ' !in it && pkg.contains(it) }) best = 4
         }
         return best
     }

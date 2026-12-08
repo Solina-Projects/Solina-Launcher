@@ -54,7 +54,12 @@ class LawnchairAlphabeticalAppsList<T>(
     private val folderedAppKeys = mutableSetOf<String>()
 
     private val categoryBar by lazy { AllAppsCategoryBar(context) }
-    private var selectedTabId: String = SolinaDrawerTabs.TAB_ALL
+    private var selectedTabId: String = if (prefs.drawerRememberTab.get()) {
+        prefs.drawerLastTab.get().ifEmpty { SolinaDrawerTabs.TAB_ALL }
+            .takeIf { it != SolinaDrawerTabs.TAB_WORK } ?: SolinaDrawerTabs.TAB_ALL
+    } else {
+        SolinaDrawerTabs.TAB_ALL
+    }
     private var currentTabIds: List<String> = listOf(SolinaDrawerTabs.TAB_ALL)
 
     init {
@@ -285,7 +290,12 @@ class LawnchairAlphabeticalAppsList<T>(
 
         if (filteredSelection != null) {
             val (sectionTitle, sectionApps) = filteredSelection
-            mAdapterItems.add(AdapterItem.asCategoryHeader(sectionTitle, sectionApps.size))
+            val headerTitle = if (sectionApps.isEmpty()) {
+                context.getString(R.string.drawer_tab_empty_hint, sectionTitle)
+            } else {
+                sectionTitle
+            }
+            mAdapterItems.add(AdapterItem.asCategoryHeader(headerTitle, sectionApps.size))
             position++
             return super.addAppsWithSections(sectionApps, position)
         }
@@ -345,6 +355,9 @@ class LawnchairAlphabeticalAppsList<T>(
     /** Switches the selected tab from a chip tap. */
     private fun onTabSelected(newTabId: String) {
         if (selectedTabId == newTabId) return
+        if (prefs.drawerRememberTab.get() && newTabId != SolinaDrawerTabs.TAB_WORK) {
+            prefs.drawerLastTab.set(newTabId)
+        }
         val oldIndex = currentTabIds.indexOf(selectedTabId)
         val newIndex = currentTabIds.indexOf(newTabId)
         val direction = if (oldIndex >= 0 && newIndex >= 0) {

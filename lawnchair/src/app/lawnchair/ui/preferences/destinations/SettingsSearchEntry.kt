@@ -100,6 +100,7 @@ private val settingsSearchIndex = listOf(
     SettingsSearchEntry(R.string.hotseat_bottom_space_label, Dock, R.string.dock_label),
     SettingsSearchEntry(R.string.page_indicator_height, Dock, R.string.dock_label),
     SettingsSearchEntry(R.string.drawer_look_heading, AppDrawer, R.string.app_drawer_label),
+    SettingsSearchEntry(R.string.drawer_remember_tab_label, AppDrawer, R.string.app_drawer_label),
     SettingsSearchEntry(R.string.drawer_look_glass, AppDrawer, R.string.app_drawer_label),
     SettingsSearchEntry(R.string.drawer_look_minimal, AppDrawer, R.string.app_drawer_label),
     SettingsSearchEntry(R.string.drawer_look_colorful, AppDrawer, R.string.app_drawer_label),

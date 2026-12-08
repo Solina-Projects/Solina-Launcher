@@ -19,7 +19,7 @@ object SearchUtils {
         if (queryTextLower.isEmpty() || maxResultsCount <= 0) return emptyList()
         val queries = PersianSearch.expand(queryTextLower)
         return apps.asSequence()
-            .map { it to PersianSearch.score(SearchTextNormalizer.normalize(it.title.toString()), queries) }
+            .map { it to PersianSearch.score(SearchTextNormalizer.normalize(it.title.toString()), queries, it.targetPackage) }
             .filter { it.second >= 0 }
             .sortedBy { it.second }
             .map { it.first }

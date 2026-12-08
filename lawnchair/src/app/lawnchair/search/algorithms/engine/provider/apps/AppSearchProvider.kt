@@ -35,7 +35,7 @@ object AppSearchProvider {
         // apps that don't match all of the words in the query.
         val queries = PersianSearch.expand(query)
         return apps.asSequence()
-            .map { it to PersianSearch.score(SearchTextNormalizer.normalize(it.title.toString()), queries) }
+            .map { it to PersianSearch.score(SearchTextNormalizer.normalize(it.title.toString()), queries, it.targetPackage) }
             .filter { it.second >= 0 }
             .sortedBy { it.second }
             .map { it.first }
