@@ -1378,4 +1378,7 @@ Solina Launcher فعالیت‌های شما را زیر نظر نمی‌گیر�
     <string name="smart_category_messengers">پیام‌رسان‌ها</string>
     <string name="smart_category_banking">بانک و پرداخت</string>
     <string name="smart_category_transport">حمل‌ونقل و نقشه</string>
+    <string name="drawer_sort_label">ترتیب برنامه‌ها</string>
+    <string name="drawer_sort_alpha">الفبایی</string>
+    <string name="drawer_sort_newest">تازه‌ترین اول (بدون اسکرولر حرفی)</string>
 </resources>

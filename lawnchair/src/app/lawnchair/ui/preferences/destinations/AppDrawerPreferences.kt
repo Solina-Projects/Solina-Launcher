@@ -174,6 +174,14 @@ fun AppDrawerPreferences(
                 label = stringResource(id = R.string.drawer_entry_animations_label),
                 description = stringResource(id = R.string.drawer_entry_animations_summary),
             )
+            ListPreference(
+                adapter = prefs.drawerSortMode.getAdapter(),
+                entries = listOf(
+                    ListPreferenceEntry("alpha") { stringResource(R.string.drawer_sort_alpha) },
+                    ListPreferenceEntry("newest") { stringResource(R.string.drawer_sort_newest) },
+                ),
+                label = stringResource(id = R.string.drawer_sort_label),
+            )
             SwitchPreference(
                 adapter = prefs.drawerNewTab.getAdapter(),
                 label = stringResource(id = R.string.drawer_new_tab_label),

@@ -350,7 +350,18 @@ class LawnchairAlphabeticalAppsList<T>(
             val remainingApps = validApps.filterNot { app ->
                 prefs.folderApps.get() && app.toComponentKey().toString() in folderedAppKeys
             }
-            position = super.addAppsWithSections(remainingApps, position)
+            position = if (prefs.drawerSortMode.get() == "newest") {
+                // Newest first. The letter scroller only makes sense for A-Z order, so these
+                // rows are added without letter sections.
+                remainingApps.sortedByDescending { rawInstallTime(it.targetPackage) }
+                    .forEach { app ->
+                        mAdapterItems.add(AdapterItem.asApp(app))
+                        position++
+                    }
+                position
+            } else {
+                super.addAppsWithSections(remainingApps, position)
+            }
         }
 
         return position
@@ -422,6 +433,18 @@ class LawnchairAlphabeticalAppsList<T>(
     }
 
     private val installTimes = HashMap<String, Long>()
+    private val rawInstallTimes = HashMap<String, Long>()
+
+    private fun rawInstallTime(pkg: String?): Long {
+        if (pkg == null) return 0L
+        return rawInstallTimes.getOrPut(pkg) {
+            try {
+                context.packageManager.getPackageInfo(pkg, 0).firstInstallTime
+            } catch (e: Exception) {
+                0L
+            }
+        }
+    }
 
     /** Apps installed in the last week (not system apps), newest first. */
     private fun recentlyInstalled(apps: List<AppInfo>): List<AppInfo> {

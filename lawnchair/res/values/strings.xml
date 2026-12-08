@@ -1708,4 +1708,7 @@
     <string name="smart_category_messengers">Messengers</string>
     <string name="smart_category_banking">Banking and payment</string>
     <string name="smart_category_transport">Transport and maps</string>
+    <string name="drawer_sort_label">App order</string>
+    <string name="drawer_sort_alpha">A to Z</string>
+    <string name="drawer_sort_newest">Newest first (no letter scroller)</string>
 </resources>
