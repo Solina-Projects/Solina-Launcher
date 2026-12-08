@@ -13,6 +13,7 @@ import app.lawnchair.launcher
 import app.lawnchair.preferences.PreferenceManager
 import app.lawnchair.preferences2.PreferenceManager2
 import app.lawnchair.security.AppUsageStore
+import app.lawnchair.security.HiddenReveal
 import app.lawnchair.util.categorizeAppsWithSystemAndGoogle
 import com.android.launcher3.InvariantDeviceProfile.OnIDPChangeListener
 import com.android.launcher3.R
@@ -75,10 +76,12 @@ class LawnchairAlphabeticalAppsList<T>(
             Log.w(TAG, "Failed to initialize hidden apps", t)
         }
         observeFolders()
+        HiddenReveal.onChanged = Runnable { onAppsUpdated() }
     }
 
     override fun onDestroy(owner: LifecycleOwner) {
         context.launcher.deviceProfile.inv.removeOnChangeListener(this)
+        HiddenReveal.onChanged = null
     }
 
     /**
@@ -109,7 +112,7 @@ class LawnchairAlphabeticalAppsList<T>(
         mItemFilter = Predicate { info ->
             require(info is AppInfo) { "`info` must be an instance of `AppInfo`." }
             val componentKey = info.toComponentKey().toString()
-            (itemFilter?.test(info) != false) && componentKey !in hiddenApps
+            (itemFilter?.test(info) != false) && (componentKey !in hiddenApps || HiddenReveal.active())
         }
         onAppsUpdated()
     }
@@ -146,7 +149,7 @@ class LawnchairAlphabeticalAppsList<T>(
         ): List<AppInfo> {
             return folderEntry.itemComponentKeys
                 .asSequence()
-                .filterNot { it in hiddenApps || it in claimedKeys }
+                .filterNot { (it in hiddenApps && !HiddenReveal.active()) || it in claimedKeys }
                 .distinct()
                 .mapNotNull { keyString ->
                     val componentKey = ComponentKey.fromString(keyString)
@@ -205,6 +208,14 @@ class LawnchairAlphabeticalAppsList<T>(
                         count = apps.size,
                     ),
                 )
+            }
+            if (prefs.drawerUnusedTab.get()) {
+                val unused = unusedApps(validApps)
+                if (unused.isNotEmpty()) {
+                    val title = context.getString(R.string.drawer_tab_unused)
+                    categoryLookup[TAB_UNUSED] = title to unused
+                    chips.add(DrawerCategoryChip(id = TAB_UNUSED, title = title, count = unused.size))
+                }
             }
             if (prefs.drawerNewTab.get()) {
                 val newApps = recentlyInstalled(validApps)
@@ -477,6 +488,38 @@ class LawnchairAlphabeticalAppsList<T>(
         }.sortedByDescending { it.second }.map { it.first }
     }
 
+    /** Visible personal apps, for the multi-select dialog. */
+    fun selectableApps(): List<AppInfo> {
+        val me = android.os.Process.myUserHandle()
+        return appsStore.apps
+            .filter { it.user == me && it.toComponentKey().toString() !in hiddenApps }
+            .sortedBy { it.title?.toString()?.lowercase(Locale.ROOT).orEmpty() }
+    }
+
+    /** User drawer groups, for "add to group". */
+    fun groups(): List<FolderEntry> = folderList.toList()
+
+    /** Rebuilds the list, for example after apps got locked. */
+    fun refresh() = onAppsUpdated()
+
+    /** Apps not opened from the launcher for three weeks (shown once counting has run that long). */
+    private fun unusedApps(apps: List<AppInfo>): List<AppInfo> {
+        AppUsageStore.ensure(context)
+        if (AppUsageStore.trackedForMs() < UNUSED_WINDOW_MS) return emptyList()
+        val limit = System.currentTimeMillis() - UNUSED_WINDOW_MS
+        return apps.filter { app ->
+            val pkg = app.targetPackage ?: return@filter false
+            AppUsageStore.lastOpened(pkg) < limit && rawInstallTime(pkg) in 1 until limit && !isSystemPackage(pkg)
+        }.sortedBy { rawInstallTime(it.targetPackage) }
+    }
+
+    private fun isSystemPackage(pkg: String): Boolean = try {
+        val info = context.packageManager.getApplicationInfo(pkg, 0)
+        info.flags and android.content.pm.ApplicationInfo.FLAG_SYSTEM != 0
+    } catch (e: Exception) {
+        true
+    }
+
     /** Title of a drawer group, for the tab long-press dialogs. */
     fun groupTitle(groupId: Int): String? = folderList.firstOrNull { it.id == groupId }?.title
 
@@ -496,6 +539,8 @@ class LawnchairAlphabeticalAppsList<T>(
 
     private companion object {
         const val TAB_NEW = "cat:__new__"
+        const val TAB_UNUSED = "cat:__unused__"
+        const val UNUSED_WINDOW_MS = 21L * 24 * 60 * 60 * 1000
         const val NEW_APP_WINDOW_MS = 7L * 24 * 60 * 60 * 1000
     }
 }

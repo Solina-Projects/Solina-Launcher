@@ -189,6 +189,11 @@ fun AppDrawerPreferences(
                 description = stringResource(id = R.string.drawer_lock_badge_summary),
             )
             SwitchPreference(
+                adapter = prefs.drawerUnusedTab.getAdapter(),
+                label = stringResource(id = R.string.drawer_unused_tab_label),
+                description = stringResource(id = R.string.drawer_unused_tab_summary),
+            )
+            SwitchPreference(
                 adapter = prefs.drawerNewTab.getAdapter(),
                 label = stringResource(id = R.string.drawer_new_tab_label),
                 description = stringResource(id = R.string.drawer_new_tab_summary),

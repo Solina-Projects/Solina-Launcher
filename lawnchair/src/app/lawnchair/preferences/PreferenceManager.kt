@@ -256,6 +256,7 @@ class PreferenceManager @Inject constructor(
     val drawerScrollerPop = BoolPref("pref_drawerScrollerPop", true)
     val drawerRememberTab = BoolPref("pref_drawerRememberTab", false)
     val drawerNewTab = BoolPref("pref_drawerNewTab", true, recreate)
+    val drawerUnusedTab = BoolPref("pref_drawerUnusedTab", false, recreate)
     val drawerSortMode = StringPref("pref_drawerSortMode", "alpha", recreate)
     val drawerLockBadge = BoolPref("pref_drawerLockBadge", true, recreate)
     val drawerLastTab = StringPref("pref_drawerLastTab", "")

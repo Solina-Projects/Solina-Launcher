@@ -162,7 +162,12 @@ class AppUnlockActivity : ComponentActivity() {
     }
 
     private fun unlockAndLaunchTarget() {
-        targetIntent?.let { startActivity(it) }
+        val target = targetIntent
+        if (target?.action == HiddenReveal.ACTION_REVEAL_HIDDEN) {
+            HiddenReveal.grant()
+        } else {
+            target?.let { startActivity(it) }
+        }
         finish()
     }
 

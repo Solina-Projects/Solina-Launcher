@@ -1384,4 +1384,23 @@ Solina Launcher فعالیت‌های شما را زیر نظر نمی‌گیر�
     <string name="drawer_sort_most_used">پراستفاده‌ترین اول (بدون اسکرولر حرفی)</string>
     <string name="drawer_lock_badge_label">نشان قفل روی آیکن</string>
     <string name="drawer_lock_badge_summary">روی برنامه‌های قفل‌شده یک قفل کوچک نشان می‌دهد</string>
+    <string name="drawer_tab_unused">بی‌استفاده</string>
+    <string name="drawer_unused_tab_label">تب برنامه‌های بی‌استفاده</string>
+    <string name="drawer_unused_tab_summary">برنامه‌هایی که ۳ هفته از لانچر باز نشده‌اند. بعد از ۳ هفته شمارش ظاهر می‌شود.</string>
+    <string name="drawer_select_title">انتخاب چندتایی برنامه‌ها</string>
+    <string name="drawer_select_next">بعدی</string>
+    <string name="drawer_select_nothing">برنامه‌ای برای انتخاب نیست</string>
+    <string name="drawer_select_none_chosen">چیزی انتخاب نشده</string>
+    <string name="drawer_select_chosen">%1$d برنامه انتخاب شد</string>
+    <string name="drawer_select_hide">مخفی کردن</string>
+    <string name="drawer_select_lock">قفل کردن</string>
+    <string name="drawer_select_unlock">برداشتن قفل</string>
+    <string name="drawer_select_group">افزودن به یک گروه</string>
+    <string name="drawer_select_uninstall">حذف نصب</string>
+    <string name="drawer_select_uninstall_confirm">%1$d برنامه حذف شود؟ اندروید برای هرکدام تأیید می‌خواهد.</string>
+    <string name="drawer_select_hidden_done">%1$d برنامه مخفی شد</string>
+    <string name="drawer_select_done">برای %1$d برنامه انجام شد</string>
+    <string name="drawer_select_no_group">هنوز گروهی نیست. روی یک تب نگه دارید و گروه بسازید.</string>
+    <string name="drawer_reveal_show">نمایش برنامه‌های مخفی (با قفل صفحه)</string>
+    <string name="drawer_reveal_hide">پنهان کردن دوباره‌ی مخفی‌ها</string>
 </resources>

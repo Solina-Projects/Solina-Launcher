@@ -2,6 +2,7 @@ package app.lawnchair.allapps
 
 import android.app.AlertDialog
 import android.content.Context
+import android.content.Intent
 import android.text.InputType
 import android.view.GestureDetector
 import android.view.MotionEvent
@@ -16,6 +17,8 @@ import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.RecyclerView
 import app.lawnchair.data.folder.service.FolderService
 import app.lawnchair.launcher
+import app.lawnchair.security.AppUnlockActivity
+import app.lawnchair.security.HiddenReveal
 import app.lawnchair.ui.preferences.PreferenceActivity
 import app.lawnchair.ui.preferences.navigation.AppDrawerAppListToFolder
 import app.lawnchair.ui.preferences.navigation.AppDrawerFolder
@@ -162,6 +165,8 @@ object SolinaDrawerTabs {
     private const val MENU_MANAGE_GROUP_APPS = 3
     private const val MENU_DELETE_GROUP = 4
     private const val MENU_MANAGE_GROUPS = 5
+    private const val MENU_SELECT = 6
+    private const val MENU_REVEAL = 7
 
     /**
      * Long-press menu for a tab. Group tabs offer rename / manage apps / delete;
@@ -182,6 +187,13 @@ object SolinaDrawerTabs {
             popup.menu.add(0, MENU_NEW_GROUP, 0, R.string.drawer_tab_new_group)
             popup.menu.add(0, MENU_MANAGE_GROUPS, 1, R.string.drawer_tab_manage_groups)
         }
+        popup.menu.add(0, MENU_SELECT, 10, R.string.drawer_select_title)
+        popup.menu.add(
+            0,
+            MENU_REVEAL,
+            11,
+            if (HiddenReveal.active()) R.string.drawer_reveal_hide else R.string.drawer_reveal_show,
+        )
         popup.setOnMenuItemClickListener { item ->
             when (item.itemId) {
                 MENU_NEW_GROUP -> {
@@ -206,6 +218,26 @@ object SolinaDrawerTabs {
 
                 MENU_MANAGE_GROUPS -> {
                     openManageGroups(context)
+                    true
+                }
+
+                MENU_SELECT -> {
+                    DrawerSelect.show(context, list)
+                    true
+                }
+
+                MENU_REVEAL -> {
+                    if (HiddenReveal.active()) {
+                        HiddenReveal.end()
+                    } else {
+                        context.startActivity(
+                            Intent(context, AppUnlockActivity::class.java)
+                                .putExtra(
+                                    AppUnlockActivity.EXTRA_TARGET_INTENT,
+                                    Intent(HiddenReveal.ACTION_REVEAL_HIDDEN),
+                                ),
+                        )
+                    }
                     true
                 }
 

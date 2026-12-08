@@ -1714,4 +1714,23 @@
     <string name="drawer_sort_most_used">Most used first (no letter scroller)</string>
     <string name="drawer_lock_badge_label">Lock badge on icons</string>
     <string name="drawer_lock_badge_summary">Show a small padlock on locked apps</string>
+    <string name="drawer_tab_unused">Unused</string>
+    <string name="drawer_unused_tab_label">Unused apps tab</string>
+    <string name="drawer_unused_tab_summary">Apps not opened from the launcher for 3 weeks. Appears after the launcher has counted for 3 weeks.</string>
+    <string name="drawer_select_title">Select apps</string>
+    <string name="drawer_select_next">Next</string>
+    <string name="drawer_select_nothing">There are no apps to select</string>
+    <string name="drawer_select_none_chosen">Nothing is selected</string>
+    <string name="drawer_select_chosen">%1$d apps selected</string>
+    <string name="drawer_select_hide">Hide</string>
+    <string name="drawer_select_lock">Lock</string>
+    <string name="drawer_select_unlock">Remove lock</string>
+    <string name="drawer_select_group">Add to a group</string>
+    <string name="drawer_select_uninstall">Uninstall</string>
+    <string name="drawer_select_uninstall_confirm">Uninstall %1$d apps? Android asks you to confirm each one.</string>
+    <string name="drawer_select_hidden_done">%1$d apps hidden</string>
+    <string name="drawer_select_done">Done for %1$d apps</string>
+    <string name="drawer_select_no_group">There is no group yet. Long-press a tab to create one.</string>
+    <string name="drawer_reveal_show">Show hidden apps (needs your screen lock)</string>
+    <string name="drawer_reveal_hide">Hide the hidden apps again</string>
 </resources>
