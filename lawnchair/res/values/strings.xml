@@ -1702,4 +1702,10 @@
     <string name="drawer_remember_tab_label">Remember last tab</string>
     <string name="drawer_remember_tab_summary">The drawer opens on the tab you used last</string>
     <string name="drawer_tab_empty_hint">%1$s \u2014 empty, long-press the tab to add apps</string>
+    <string name="drawer_tab_new">New</string>
+    <string name="drawer_new_tab_label">New apps tab</string>
+    <string name="drawer_new_tab_summary">A tab with apps installed in the last 7 days</string>
+    <string name="smart_category_messengers">Messengers</string>
+    <string name="smart_category_banking">Banking and payment</string>
+    <string name="smart_category_transport">Transport and maps</string>
 </resources>

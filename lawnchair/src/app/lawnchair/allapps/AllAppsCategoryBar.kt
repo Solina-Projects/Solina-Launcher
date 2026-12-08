@@ -725,6 +725,12 @@ object AllAppsCardStyler {
 
             "tools", "utilities" -> context.getString(R.string.smart_category_tools)
 
+            "messengers" -> context.getString(R.string.smart_category_messengers)
+
+            "banking" -> context.getString(R.string.smart_category_banking)
+
+            "transport" -> context.getString(R.string.smart_category_transport)
+
             else -> rawTitle
         }
     }

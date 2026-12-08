@@ -1372,4 +1372,10 @@ Solina Launcher فعالیت‌های شما را زیر نظر نمی‌گیر�
     <string name="drawer_remember_tab_label">یادآوری آخرین تب</string>
     <string name="drawer_remember_tab_summary">کشو روی آخرین تب استفاده‌شده باز می‌شود</string>
     <string name="drawer_tab_empty_hint">%1$s \u2014 خالی است، برای افزودن برنامه روی تب نگه دارید</string>
+    <string name="drawer_tab_new">تازه‌ها</string>
+    <string name="drawer_new_tab_label">تب برنامه‌های تازه</string>
+    <string name="drawer_new_tab_summary">برنامه‌هایی که در ۷ روز اخیر نصب شده‌اند</string>
+    <string name="smart_category_messengers">پیام‌رسان‌ها</string>
+    <string name="smart_category_banking">بانک و پرداخت</string>
+    <string name="smart_category_transport">حمل‌ونقل و نقشه</string>
 </resources>

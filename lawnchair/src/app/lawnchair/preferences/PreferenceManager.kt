@@ -255,6 +255,7 @@ class PreferenceManager @Inject constructor(
     val drawerEntryAnimations = BoolPref("pref_drawerEntryAnimations", true)
     val drawerScrollerPop = BoolPref("pref_drawerScrollerPop", true)
     val drawerRememberTab = BoolPref("pref_drawerRememberTab", false)
+    val drawerNewTab = BoolPref("pref_drawerNewTab", true, recreate)
     val drawerLastTab = StringPref("pref_drawerLastTab", "")
 
     // Solina motion: master switch for the d3motion-inspired animations

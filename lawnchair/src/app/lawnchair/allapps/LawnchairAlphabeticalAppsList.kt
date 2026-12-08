@@ -205,6 +205,14 @@ class LawnchairAlphabeticalAppsList<T>(
                     ),
                 )
             }
+            if (prefs.drawerNewTab.get()) {
+                val newApps = recentlyInstalled(validApps)
+                if (newApps.isNotEmpty()) {
+                    val title = context.getString(R.string.drawer_tab_new)
+                    categoryLookup[TAB_NEW] = title to newApps
+                    chips.add(DrawerCategoryChip(id = TAB_NEW, title = title, count = newApps.size))
+                }
+            }
             categorizedApps.forEach { (category, apps) ->
                 if (apps.isNotEmpty()) {
                     val chipId = "cat:$category"
@@ -413,6 +421,28 @@ class LawnchairAlphabeticalAppsList<T>(
         }
     }
 
+    private val installTimes = HashMap<String, Long>()
+
+    /** Apps installed in the last week (not system apps), newest first. */
+    private fun recentlyInstalled(apps: List<AppInfo>): List<AppInfo> {
+        val limit = System.currentTimeMillis() - NEW_APP_WINDOW_MS
+        val pm = context.packageManager
+        return apps.mapNotNull { app ->
+            val pkg = app.targetPackage ?: return@mapNotNull null
+            val time = installTimes.getOrPut(pkg) {
+                try {
+                    val info = pm.getPackageInfo(pkg, 0)
+                    val isSystem = (info.applicationInfo?.flags ?: 0) and
+                        android.content.pm.ApplicationInfo.FLAG_SYSTEM != 0
+                    if (isSystem) 0L else info.firstInstallTime
+                } catch (e: Exception) {
+                    0L
+                }
+            }
+            if (time >= limit) app to time else null
+        }.sortedByDescending { it.second }.map { it.first }
+    }
+
     /** Title of a drawer group, for the tab long-press dialogs. */
     fun groupTitle(groupId: Int): String? = folderList.firstOrNull { it.id == groupId }?.title
 
@@ -428,5 +458,10 @@ class LawnchairAlphabeticalAppsList<T>(
         if (direction == 0) return
         val recyclerView = categoryBar.parent as? RecyclerView ?: return
         SolinaDrawerTabs.animateTabSwitch(recyclerView, direction, prefs.solimaMotion.get())
+    }
+
+    private companion object {
+        const val TAB_NEW = "cat:__new__"
+        const val NEW_APP_WINDOW_MS = 7L * 24 * 60 * 60 * 1000
     }
 }

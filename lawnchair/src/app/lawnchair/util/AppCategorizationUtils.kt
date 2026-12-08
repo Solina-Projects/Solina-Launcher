@@ -19,6 +19,9 @@ fun categorizeAppsWithSystemAndGoogle(
     val systemApps = mutableListOf<AppInfo>()
     val googleApps = mutableListOf<AppInfo>()
     val otherApps = mutableListOf<AppInfo>()
+    val messengerApps = mutableListOf<AppInfo>()
+    val bankingApps = mutableListOf<AppInfo>()
+    val transportApps = mutableListOf<AppInfo>()
 
     apps.forEach { app ->
         val packageName = app.targetPackage ?: return@forEach
@@ -27,7 +30,12 @@ fun categorizeAppsWithSystemAndGoogle(
         when {
             packageName.startsWith("com.google.", ignoreCase = true) -> googleApps.add(app)
             intent != null && ApplicationInfoWrapper(context, intent).isSystem() -> systemApps.add(app)
-            else -> otherApps.add(app)
+            else -> when (persianCategoryOf(packageName, app.title?.toString().orEmpty())) {
+                "Messengers" -> messengerApps.add(app)
+                "Banking" -> bankingApps.add(app)
+                "Transport" -> transportApps.add(app)
+                else -> otherApps.add(app)
+            }
         }
     }
 
@@ -46,6 +54,9 @@ fun categorizeAppsWithSystemAndGoogle(
 
     addCategory("System Apps", systemApps)
     addCategory("Google Apps", googleApps)
+    addCategory("Messengers", messengerApps)
+    addCategory("Banking", bankingApps)
+    addCategory("Transport", transportApps)
 
     // Flowerpot category order is made deterministic so Drawer positions do not jump between
     // refreshes when the underlying map implementation changes.
@@ -54,4 +65,31 @@ fun categorizeAppsWithSystemAndGoogle(
         .forEach { (name, categoryApps) -> addCategory(name, categoryApps) }
 
     return result
+}
+
+private val messengerWords = listOf(
+    "telegram", "whatsapp", "eitaa", "ir.nasim", "rubika", "soroush", "viber", "signal", "messenger",
+    "ایتا", "بله", "روبیکا", "سروش", "تلگرام", "واتساپ", "واتس اپ",
+)
+private val bankingWords = listOf(
+    "bank", "mellat", "tejarat", "saderat", "sepah", "pasargad", "parsian", "refah", "keshavarzi",
+    "sibapp", "digipay", "asanpardakht", "sadad", "mobillet", "ayandeh", "bsi.", "ir.bmi",
+    "بانک", "پرداخت", "کیف پول", "آپ", "سپ",
+)
+private val transportWords = listOf(
+    "snapp", "tapsi", "neshan", "balad", "waze", "carpino", "taxi", "uber",
+    "اسنپ", "تپسی", "نشان", "بلد", "تاکسی", "نقشه",
+)
+
+/** Small built-in table so common Iranian apps are not lost in "Other". */
+private fun persianCategoryOf(packageName: String, title: String): String? {
+    val pkg = packageName.lowercase(Locale.ROOT)
+    val name = title.lowercase(Locale.ROOT)
+    fun hit(words: List<String>) = words.any { it in pkg || it in name }
+    return when {
+        hit(messengerWords) -> "Messengers"
+        hit(bankingWords) -> "Banking"
+        hit(transportWords) -> "Transport"
+        else -> null
+    }
 }
