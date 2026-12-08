@@ -104,7 +104,7 @@ class SolinaLauncher : QuickstepLauncher() {
         intent: Intent?,
         item: ItemInfo?,
     ): RunnableList? {
-        val packageName = intent?.component?.packageName ?: intent?.`package`
+        val packageName = intent?.component?.packageName ?: intent?.`package` ?: item?.targetComponent?.packageName
         if (packageName != null && AppLockStore.isLocked(this, packageName)) {
             startActivity(
                 Intent(this, AppUnlockActivity::class.java)
