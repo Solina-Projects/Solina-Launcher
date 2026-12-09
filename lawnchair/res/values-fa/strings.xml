@@ -674,6 +674,7 @@
     <string name="dock_rows">ردیف‌های داک</string>
     <string name="dock_row_spacing">فاصله میان ردیف‌های داک</string>
     <string name="dock_pages">صفحات داک</string>
+    <string name="dock_pages_vertical_note">در داک عمودی (حالت افقی یا داک کناری) فقط یک صفحه نمایش داده می‌شود.</string>
     <string name="state_folded">%1$s (تا‌شده)</string>
     <string name="state_unfolded">%1$s (بازشده)</string>
     <string name="folded_label">تا‌شده</string>

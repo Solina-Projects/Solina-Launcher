@@ -908,6 +908,7 @@
     <string name="dock_rows">Dock rows</string>
     <string name="dock_row_spacing">Spacing between dock rows</string>
     <string name="dock_pages">Dock pages</string>
+    <string name="dock_pages_vertical_note">In a vertical dock (landscape or side dock) only one page is shown.</string>
     <string name="state_folded">%1$s (folded)</string>
     <string name="state_unfolded">%1$s (unfolded)</string>
     <string name="folded_label">Folded</string>
