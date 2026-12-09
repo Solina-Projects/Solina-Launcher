@@ -1384,6 +1384,7 @@ Solina Launcher فعالیت‌های شما را زیر نظر نمی‌گیر�
     <string name="drawer_sort_alpha">الفبایی</string>
     <string name="drawer_sort_newest">تازه‌ترین اول (بدون اسکرولر حرفی)</string>
     <string name="drawer_sort_most_used">پراستفاده‌ترین اول (بدون اسکرولر حرفی)</string>
+    <string name="drawer_sort_color">بر اساس رنگ آیکن (رنگین‌کمان، بدون اسکرولر حرفی)</string>
     <string name="drawer_lock_badge_label">نشان قفل روی آیکن</string>
     <string name="drawer_lock_badge_summary">روی برنامه‌های قفل‌شده یک قفل کوچک نشان می‌دهد</string>
     <string name="drawer_tab_unused">بی‌استفاده</string>

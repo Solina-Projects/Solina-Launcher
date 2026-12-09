@@ -180,6 +180,7 @@ fun AppDrawerPreferences(
                     ListPreferenceEntry("alpha") { stringResource(R.string.drawer_sort_alpha) },
                     ListPreferenceEntry("newest") { stringResource(R.string.drawer_sort_newest) },
                     ListPreferenceEntry("most_used") { stringResource(R.string.drawer_sort_most_used) },
+                    ListPreferenceEntry("color") { stringResource(R.string.drawer_sort_color) },
                 ),
                 label = stringResource(id = R.string.drawer_sort_label),
             )

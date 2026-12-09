@@ -363,10 +363,16 @@ class LawnchairAlphabeticalAppsList<T>(
                 prefs.folderApps.get() && app.toComponentKey().toString() in folderedAppKeys
             }
             val sortMode = prefs.drawerSortMode.get()
-            position = if (sortMode == "newest" || sortMode == "most_used") {
+            position = if (sortMode == "newest" || sortMode == "most_used" || sortMode == "color") {
                 // Newest first. The letter scroller only makes sense for A-Z order, so these
                 // rows are added without letter sections.
-                val ordered = if (sortMode == "most_used") {
+                val ordered = if (sortMode == "color") {
+                    remainingApps.sortedWith(
+                        compareBy<AppInfo> { colorBucket(it.bitmap.color) }
+                            .thenBy { colorHue(it.bitmap.color) }
+                            .thenBy { it.title.toString().lowercase(Locale.ROOT) },
+                    )
+                } else if (sortMode == "most_used") {
                     AppUsageStore.ensure(context)
                     remainingApps.sortedWith(
                         compareByDescending<AppInfo> { AppUsageStore.count(it.targetPackage) }
@@ -387,6 +393,19 @@ class LawnchairAlphabeticalAppsList<T>(
         }
 
         return position
+    }
+
+    /** Grays/near-black/near-white go last so the colorful icons form a clean rainbow. */
+    private fun colorBucket(color: Int): Int {
+        val hsv = FloatArray(3)
+        android.graphics.Color.colorToHSV(color, hsv)
+        return if (hsv[1] < 0.15f || hsv[2] < 0.15f) 1 else 0
+    }
+
+    private fun colorHue(color: Int): Float {
+        val hsv = FloatArray(3)
+        android.graphics.Color.colorToHSV(color, hsv)
+        return if (colorBucket(color) == 0) hsv[0] else hsv[2]
     }
 
     override fun onIdpChanged(modelPropertiesChanged: Boolean) {
