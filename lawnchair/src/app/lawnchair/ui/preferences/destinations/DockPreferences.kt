@@ -454,12 +454,7 @@ fun GridSettings(prefs: PreferenceManager, prefs2: PreferenceManager2) {
             step = 1,
             valueRange = 1..5,
         )
-        Text(
-            text = stringResource(id = R.string.dock_pages_vertical_note),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
-        )
+        DockPagesNote()
         SliderPreference(
             adapter = prefs2.hotseatBottomFactor.getAdapter(),
             label = stringResource(id = R.string.hotseat_bottom_space_label),
@@ -550,4 +545,14 @@ fun ColumnScope.DockPreferencesPreview(modifier: Modifier = Modifier) {
             }
         }
     }
+}
+
+@Composable
+private fun DockPagesNote(modifier: Modifier = Modifier) {
+    Text(
+        text = stringResource(id = R.string.dock_pages_vertical_note),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+    )
 }
