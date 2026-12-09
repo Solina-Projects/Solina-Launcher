@@ -208,6 +208,17 @@ fun HotseatBackgroundSettings(prefs: PreferenceManager, prefs2: PreferenceManage
                         borderWidthAdapter.onChange(3)
                     }
 
+                    "minimal_flat" -> {
+                        cornerRadiusAdapter.onChange(28f)
+                        alphaAdapter.onChange(55)
+                        insetLeftAdapter.onChange(16)
+                        insetRightAdapter.onChange(16)
+                        insetTopAdapter.onChange(6)
+                        insetBottomAdapter.onChange(6)
+                        glossySheenAdapter.onChange(false)
+                        glassBorderAdapter.onChange(false)
+                    }
+
                     "full_width" -> {
                         cornerRadiusAdapter.onChange(0f)
                         alphaAdapter.onChange(85)
@@ -318,6 +329,7 @@ private fun DockStylePresetBar(
         "floating_glass" to stringResource(id = R.string.hotseat_preset_floating_glass),
         "modern_capsule" to stringResource(id = R.string.hotseat_preset_modern_capsule),
         "neon_card" to stringResource(id = R.string.hotseat_preset_neon_card),
+        "minimal_flat" to stringResource(id = R.string.hotseat_preset_minimal_flat),
         "full_width" to stringResource(id = R.string.hotseat_preset_full_width),
     )
     Column(

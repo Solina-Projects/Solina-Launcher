@@ -917,6 +917,7 @@ Solina Launcher فعالیت‌های شما را زیر نظر نمی‌گیر�
     <string name="hotseat_preset_modern_capsule">کپسول مدرن</string>
     <string name="hotseat_preset_neon_card">کارت درخشان</string>
     <string name="hotseat_preset_full_width">تمام‌عرض</string>
+    <string name="hotseat_preset_minimal_flat">مینیمال تخت</string>
     <string name="hotseat_bg_glossy_sheen">گرادیان و بازتاب شیشه‌ای سه‌بعدی</string>
     <string name="hotseat_bg_glossy_sheen_summary">اعمال جلوه بازتاب نور در لبه بالایی و عمق شیشه‌ای در پس‌زمینه داک</string>
     <string name="hotseat_bg_glass_border">حاشیه شیشه‌ای درخشان داک</string>

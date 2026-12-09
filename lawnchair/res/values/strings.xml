@@ -1277,6 +1277,7 @@
     <string name="hotseat_preset_modern_capsule">Modern Capsule</string>
     <string name="hotseat_preset_neon_card">Luminous Card</string>
     <string name="hotseat_preset_full_width">Full Width</string>
+    <string name="hotseat_preset_minimal_flat">Minimal Flat</string>
     <string name="hotseat_bg_glossy_sheen">3D glossy glass gradient</string>
     <string name="hotseat_bg_glossy_sheen_summary">Add a subtle top reflection and depth gradient to the dock background</string>
     <string name="hotseat_bg_glass_border">Luminous glass border</string>
