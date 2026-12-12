@@ -140,6 +140,7 @@ fun HomeLayoutSettings(
                 }
                 Switch(
                     checked = deskLayout.state.value,
+                    enabled = !isLoading,
                     onCheckedChange = { newValue ->
                         isLoading = true
                         loadingMessage = ""
