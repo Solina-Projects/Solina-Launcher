@@ -165,7 +165,7 @@ public class PredictionRowView<T extends Context & ActivityContext>
         float density = getResources().getDisplayMetrics().density;
         // Keep the suggestion header compact so it does not create a large fixed gap
         // between the floating search bar and the first suggestion row.
-        mDividerHeight = Math.round(18 * density);
+        mDividerHeight = Math.round(26 * density);
         boolean atBottom = "bottom".equals(
                 PreferenceCacheExtensionsKt.firstCached(prefs2.getSuggestionPosition()));
         mAtBottom = atBottom;
@@ -664,8 +664,9 @@ public class PredictionRowView<T extends Context & ActivityContext>
     }
 
     /**
-     * One shared separator design used for every section break of the drawer: fading lines, a
-     * small diamond at each end and a rounded, tinted label pill (with an optional chevron).
+     * Minimal section label for the suggested-apps and all-apps sections.
+     * The label remains centered and keeps the existing section navigation behavior,
+     * without the decorative pill, side lines, diamonds, or chevron.
      */
     private static final class SectionDivider extends View {
         static final int NO_ARROW = 0;
@@ -673,112 +674,26 @@ public class PredictionRowView<T extends Context & ActivityContext>
         static final int ARROW_UP = 2;
 
         private final Paint mPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-        private final Path mPath = new Path();
-        private final RectF mRect = new RectF();
         private final String mText;
-        private final int mArrow;
-        private final float mDensity;
-        private final int mAccent;
         private final int mTextColor;
 
         SectionDivider(Context context, String text, int arrow) {
             super(context);
             mText = text;
-            mArrow = arrow;
-            mDensity = context.getResources().getDisplayMetrics().density;
-            mAccent = context.getColor(R.color.materialColorPrimary);
             mTextColor = context.getColor(R.color.materialColorOnSurface);
             setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
-            mPaint.setTextSize(12 * context.getResources().getDisplayMetrics().scaledDensity);
+            mPaint.setColor(mTextColor);
+            mPaint.setTextSize(14.4f * context.getResources().getDisplayMetrics().scaledDensity);
             mPaint.setFakeBoldText(true);
         }
 
         @Override
         protected void onDraw(Canvas canvas) {
-            float w = getWidth();
-            float h = getHeight();
-            float cy = h / 2f;
-            float d = mDensity;
-            float textW = mPaint.measureText(mText);
-            float arrowW = mArrow == NO_ARROW ? 0 : 14 * d;
-            float padH = 14 * d;
-            float pillW = textW + arrowW + padH * 2;
-            float pillH = 22 * d;
-            float left = (w - pillW) / 2f;
-            float right = left + pillW;
-            float gap = 8 * d;
-            float margin = 16 * d;
-
-            // Fading lines on both sides of the pill.
-            mPaint.setStyle(Paint.Style.STROKE);
-            mPaint.setStrokeWidth(Math.max(1f, 1.5f * d));
-            mPaint.setStrokeCap(Paint.Cap.ROUND);
-            mPaint.setShader(new LinearGradient(margin, 0, left - gap, 0,
-                    Color.TRANSPARENT, mAccent, Shader.TileMode.CLAMP));
-            canvas.drawLine(margin + 10 * d, cy, left - gap, cy, mPaint);
-            mPaint.setShader(new LinearGradient(right + gap, 0, w - margin, 0,
-                    mAccent, Color.TRANSPARENT, Shader.TileMode.CLAMP));
-            canvas.drawLine(right + gap, cy, w - margin - 10 * d, cy, mPaint);
-            mPaint.setShader(null);
-
-            // Diamonds beside the pill.
-            mPaint.setStyle(Paint.Style.FILL);
-            mPaint.setColor(mAccent);
-            drawDiamond(canvas, left - gap, cy, 3 * d);
-            drawDiamond(canvas, right + gap, cy, 3 * d);
-
-            // Pill with a soft tint and a thin accent outline.
-            mRect.set(left, cy - pillH / 2f, right, cy + pillH / 2f);
-            mPaint.setColor(mAccent);
-            mPaint.setAlpha(36);
-            canvas.drawRoundRect(mRect, pillH / 2f, pillH / 2f, mPaint);
-            mPaint.setStyle(Paint.Style.STROKE);
-            mPaint.setStrokeWidth(d);
-            mPaint.setColor(mAccent);
-            mPaint.setAlpha(150);
-            canvas.drawRoundRect(mRect, pillH / 2f, pillH / 2f, mPaint);
-
-            // Label.
-            mPaint.setStyle(Paint.Style.FILL);
-            mPaint.setColor(mTextColor);
-            mPaint.setAlpha(230);
-            float textX = left + padH;
+            super.onDraw(canvas);
             Paint.FontMetrics fm = mPaint.getFontMetrics();
-            canvas.drawText(mText, textX, cy - (fm.ascent + fm.descent) / 2f, mPaint);
-
-            // Chevron pointing toward the app list.
-            if (mArrow != NO_ARROW) {
-                float ax = textX + textW + 7 * d;
-                float s = 3.5f * d;
-                mPaint.setStyle(Paint.Style.STROKE);
-                mPaint.setStrokeWidth(1.6f * d);
-                mPaint.setStrokeCap(Paint.Cap.ROUND);
-                mPaint.setStrokeJoin(Paint.Join.ROUND);
-                mPaint.setColor(mAccent);
-                mPaint.setAlpha(255);
-                mPath.reset();
-                if (mArrow == ARROW_UP) {
-                    mPath.moveTo(ax - s, cy + s / 2f);
-                    mPath.lineTo(ax, cy - s / 2f);
-                    mPath.lineTo(ax + s, cy + s / 2f);
-                } else {
-                    mPath.moveTo(ax - s, cy - s / 2f);
-                    mPath.lineTo(ax, cy + s / 2f);
-                    mPath.lineTo(ax + s, cy - s / 2f);
-                }
-                canvas.drawPath(mPath, mPaint);
-            }
-            mPaint.setAlpha(255);
-        }
-
-        private void drawDiamond(Canvas canvas, float cx, float cy, float r) {
-            mPath.reset();
-            mPath.moveTo(cx, cy - r);
-            mPath.lineTo(cx + r, cy);
-            mPath.lineTo(cx, cy + r);
-            mPath.lineTo(cx - r, cy);
-            mPath.close();
-            canvas.drawPath(mPath, mPaint);
+            float baseline = getHeight() / 2f - (fm.ascent + fm.descent) / 2f;
+            float textX = (getWidth() - mPaint.measureText(mText)) / 2f;
+            canvas.drawText(mText, textX, baseline, mPaint);
         }
     }
 }
