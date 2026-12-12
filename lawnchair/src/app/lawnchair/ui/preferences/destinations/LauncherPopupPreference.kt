@@ -43,6 +43,7 @@ import app.lawnchair.ui.popup.toOptionOrderString
 import app.lawnchair.ui.preferences.LocalIsExpandedScreen
 import app.lawnchair.ui.preferences.LocalNavController
 import app.lawnchair.ui.preferences.components.NavigationActionPreference
+import app.lawnchair.ui.preferences.components.HomeLayoutSettings
 import app.lawnchair.ui.preferences.components.controls.ClickablePreference
 import app.lawnchair.ui.preferences.components.layout.PreferenceGroup
 import app.lawnchair.ui.preferences.components.layout.PreferenceGroupHeading
@@ -92,6 +93,9 @@ fun LauncherPopupPreference(
         modifier = modifier,
     ) {
         Column {
+            HomeLayoutSettings(
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+            )
             PreferenceGroupHeading(stringResource(R.string.preview_label))
             LauncherPopupPreview(
                 optionsList = optionsList,
