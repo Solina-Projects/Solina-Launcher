@@ -2,6 +2,7 @@
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -17,6 +18,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -29,6 +31,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -37,7 +40,6 @@ import app.lawnchair.gestures.config.GestureHandlerConfig
 import app.lawnchair.preferences.getAdapter
 import app.lawnchair.preferences.preferenceManager
 import app.lawnchair.preferences2.preferenceManager2
-import app.lawnchair.ui.preferences.components.controls.SwitchPreferenceWithPreview
 import app.lawnchair.util.BackHandler
 import com.android.launcher3.R
 import kotlinx.coroutines.Dispatchers
@@ -108,55 +110,92 @@ fun HomeLayoutSettings(
         )
     }
 
-    SwitchPreferenceWithPreview(
-        label = stringResource(R.string.layout),
-        checked = deskLayout.state.value,
-        onCheckedChange = { newValue ->
-            isLoading = true
-            loadingMessage = ""
-            if (newValue) {
-                coroutineScope.launch {
-                    prefs2.swipeUpGestureHandler.set(GestureHandlerConfig.NoOp)
-                    prefs2.deckLayout.set(true)
-                    addNewAppToHome.onChange(true)
-                    withContext(Dispatchers.IO) {
-                        deckManager.enableLawndeck { message ->
-                            // Update on main thread using coroutine scope
-                            coroutineScope.launch(Dispatchers.Main) {
-                                loadingMessage = message
+    Surface(
+        modifier = modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(28.dp),
+        color = MaterialTheme.colorScheme.surfaceContainer,
+        tonalElevation = 2.dp,
+    ) {
+        Column(
+            modifier = Modifier.padding(20.dp),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                Column(modifier = Modifier.weight(1f).padding(end = 16.dp)) {
+                    Text(
+                        text = stringResource(R.string.home_lawn_deck_label_beta),
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                    Spacer(modifier = Modifier.height(6.dp))
+                    Text(
+                        text = stringResource(R.string.home_lawn_deck_description),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                Switch(
+                    checked = deskLayout.state.value,
+                    onCheckedChange = { newValue ->
+                        isLoading = true
+                        loadingMessage = ""
+                        if (newValue) {
+                            coroutineScope.launch {
+                                prefs2.swipeUpGestureHandler.set(GestureHandlerConfig.NoOp)
+                                prefs2.deckLayout.set(true)
+                                addNewAppToHome.onChange(true)
+                                withContext(Dispatchers.IO) {
+                                    deckManager.enableLawndeck { message ->
+                                        coroutineScope.launch(Dispatchers.Main) {
+                                            loadingMessage = message
+                                        }
+                                    }
+                                }
+                                isLoading = false
+                                loadingMessage = ""
+                            }
+                        } else {
+                            coroutineScope.launch {
+                                prefs2.swipeUpGestureHandler.set(GestureHandlerConfig.OpenAppDrawer)
+                                prefs2.deckLayout.set(false)
+                                withContext(Dispatchers.IO) {
+                                    deckManager.disableLawndeck()
+                                }
+                                isLoading = false
+                                loadingMessage = ""
                             }
                         }
-                    }
-                    isLoading = false
-                    loadingMessage = ""
-                }
-            } else {
-                coroutineScope.launch {
-                    prefs2.swipeUpGestureHandler.set(GestureHandlerConfig.OpenAppDrawer)
-                    prefs2.deckLayout.set(false)
-                    withContext(Dispatchers.IO) {
-                        deckManager.disableLawndeck()
-                    }
-                    isLoading = false
-                    loadingMessage = ""
+                    },
+                )
+            }
+            Spacer(modifier = Modifier.height(18.dp))
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(20.dp),
+                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
+            ) {
+                Column(
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
+                ) {
+                    Text(
+                        text = if (deskLayout.state.value) stringResource(R.string.home_lawn_deck_label) else stringResource(R.string.feed_default),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Spacer(modifier = Modifier.height(10.dp))
+                    PreviewLayout(
+                        topQsb = !deskLayout.state.value,
+                        loading = isLoading,
+                        modifier = Modifier.fillMaxWidth().height(92.dp),
+                    )
                 }
             }
-        },
-        disabledLabel = stringResource(R.string.feed_default),
-        disabledContent = {
-            PreviewLayout(
-                loading = isLoading,
-            )
-        },
-        enabledLabel = stringResource(R.string.home_lawn_deck_label_beta),
-        enabledContent = {
-            PreviewLayout(
-                topQsb = false,
-                loading = isLoading,
-            )
-        },
-        modifier = modifier,
-    )
+        }
+    }
 }
 
 @Composable
