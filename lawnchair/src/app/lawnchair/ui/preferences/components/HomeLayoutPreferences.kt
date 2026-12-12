@@ -126,14 +126,14 @@ fun HomeLayoutSettings(
             ) {
                 Column(modifier = Modifier.weight(1f).padding(end = 16.dp)) {
                     Text(
-                        text = stringResource(R.string.home_lawn_deck_label_beta),
+                        text = stringResource(R.string.home_screen_tile_menu),
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.SemiBold,
                         color = MaterialTheme.colorScheme.onSurface,
                     )
                     Spacer(modifier = Modifier.height(6.dp))
                     Text(
-                        text = stringResource(R.string.home_lawn_deck_description),
+                        text = stringResource(R.string.home_screen_tile_menu_description),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
