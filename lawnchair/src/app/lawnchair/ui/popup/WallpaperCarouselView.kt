@@ -1,7 +1,6 @@
 package app.lawnchair.ui.popup
 
 import android.animation.ValueAnimator
-import android.annotation.SuppressLint
 import android.app.WallpaperManager
 import android.content.Context
 import android.graphics.Bitmap
@@ -52,7 +51,6 @@ class WallpaperCarouselView @JvmOverloads constructor(
         gravity = Gravity.CENTER_VERTICAL
     }
     private var currentItemIndex = 0
-    private var displayedWallpapers: List<Wallpaper> = emptyList()
     private val selectedItemWidth = dp(136)
     private val itemWidth = dp(76)
     private val itemMargin = dp(8)
@@ -60,18 +58,17 @@ class WallpaperCarouselView @JvmOverloads constructor(
         setIcon(R.drawable.ic_tick)
         setBackgroundWithRadius(Themes.getColorAccent(context), 100F)
     }
-    private val loadingView = ProgressBar(context).apply { isIndeterminate = true }
     private val viewScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
     init {
         isHorizontalScrollBarEnabled = false
         overScrollMode = OVER_SCROLL_NEVER
         clipToPadding = false
+        visibility = GONE
         addView(
             track,
             LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.MATCH_PARENT),
         )
-        addView(loadingView)
         observeWallpapers()
     }
 
@@ -80,23 +77,19 @@ class WallpaperCarouselView @JvmOverloads constructor(
     private fun observeWallpapers() {
         viewModel.wallpapers.observeOnce(context as LifecycleOwner) { wallpapers ->
             visibility = if (wallpapers.isEmpty()) GONE else VISIBLE
-            loadingView.visibility = if (wallpapers.isEmpty()) GONE else VISIBLE
             if (wallpapers.isNotEmpty()) displayWallpapers(wallpapers)
         }
     }
 
     private fun displayWallpapers(wallpapers: List<Wallpaper>) {
-        displayedWallpapers = wallpapers
         track.removeAllViews()
         wallpapers.forEachIndexed { index, wallpaper ->
             val cardView = createCardView(index, wallpaper)
             track.addView(cardView)
             loadWallpaperImage(wallpaper, cardView, index == currentItemIndex)
         }
-        loadingView.visibility = GONE
     }
 
-    @SuppressLint("ClickableViewAccessibility")
     private fun createCardView(index: Int, wallpaper: Wallpaper): CardView {
         return CardView(context).apply {
             radius = Themes.getDialogCornerRadius(context) / 2
@@ -217,10 +210,7 @@ class WallpaperCarouselView @JvmOverloads constructor(
             }
             if (i == currentItemIndex) {
                 addIconFrameToCenter(cardView)
-                smoothScrollTo(
-                    (cardView.left - dp(16)).coerceAtLeast(0),
-                    0,
-                )
+                smoothScrollTo((cardView.left - dp(16)).coerceAtLeast(0), 0)
             }
         }
     }
