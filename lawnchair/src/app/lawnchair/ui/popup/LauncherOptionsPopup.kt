@@ -28,6 +28,13 @@ object LauncherOptionsPopup {
         LauncherOptionPopupItem("default_page", false),
     )
 
+    fun isWallpaperCarouselEnabled(launcher: Launcher): Boolean {
+        return getInstance(launcher)
+            .launcherPopupOrder.firstCached()
+            .toLauncherOptions()
+            .any { it.identifier == "carousel" && it.isEnabled }
+    }
+
     suspend fun restoreMissingPopupOptions(
         launcher: Launcher,
     ) {

@@ -190,6 +190,13 @@ public class OptionsPopupView<T extends Context & ActivityContext> extends Arrow
         popup.mTargetRect = targetRect;
         popup.setShouldAddArrow(shouldAddArrow);
 
+        View wallpaperContainer = popup.findViewById(R.id.wallpaper_container);
+        if (wallpaperContainer != null
+                && !LauncherOptionsPopup.INSTANCE.isWallpaperCarouselEnabled(
+                        Launcher.getLauncher(popup.getContext()))) {
+            wallpaperContainer.setVisibility(View.GONE);
+        }
+
         for (OptionItem item : items) {
             DeepShortcutView view = popup.inflateAndAdd(R.layout.system_shortcut, popup);
             if (width > 0) {

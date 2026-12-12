@@ -749,6 +749,8 @@
 
     <string name="home_lawn_deck_label">Deck</string>
     <string name="home_lawn_deck_label_beta">Deck (Beta)</string>
+    <string name="home_screen_tile_menu">Tile menu</string>
+    <string name="home_screen_tile_menu_description">Show the home screen long-press menu as large tiles in a bottom sheet.</string>
     <string name="home_lawn_deck_description">Effortlessly access your apps with Deck, a drawerless experience designed for simplicity and seamless organization</string>
 
     <string name="auto_add_shortcuts_label">Add new apps to home screen</string>

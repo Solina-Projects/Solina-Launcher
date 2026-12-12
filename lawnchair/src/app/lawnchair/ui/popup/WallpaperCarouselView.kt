@@ -1,7 +1,6 @@
 package app.lawnchair.ui.popup
 
 import android.animation.ValueAnimator
-import android.annotation.SuppressLint
 import android.app.WallpaperManager
 import android.content.Context
 import android.graphics.Bitmap
@@ -11,6 +10,7 @@ import android.util.Log
 import android.view.Gravity
 import android.view.ViewGroup
 import android.widget.FrameLayout
+import android.widget.HorizontalScrollView
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ProgressBar
@@ -33,93 +33,86 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
+/**
+ * A horizontally scrollable wallpaper picker embedded in the home long-press menu.
+ * The selected preview is wider; tapping another preview selects it, and tapping the
+ * selected preview applies it as the system wallpaper.
+ */
 class WallpaperCarouselView @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null,
     defStyleAttr: Int = 0,
-) : LinearLayout(context, attrs, defStyleAttr) {
+) : HorizontalScrollView(context, attrs, defStyleAttr) {
 
     private val launcher = context.launcher
     private val viewModel = WallpaperViewModel(launcher.application)
-    private val deviceProfile = launcher.deviceProfile
+    private val track = LinearLayout(context).apply {
+        orientation = LinearLayout.HORIZONTAL
+        gravity = Gravity.CENTER_VERTICAL
+    }
     private var currentItemIndex = 0
+    private val selectedItemWidth = dp(136)
+    private val itemWidth = dp(76)
+    private val itemMargin = dp(8)
     private val iconFrame = IconFrame(context).apply {
         setIcon(R.drawable.ic_tick)
         setBackgroundWithRadius(Themes.getColorAccent(context), 100F)
     }
-    private val loadingView = ProgressBar(context).apply { isIndeterminate = true }
     private val viewScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
     init {
-        orientation = HORIZONTAL
-        addView(loadingView)
+        isHorizontalScrollBarEnabled = false
+        overScrollMode = OVER_SCROLL_NEVER
+        clipToPadding = false
+        visibility = GONE
+        addView(
+            track,
+            LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.MATCH_PARENT),
+        )
         observeWallpapers()
     }
+
+    private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
 
     private fun observeWallpapers() {
         viewModel.wallpapers.observeOnce(context as LifecycleOwner) { wallpapers ->
             visibility = if (wallpapers.isEmpty()) GONE else VISIBLE
-            loadingView.visibility = if (wallpapers.isEmpty()) GONE else VISIBLE
             if (wallpapers.isNotEmpty()) displayWallpapers(wallpapers)
         }
     }
 
     private fun displayWallpapers(wallpapers: List<Wallpaper>) {
-        removeAllViews()
-        val totalWidth = calculateTotalWidth()
-        val firstItemWidth = totalWidth * 0.4
-        val itemWidth = calculateItemWidth(totalWidth, wallpapers.size, firstItemWidth)
-        val margin = (totalWidth * 0.03).toInt()
-
+        track.removeAllViews()
         wallpapers.forEachIndexed { index, wallpaper ->
-            val cardView = createCardView(index, firstItemWidth, itemWidth, margin, wallpaper)
-            addView(cardView)
+            val cardView = createCardView(index, wallpaper)
+            track.addView(cardView)
             loadWallpaperImage(wallpaper, cardView, index == currentItemIndex)
         }
-        loadingView.visibility = GONE
     }
 
-    private fun calculateTotalWidth(): Int {
-        return width.takeIf { it > 0 }
-            ?: (deviceProfile.deviceProperties.widthPx * if (deviceProfile.deviceProperties.isLandscape || deviceProfile.deviceProperties.isPhone) 0.5 else 0.8).toInt()
-    }
-
-    private fun calculateItemWidth(totalWidth: Int, itemCount: Int, firstItemWidth: Double): Double {
-        val remainingWidth = totalWidth - firstItemWidth
-        val marginBetweenItems = totalWidth * 0.03
-        return (remainingWidth - (marginBetweenItems * (itemCount - 1))) / (itemCount - 1)
-    }
-
-    @SuppressLint("ClickableViewAccessibility")
-    private fun createCardView(
-        index: Int,
-        firstItemWidth: Double,
-        itemWidth: Double,
-        margin: Int,
-        wallpaper: Wallpaper,
-    ): CardView {
+    private fun createCardView(index: Int, wallpaper: Wallpaper): CardView {
         return CardView(context).apply {
             radius = Themes.getDialogCornerRadius(context) / 2
-            layoutParams = LayoutParams(
-                if (index == currentItemIndex) firstItemWidth.toInt() else itemWidth.toInt(),
+            useCompatPadding = false
+            layoutParams = LinearLayout.LayoutParams(
+                if (index == currentItemIndex) selectedItemWidth else itemWidth,
                 LayoutParams.MATCH_PARENT,
-            ).apply { setMargins(if (index > 0) margin else 0, 0, 0, 0) }
-
-            setOnTouchListener { _, _ ->
+            ).apply {
+                if (index > 0) marginStart = itemMargin
+            }
+            setOnClickListener {
                 if (index != currentItemIndex) {
-                    animateWidthTransition(index, firstItemWidth, itemWidth)
+                    animateWidthTransition(index)
                 } else {
                     setWallpaper(wallpaper)
                 }
-                true
             }
         }
     }
 
     private fun loadWallpaperImage(wallpaper: Wallpaper, cardView: CardView, isCurrent: Boolean) {
-        // Read view dimensions on the main thread before decoding off-thread.
-        val reqWidth = cardView.layoutParams?.width ?: 0
-        val reqHeight = height.takeIf { it > 0 } ?: reqWidth
+        val reqWidth = cardView.layoutParams?.width ?: itemWidth
+        val reqHeight = height.takeIf { it > 0 } ?: dp(120)
         viewScope.launch {
             val bitmap = withContext(Dispatchers.IO) {
                 decodeSampledWallpaper(wallpaper.imagePath, reqWidth, reqHeight)
@@ -128,13 +121,9 @@ class WallpaperCarouselView @JvmOverloads constructor(
         }
     }
 
-    /**
-     * Decode the wallpaper roughly at the size it is shown at. Carousel thumbnails are small, so
-     * decoding full-resolution wallpapers (which can be several megabytes each) risks OutOfMemory.
-     */
+    /** Decode thumbnails near their display size to avoid loading full-resolution images. */
     private fun decodeSampledWallpaper(path: String, reqWidth: Int, reqHeight: Int): Bitmap? {
         val file = File(path).takeIf { it.exists() } ?: return null
-        if (reqWidth <= 0) return BitmapFactory.decodeFile(file.path)
         return decodeSampledBitmapFromFile(file.path, reqWidth, reqHeight)
     }
 
@@ -144,7 +133,10 @@ class WallpaperCarouselView @JvmOverloads constructor(
             scaleType = ImageView.ScaleType.CENTER_CROP
             alpha = 0f
         }
-        cardView.addView(imageView)
+        cardView.addView(
+            imageView,
+            FrameLayout.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT),
+        )
         if (bitmap != null) {
             imageView.setImageBitmap(bitmap)
             imageView.animate().alpha(1f).setDuration(200L).withEndAction {
@@ -154,9 +146,8 @@ class WallpaperCarouselView @JvmOverloads constructor(
     }
 
     private fun setWallpaper(wallpaper: Wallpaper) {
-        val currentCardView = getChildAt(currentItemIndex) as CardView
+        val currentCardView = track.getChildAt(currentItemIndex) as? CardView ?: return
         val spinner = createLoadingSpinner()
-
         currentCardView.removeView(iconFrame)
         currentCardView.addView(spinner)
 
@@ -187,7 +178,7 @@ class WallpaperCarouselView @JvmOverloads constructor(
         }
     }
 
-    private fun addIconFrameToCenter(cardView: CardView? = getChildAt(currentItemIndex) as CardView) {
+    private fun addIconFrameToCenter(cardView: CardView? = track.getChildAt(currentItemIndex) as? CardView) {
         (iconFrame.parent as? ViewGroup)?.removeView(iconFrame)
         cardView?.addView(
             iconFrame,
@@ -202,34 +193,24 @@ class WallpaperCarouselView @JvmOverloads constructor(
         viewScope.cancel()
     }
 
-    override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
-        super.onSizeChanged(w, h, oldw, oldh)
-        viewModel.wallpapers.value?.let { displayWallpapers(it) }
-    }
-
-    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
-        super.onMeasure(
-            MeasureSpec.makeMeasureSpec(calculateTotalWidth(), MeasureSpec.EXACTLY),
-            heightMeasureSpec,
-        )
-    }
-
-    private fun animateWidthTransition(newIndex: Int, firstItemWidth: Double, itemWidth: Double) {
+    private fun animateWidthTransition(newIndex: Int) {
         currentItemIndex = newIndex
-        for (i in 0 until childCount) {
-            (getChildAt(i) as? CardView)?.let { cardView ->
-                val targetWidth = if (i == currentItemIndex) firstItemWidth.toInt() else itemWidth.toInt()
-                if (cardView.layoutParams.width != targetWidth) {
-                    ValueAnimator.ofInt(cardView.layoutParams.width, targetWidth).apply {
-                        duration = 300L
-                        addUpdateListener {
-                            cardView.layoutParams.width = it.animatedValue as Int
-                            cardView.requestLayout()
-                        }
-                        start()
+        for (i in 0 until track.childCount) {
+            val cardView = track.getChildAt(i) as? CardView ?: continue
+            val targetWidth = if (i == currentItemIndex) selectedItemWidth else itemWidth
+            if (cardView.layoutParams.width != targetWidth) {
+                ValueAnimator.ofInt(cardView.layoutParams.width, targetWidth).apply {
+                    duration = 220L
+                    addUpdateListener {
+                        cardView.layoutParams.width = it.animatedValue as Int
+                        cardView.requestLayout()
                     }
+                    start()
                 }
-                if (i == currentItemIndex) addIconFrameToCenter(cardView)
+            }
+            if (i == currentItemIndex) {
+                addIconFrameToCenter(cardView)
+                smoothScrollTo((cardView.left - dp(16)).coerceAtLeast(0), 0)
             }
         }
     }
