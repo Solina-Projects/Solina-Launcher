@@ -296,6 +296,15 @@ class PreferenceManager @Inject constructor(
     // turning it off falls back to the global folder style without erasing values.
     val perFolderCustomizationEnabled =
         BoolPref("pref_perFolderCustomizationEnabled", true, recreate)
+
+    // Expandable folder in place (POCO borrow): a folder whose long-press menu has
+    // "Expand in place" on (itemStyle bit 5) opens anchored at its icon over the
+    // live home screen, without dimming or scaling it. Default on, but no folder
+    // expands until the per-folder toggle is used, so opening is unchanged. No
+    // recreate: read when a folder opens and when its menu is built.
+    val expandableFolderEnabled = BoolPref("pref_expandableFolderEnabled", true)
+    val expandableFolderMaxRows = IntPref("pref_expandableFolderMaxRows", 4)
+
     val popupSurfaceStyle = StringPref("pref_popupSurfaceStyle", "glass_card", recreate)
     val popupCornerRadiusDp = IntPref("pref_popupCornerRadiusDp", 24, recreate)
     val popupBgOpacity = IntPref("pref_popupBgOpacity", 100, recreate)

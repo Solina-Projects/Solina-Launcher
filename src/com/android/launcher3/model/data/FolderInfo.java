@@ -89,7 +89,7 @@ public class FolderInfo extends CollectionInfo {
 
     /**
      * Packed per-folder style: bits 0-3 shape index (0 = inherit global shape),
-     * bit 4 glass frame, bit 5 expandable in place (reserved for a later feature).
+     * bit 4 glass frame, bit 5 expandable in place.
      * 0 = inherit everything, which is the pre-existing behaviour.
      */
     public int itemStyle;
@@ -104,6 +104,10 @@ public class FolderInfo extends CollectionInfo {
 
     public boolean hasGlassFrameStyle() {
         return (itemStyle & STYLE_GLASS_FRAME) != 0;
+    }
+
+    public boolean hasExpandableStyle() {
+        return (itemStyle & STYLE_EXPANDABLE) != 0;
     }
 
     public FolderNameInfos suggestedFolderNames;

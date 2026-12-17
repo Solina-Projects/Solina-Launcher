@@ -90,6 +90,7 @@ import com.android.launcher3.DropTarget;
 import com.android.launcher3.ExtendedEditText;
 import com.android.launcher3.Flags;
 import com.android.launcher3.Launcher;
+import com.android.launcher3.LauncherSettings;
 import com.android.launcher3.OnAlarmListener;
 import com.android.launcher3.R;
 import com.android.launcher3.ShortcutAndWidgetContainer;
@@ -138,6 +139,7 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import com.patrykmichalik.opto.core.PreferenceExtensionsKt;
+import app.lawnchair.preferences.PreferenceManager;
 import app.lawnchair.preferences2.PreferenceManager2;
 import app.lawnchair.theme.color.ColorOption;
 import app.lawnchair.theme.color.tokens.ColorTokens;
@@ -270,6 +272,14 @@ public class Folder extends AbstractFloatingView implements ClipPathView, DragSo
 
     private boolean mItemAddedBackToSelfViaIcon = false;
     private boolean mIsEditingName = false;
+
+    // Expandable in place (POCO borrow): true only for the current open session
+    // when this desktop folder has the per-folder expand toggle on. The folder
+    // then grows from its icon over the live workspace (no scrim dim, workspace
+    // scale or wallpaper zoom), anchored at the icon and clamped to the
+    // workspace page area, with rows capped by the max-rows preference.
+    private boolean mExpandInPlace = false;
+    private int mExpandMaxRows = 0;
 
     // Outside-touch deferred close state. Close the folder on ACTION_UP of a
     // confirmed single-finger tap rather than on ACTION_DOWN, so multi-finger
@@ -840,6 +850,9 @@ public class Folder extends AbstractFloatingView implements ClipPathView, DragSo
         mEmptyCellRank = items.size();
         items.add(null);    // Add an empty spot at the end
 
+        // External drags always use the normal opening, so clear any rows cap
+        // left over from an expand-in-place session before paging math.
+        mContent.setMaxRowsOverride(0);
         animateOpen(items, mEmptyCellRank / mContent.itemsPerPage());
     }
 
@@ -863,6 +876,18 @@ public class Folder extends AbstractFloatingView implements ClipPathView, DragSo
         }
         Folder openFolder = getOpen(mActivityContext);
         closeOpenFolder(openFolder);
+
+        mExpandInPlace = shouldExpandInPlace();
+        // Cap rows by the preference and by the folder grid itself, so the
+        // expanded folder (footer included) always fits the workspace area.
+        mExpandMaxRows = mExpandInPlace
+                ? Math.min(
+                        Utilities.boundToRange(
+                                PreferenceManager.getInstance(getContext())
+                                        .getExpandableFolderMaxRows().get(), 2, 5),
+                        Math.max(2, mActivityContext.getDeviceProfile().numFolderRows))
+                : 0;
+        mContent.setMaxRowsOverride(mExpandMaxRows);
 
         mContent.bindItems(items);
         mContent.setCanAnnouncePageDescriptionForFolder(true);
@@ -991,7 +1016,30 @@ public class Folder extends AbstractFloatingView implements ClipPathView, DragSo
         return true;
     }
 
+    /**
+     * Expand in place applies only to desktop folders with the per-folder
+     * toggle on while the global preference allows it. Hotseat and app-drawer
+     * folders, and folders opened by an external drag, keep the normal
+     * opening exactly as before.
+     */
+    private boolean shouldExpandInPlace() {
+        return mInfo != null
+                && mInfo.hasExpandableStyle()
+                && mInfo.container == LauncherSettings.Favorites.CONTAINER_DESKTOP
+                && !mIsExternalDrag
+                && PreferenceManager.getInstance(getContext())
+                        .getExpandableFolderEnabled().get();
+    }
+
     private FolderAnimationCreator getFolderAnimationManager() {
+        if (mExpandInPlace) {
+            // Classic morph from the icon rect to the content size: no scrim
+            // dim, workspace/hotseat scale or wallpaper zoom, so the home
+            // screen stays live around the expanded folder.
+            FolderAnimationManager manager = new FolderAnimationManager(this);
+            manager.setMaxRowsOverride(mExpandMaxRows);
+            return manager;
+        }
         boolean shouldUseSpringMotion = Flags.enableLauncherIconShapes()
                 && Flags.enableExpressiveFolderExpansion();
         if (shouldUseSpringMotion) {
@@ -1117,6 +1165,9 @@ public class Folder extends AbstractFloatingView implements ClipPathView, DragSo
 
     private void closeComplete(boolean wasAnimated) {
         mIsOpen = false;
+        mExpandInPlace = false;
+        mExpandMaxRows = 0;
+        mContent.setMaxRowsOverride(0);
 
         // TODO: Clear all active animations.
         BaseDragLayer parent = (BaseDragLayer) getParent();
@@ -1424,10 +1475,22 @@ public class Folder extends AbstractFloatingView implements ClipPathView, DragSo
         sTempRect.set(mActivityContext.getFolderBoundingBox());
         int left = Utilities.boundToRange(centeredLeft, sTempRect.left, sTempRect.right - width);
         int top = Utilities.boundToRange(centeredTop, sTempRect.top, sTempRect.bottom - height);
-        int[] inOutPosition = new int[]{left, top};
-        mActivityContext.updateOpenFolderPosition(inOutPosition, sTempRect, width, height);
-        left = inOutPosition[0];
-        top = inOutPosition[1];
+        if (mExpandInPlace) {
+            // Stay anchored at the icon, clamped to the workspace page area
+            // only; skip the normal opening's recentering toward the screen
+            // centre. A folder larger than the page area is centred on it.
+            if (width >= sTempRect.width()) {
+                left = sTempRect.left + (sTempRect.width() - width) / 2;
+            }
+            if (height >= sTempRect.height()) {
+                top = sTempRect.top + (sTempRect.height() - height) / 2;
+            }
+        } else {
+            int[] inOutPosition = new int[]{left, top};
+            mActivityContext.updateOpenFolderPosition(inOutPosition, sTempRect, width, height);
+            left = inOutPosition[0];
+            top = inOutPosition[1];
+        }
 
         int folderPivotX = width / 2 + (centeredLeft - left);
         int folderPivotY = height / 2 + (centeredTop - top);

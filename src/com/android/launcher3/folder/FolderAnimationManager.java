@@ -122,6 +122,11 @@ public class FolderAnimationManager implements FolderAnimationCreator {
                 R.interpolator.standard_accelerate_interpolator);
     }
 
+    /** Matches the preview paging to an expand-in-place rows cap; 0 = default. */
+    public void setMaxRowsOverride(int maxRows) {
+        mPreviewVerifier.setMaxRowsOverride(maxRows);
+    }
+
     /**
      * Returns the animator that changes the background color.
      */

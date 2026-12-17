@@ -315,7 +315,7 @@ public class LauncherSettings {
 
         /**
          * Packed per-item style: bits 0-3 shape index (0 = inherit global shape),
-         * bit 4 glass frame, bit 5 expandable (reserved). 0 = inherit everything.
+         * bit 4 glass frame, bit 5 expandable in place. 0 = inherit everything.
          * <p>Type: INTEGER</p>
          */
         public static final String ITEM_STYLE = "itemStyle";

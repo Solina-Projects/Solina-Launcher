@@ -132,6 +132,11 @@ public class FolderPagedView extends PagedView<PageIndicatorDots> implements Cli
         mViewCache = activityContext.getViewCache();
     }
 
+    /** Caps rows per page for expandable-in-place opening; 0 restores the default. */
+    public void setMaxRowsOverride(int maxRows) {
+        mOrganizer.setMaxRowsOverride(maxRows);
+    }
+
     public void setFolder(Folder folder) {
         mFolder = folder;
         mPageIndicator = folder.findViewById(R.id.folder_page_indicator);

@@ -1025,7 +1025,8 @@ public class FolderIcon extends FrameLayout implements FloatingIconViewCompanion
         PreferenceManager prefs = PreferenceManager.getInstance(getContext());
         boolean showSizeMenu = prefs.getLargeFoldersEnabled().get() || isLargeFolder();
         boolean showCustomMenu = prefs.getPerFolderCustomizationEnabled().get();
-        if (!showSizeMenu && !showCustomMenu) {
+        boolean showExpandMenu = prefs.getExpandableFolderEnabled().get();
+        if (!showSizeMenu && !showCustomMenu && !showExpandMenu) {
             return null;
         }
         PreferenceManager2 prefs2 = PreferenceManager2.getInstance(getContext());
@@ -1095,6 +1096,19 @@ public class FolderIcon extends FrameLayout implements FloatingIconViewCompanion
                     StatsLogManager.LauncherEvent.IGNORE,
                     view -> {
                         mInfo.itemStyle ^= FolderInfo.STYLE_GLASS_FRAME;
+                        persistFolderStyle();
+                        return true;
+                    }));
+        }
+        if (showExpandMenu) {
+            String expandLabel = (mInfo.hasExpandableStyle() ? "\u2713 " : "")
+                    + getContext().getString(R.string.folder_expand_in_place);
+            items.add(new OptionsPopupView.OptionItem(
+                    expandLabel,
+                    ContextCompat.getDrawable(getContext(), R.drawable.ic_folder),
+                    StatsLogManager.LauncherEvent.IGNORE,
+                    view -> {
+                        mInfo.itemStyle ^= FolderInfo.STYLE_EXPANDABLE;
                         persistFolderStyle();
                         return true;
                     }));

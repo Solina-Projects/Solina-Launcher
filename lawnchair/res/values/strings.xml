@@ -1356,6 +1356,10 @@
     <string name="folder_color_graphite">Graphite</string>
     <string name="folder_color_light">Light gray</string>
     <string name="folder_color_dark">Dark slate</string>
+    <string name="expandable_folder_label">Expandable folders</string>
+    <string name="expandable_folder_summary">Long-press a folder and turn on Expand in place; it then opens over the home screen without dimming it</string>
+    <string name="expandable_folder_max_rows_label">Maximum rows when expanded</string>
+    <string name="folder_expand_in_place">Expand in place</string>
     <string name="popup_surface_style_label">Popup menu style</string>
     <string name="popup_style_glass_card">Frosted Glass Popup</string>
     <string name="popup_style_elevated_3d">Elevated 3D Popup</string>

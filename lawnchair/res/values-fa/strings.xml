@@ -998,6 +998,10 @@ Solina Launcher فعالیت‌های شما را زیر نظر نمی‌گیر�
     <string name="folder_color_graphite">گرافیتی</string>
     <string name="folder_color_light">خاکستری روشن</string>
     <string name="folder_color_dark">تیره</string>
+    <string name="expandable_folder_label">پوشه‌های بازشونده</string>
+    <string name="expandable_folder_summary">پوشه را نگه دارید و «باز شدن سرجا» را روشن کنید؛ بعد روی صفحه اصلی باز می‌شود بدون اینکه صفحه تیره شود</string>
+    <string name="expandable_folder_max_rows_label">حداکثر ردیف هنگام باز شدن</string>
+    <string name="folder_expand_in_place">باز شدن سرجا</string>
     <string name="popup_surface_style_label">استایل منوی پاپ‌آپ (لمس طولانی)</string>
     <string name="popup_style_glass_card">منوی شیشه‌ای مدرن</string>
     <string name="popup_style_elevated_3d">منوی برجسته سه‌بعدی</string>

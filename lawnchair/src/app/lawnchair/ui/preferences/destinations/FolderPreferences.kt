@@ -199,6 +199,24 @@ fun FolderPreferences(
                 ),
             )
         }
+        val expandableFolderAdapter = prefs.expandableFolderEnabled.getAdapter()
+        PreferenceGroup(heading = stringResource(id = R.string.expandable_folder_label)) {
+            SwitchPreference(
+                adapter = expandableFolderAdapter,
+                label = stringResource(id = R.string.expandable_folder_label),
+                description = stringResource(id = R.string.expandable_folder_summary),
+            )
+            ExpandAndShrink(visible = expandableFolderAdapter.state.value) {
+                SliderPreference(
+                    label = stringResource(
+                        id = R.string.expandable_folder_max_rows_label,
+                    ),
+                    adapter = prefs.expandableFolderMaxRows.getAdapter(),
+                    step = 1,
+                    valueRange = 2..5,
+                )
+            }
+        }
         val largeFoldersAdapter = prefs.largeFoldersEnabled.getAdapter()
         val cornerResizeAdapter = prefs.folderCornerResizeEnabled.getAdapter()
         PreferenceGroup(heading = stringResource(id = R.string.large_folders_label)) {
