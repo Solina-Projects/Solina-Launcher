@@ -99,6 +99,19 @@ fun FolderPreferences(
                 },
             )
         }
+        val glassFrameThemeEntries = remember {
+            listOf(
+                ListPreferenceEntry("auto") {
+                    stringResource(R.string.folder_glass_frame_theme_auto)
+                },
+                ListPreferenceEntry("light") {
+                    stringResource(R.string.folder_glass_frame_theme_light)
+                },
+                ListPreferenceEntry("dark") {
+                    stringResource(R.string.folder_glass_frame_theme_dark)
+                },
+            )
+        }
         val multiSelectBadgeEntries = remember {
             listOf(
                 ListPreferenceEntry("check") {
@@ -145,6 +158,35 @@ fun FolderPreferences(
                 valueRange = 0F..1F,
                 showAsPercentage = true,
             )
+        }
+        val glassFrameAdapter = prefs.folderGlassFrameEnabled.getAdapter()
+        PreferenceGroup(heading = stringResource(id = R.string.folder_glass_frame_label)) {
+            SwitchPreference(
+                adapter = glassFrameAdapter,
+                label = stringResource(id = R.string.folder_glass_frame_label),
+                description = stringResource(id = R.string.folder_glass_frame_summary),
+            )
+            ExpandAndShrink(visible = glassFrameAdapter.state.value) {
+                ListPreference(
+                    adapter = prefs.folderGlassFrameTheme.getAdapter(),
+                    entries = glassFrameThemeEntries,
+                    label = stringResource(id = R.string.folder_glass_frame_theme_label),
+                )
+                SliderPreference(
+                    label = stringResource(id = R.string.folder_glass_frame_width_label),
+                    adapter = prefs.folderGlassFrameWidthDp.getAdapter(),
+                    step = 1,
+                    valueRange = 1..8,
+                    showUnit = "dp",
+                )
+                SliderPreference(
+                    label = stringResource(id = R.string.folder_glass_frame_opacity_label),
+                    adapter = prefs.folderGlassFrameOpacity.getAdapter(),
+                    step = 5,
+                    valueRange = 20..100,
+                    showUnit = "%",
+                )
+            }
         }
         val largeFoldersAdapter = prefs.largeFoldersEnabled.getAdapter()
         val cornerResizeAdapter = prefs.folderCornerResizeEnabled.getAdapter()

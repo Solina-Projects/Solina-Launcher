@@ -1328,6 +1328,14 @@
     <string name="super_icon_show_label_label">Show label on super icons</string>
     <string name="super_icon_show_label_summary">Keep the app name under enlarged icons</string>
     <string name="super_icon_no_space">No space for that icon size here</string>
+    <string name="folder_glass_frame_label">Glass folder frame</string>
+    <string name="folder_glass_frame_summary">Liquid-glass frame around closed folders; the open folder follows the same theme</string>
+    <string name="folder_glass_frame_theme_label">Glass frame theme</string>
+    <string name="folder_glass_frame_theme_auto">Auto (follow theme)</string>
+    <string name="folder_glass_frame_theme_light">Light</string>
+    <string name="folder_glass_frame_theme_dark">Dark folder</string>
+    <string name="folder_glass_frame_width_label">Frame width</string>
+    <string name="folder_glass_frame_opacity_label">Frame opacity</string>
     <string name="popup_surface_style_label">Popup menu style</string>
     <string name="popup_style_glass_card">Frosted Glass Popup</string>
     <string name="popup_style_elevated_3d">Elevated 3D Popup</string>

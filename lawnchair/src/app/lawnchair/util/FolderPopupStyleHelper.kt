@@ -32,10 +32,21 @@ object FolderPopupStyleHelper {
 
         val accentColor = ColorTokens.ColorAccent.resolveColor(context)
         if (LiquidGlassStyleHelper.shouldUseForFoldersPopups(context, style)) {
-            // Keep mBackground lightweight during morph and let drawOpenFolderOverlay render full Liquid Glass layers
-            val isDark = LiquidGlassStyleHelper.isDarkConfiguration(context)
+            // Keep mBackground lightweight during morph and let drawOpenFolderOverlay render full Liquid Glass layers.
+            // The glass-frame theme choice (incl. forced dark) also applies here when enabled.
+            val frameTheme = if (prefs.folderGlassFrameEnabled.get()) {
+                prefs.folderGlassFrameTheme.get()
+            } else {
+                "auto"
+            }
+            val isDark = LiquidGlassStyleHelper.isDarkForTheme(context, frameTheme)
             val config = LiquidGlassStyleHelper.getConfig(context)
-            val tint = LiquidGlassStyleHelper.resolveTintColor(config.tintSwatch, isDark, baseColor, accentColor)
+            val tint = LiquidGlassStyleHelper.resolveTintColor(
+                LiquidGlassStyleHelper.swatchForTheme(config, frameTheme),
+                isDark,
+                baseColor,
+                accentColor,
+            )
             val glassAlpha = (alpha * 0.25f).roundToInt().coerceIn(16, 90)
             background.setColor(ColorUtils.setAlphaComponent(tint, glassAlpha))
             background.setStroke(0, Color.TRANSPARENT)
@@ -108,13 +119,19 @@ object FolderPopupStyleHelper {
         val radiusPx = prefs.folderCornerRadiusDp.get().coerceIn(12, 44) * density
         val baseColor = resolveFolderBackgroundColor(context)
         val alphaMultiplier = (getFolderBackgroundAlpha(context) / 255f).coerceIn(0.25f, 1.0f)
-        LiquidGlassStyleHelper.drawOnCanvasBounds(
+        val frameTheme = if (prefs.folderGlassFrameEnabled.get()) {
+            prefs.folderGlassFrameTheme.get()
+        } else {
+            "auto"
+        }
+        LiquidGlassStyleHelper.drawOnCanvasBoundsWithTheme(
             context = context,
             canvas = canvas,
             bounds = bounds,
             cornerRadiusPx = radiusPx,
             fallbackColor = baseColor,
             alphaMultiplier = alphaMultiplier,
+            theme = frameTheme,
         )
     }
 

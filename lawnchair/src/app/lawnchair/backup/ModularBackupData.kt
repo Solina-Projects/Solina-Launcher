@@ -290,6 +290,10 @@ internal object ModularBackupData {
         "pref_superIconEnabled",
         "pref_superIconMaxSize",
         "pref_superIconShowLabel",
+        "pref_folderGlassFrameEnabled",
+        "pref_folderGlassFrameTheme",
+        "pref_folderGlassFrameWidthDp",
+        "pref_folderGlassFrameOpacity",
     )
 
     private val THEME_AND_FONTS_KEYS = setOf(

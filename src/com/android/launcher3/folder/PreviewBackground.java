@@ -59,6 +59,9 @@ import app.lawnchair.preferences2.PreferenceCacheExtensionsKt;
 import app.lawnchair.preferences2.PreferenceManager2;
 import app.lawnchair.theme.color.ColorOption;
 import app.lawnchair.theme.color.tokens.ColorTokens;
+import app.lawnchair.glass.LiquidGlassDrawable;
+import app.lawnchair.glass.LiquidGlassStyleHelper;
+import app.lawnchair.preferences.PreferenceManager;
 import app.lawnchair.util.LawnchairUtilsKt;
 
 /**
@@ -107,6 +110,13 @@ public class PreviewBackground extends DelegatedCellDrawing {
     int basePreviewOffsetY;
 
     private CellLayout mDrawingDelegate;
+
+    // Glass folder frame (POCO borrow): liquid-glass ring around the closed-folder
+    // preview. Cached drawable rebuilt in setup(); null while the feature is off,
+    // in which case drawing is exactly the historical path.
+    private LiquidGlassDrawable mGlassFrameDrawable;
+    private float mGlassFrameWidthPx;
+    private final Rect mGlassFrameBounds = new Rect();
 
     // When the PreviewBackground is drawn under an icon (for creating a folder) the
     // border
@@ -247,6 +257,25 @@ public class PreviewBackground extends DelegatedCellDrawing {
         // Stroke width is 1dp
         mStrokeWidth = context.getResources().getDisplayMetrics().density;
 
+        // Glass frame: read prefs and cache the drawable (frosted alpha, no real blur,
+        // same as the open-folder liquid glass). Corner radius is set per draw because
+        // the accept/hover scale animation changes the preview size.
+        PreferenceManager glassPrefs = PreferenceManager.getInstance(context);
+        if (glassPrefs.getFolderGlassFrameEnabled().get()) {
+            float density = context.getResources().getDisplayMetrics().density;
+            mGlassFrameWidthPx = Math.max(1f,
+                    Math.min(8, Math.max(1, glassPrefs.getFolderGlassFrameWidthDp().get()))
+                            * density);
+            float opacity = Math.min(100,
+                    Math.max(20, glassPrefs.getFolderGlassFrameOpacity().get())) / 100f;
+            mGlassFrameDrawable = LiquidGlassStyleHelper.createDrawableWithTheme(
+                    context, getRadius(), mBgColor, opacity,
+                    glassPrefs.getFolderGlassFrameTheme().get());
+        } else {
+            mGlassFrameDrawable = null;
+            mGlassFrameWidthPx = 0f;
+        }
+
         if (DRAW_SHADOW) {
             float radius = getScaledRadius();
             float shadowRadius = radius + mStrokeWidth;
@@ -339,7 +368,9 @@ public class PreviewBackground extends DelegatedCellDrawing {
         mPaint.setStyle(Paint.Style.FILL);
         mPaint.setColor(getBgColor());
 
-        if (isRectangular()) {
+        if (mGlassFrameDrawable != null) {
+            drawGlassFrame(canvas);
+        } else if (isRectangular()) {
             float corner = getScaledRadius() * 0.6f;
             canvas.drawRoundRect(getOffsetX(), getOffsetY(),
                     getOffsetX() + scaledWidth(), getOffsetY() + scaledHeight(),
@@ -348,6 +379,34 @@ public class PreviewBackground extends DelegatedCellDrawing {
             getShape().drawShape(canvas, getOffsetX(), getOffsetY(), getScaledRadius(), mPaint);
         }
         drawShadow(canvas);
+    }
+
+    /**
+     * Glass frame: liquid-glass surface over the whole preview bounds, then the
+     * normal folder fill inset by the frame width, leaving a glass ring visible
+     * around the mini icons. The frame stays inside the preview bounds so large
+     * folders never overlap neighbouring cells.
+     */
+    private void drawGlassFrame(Canvas canvas) {
+        float frame = Math.min(mGlassFrameWidthPx, getScaledRadius() * 0.45f);
+        float corner = isRectangular() ? getScaledRadius() * 0.6f : getScaledRadius();
+        mGlassFrameBounds.set(getOffsetX(), getOffsetY(),
+                getOffsetX() + Math.round(scaledWidth()),
+                getOffsetY() + Math.round(scaledHeight()));
+        mGlassFrameDrawable.setCornerRadius(corner);
+        mGlassFrameDrawable.setBounds(mGlassFrameBounds);
+        mGlassFrameDrawable.draw(canvas);
+
+        if (isRectangular()) {
+            float innerCorner = Math.max(0f, corner - frame);
+            canvas.drawRoundRect(getOffsetX() + frame, getOffsetY() + frame,
+                    getOffsetX() + scaledWidth() - frame,
+                    getOffsetY() + scaledHeight() - frame,
+                    innerCorner, innerCorner, mPaint);
+        } else {
+            getShape().drawShape(canvas, getOffsetX() + frame, getOffsetY() + frame,
+                    Math.max(1f, getScaledRadius() - frame), mPaint);
+        }
     }
 
     private ShapeDelegate getShape() {

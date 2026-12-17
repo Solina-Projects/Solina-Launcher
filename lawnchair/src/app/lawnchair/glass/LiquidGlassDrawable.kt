@@ -315,6 +315,87 @@ object LiquidGlassStyleHelper {
         )
     }
 
+    /** Forced light/dark for a surface theme choice ("auto" / "light" / "dark"). */
+    @JvmStatic
+    fun isDarkForTheme(context: Context, theme: String?): Boolean {
+        return when (theme) {
+            "dark" -> true
+            "light" -> false
+            else -> isDarkConfiguration(context)
+        }
+    }
+
+    /**
+     * Tint swatch for a forced theme: dark forces a dark swatch (dark folder),
+     * light replaces dark-only swatches with a light one, auto keeps the user's.
+     */
+    @JvmStatic
+    fun swatchForTheme(config: LiquidGlassConfig, theme: String?): String {
+        return when (theme) {
+            "dark" -> "obsidian_night"
+            "light" -> if (config.tintSwatch == "obsidian_night" ||
+                config.tintSwatch == "ocean_deep"
+            ) {
+                "clear_white"
+            } else {
+                config.tintSwatch
+            }
+            else -> config.tintSwatch
+        }
+    }
+
+    @JvmStatic
+    @JvmOverloads
+    fun createDrawableWithTheme(
+        context: Context,
+        cornerRadiusPx: Float,
+        fallbackColor: Int = 0,
+        alphaMultiplier: Float = 1f,
+        theme: String? = "auto",
+    ): LiquidGlassDrawable {
+        val config = getConfig(context)
+        val isDark = isDarkForTheme(context, theme)
+        val accentColor = ColorTokens.ColorAccent.resolveColor(context)
+        val baseTint = resolveTintColor(
+            swatchForTheme(config, theme),
+            isDark,
+            fallbackColor,
+            accentColor,
+        )
+        return LiquidGlassDrawable(
+            config = config,
+            baseTintColor = baseTint,
+            accentColor = accentColor,
+            isDarkTheme = isDark,
+            densityScale = context.resources.displayMetrics.density,
+            cornerRadiusPx = cornerRadiusPx,
+            alphaMultiplier = alphaMultiplier,
+        )
+    }
+
+    @JvmStatic
+    @JvmOverloads
+    fun drawOnCanvasBoundsWithTheme(
+        context: Context,
+        canvas: Canvas,
+        bounds: Rect,
+        cornerRadiusPx: Float,
+        fallbackColor: Int = 0,
+        alphaMultiplier: Float = 1f,
+        theme: String? = "auto",
+    ) {
+        if (bounds.isEmpty) return
+        val drawable = createDrawableWithTheme(
+            context = context,
+            cornerRadiusPx = cornerRadiusPx,
+            fallbackColor = fallbackColor,
+            alphaMultiplier = alphaMultiplier,
+            theme = theme,
+        )
+        drawable.bounds = bounds
+        drawable.draw(canvas)
+    }
+
     @JvmStatic
     @JvmOverloads
     fun drawOnCanvas(

@@ -282,6 +282,14 @@ class PreferenceManager @Inject constructor(
     val superIconEnabled = BoolPref("pref_superIconEnabled", true, recreate)
     val superIconMaxSize = StringPref("pref_superIconMaxSize", "2x2", recreate)
     val superIconShowLabel = BoolPref("pref_superIconShowLabel", true, recreate)
+
+    // Glass folder frame (POCO borrow): liquid-glass frame around the closed-folder
+    // preview, with an optional forced light/dark variant (dark = dark folder).
+    // Default off so the current closed-folder look is unchanged until enabled.
+    val folderGlassFrameEnabled = BoolPref("pref_folderGlassFrameEnabled", false, recreate)
+    val folderGlassFrameTheme = StringPref("pref_folderGlassFrameTheme", "auto", recreate)
+    val folderGlassFrameWidthDp = IntPref("pref_folderGlassFrameWidthDp", 3, recreate)
+    val folderGlassFrameOpacity = IntPref("pref_folderGlassFrameOpacity", 85, recreate)
     val popupSurfaceStyle = StringPref("pref_popupSurfaceStyle", "glass_card", recreate)
     val popupCornerRadiusDp = IntPref("pref_popupCornerRadiusDp", 24, recreate)
     val popupBgOpacity = IntPref("pref_popupBgOpacity", 100, recreate)
