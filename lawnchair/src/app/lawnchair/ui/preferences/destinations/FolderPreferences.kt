@@ -76,6 +76,29 @@ fun FolderPreferences(
                 },
             )
         }
+        val multiSelectEntryEntries = remember {
+            listOf(
+                ListPreferenceEntry("both") {
+                    stringResource(R.string.multi_select_entry_both)
+                },
+                ListPreferenceEntry("edit_mode") {
+                    stringResource(R.string.multi_select_entry_edit_mode)
+                },
+                ListPreferenceEntry("popup") {
+                    stringResource(R.string.multi_select_entry_popup)
+                },
+            )
+        }
+        val multiSelectBadgeEntries = remember {
+            listOf(
+                ListPreferenceEntry("check") {
+                    stringResource(R.string.multi_select_badge_check)
+                },
+                ListPreferenceEntry("dot") {
+                    stringResource(R.string.multi_select_badge_dot)
+                },
+            )
+        }
         PreferenceGroup(heading = stringResource(id = R.string.general_label)) {
             NavigationActionPreference(
                 label = stringResource(id = R.string.folder_shape_label),
@@ -130,6 +153,33 @@ fun FolderPreferences(
                     adapter = prefs.largeFolderPreviewIconSize.getAdapter(),
                     entries = largeFolderPreviewSizeEntries,
                     label = stringResource(id = R.string.large_folder_preview_icon_size_label),
+                )
+            }
+        }
+        val multiSelectAdapter = prefs.multiSelectEnabled.getAdapter()
+        PreferenceGroup(heading = stringResource(id = R.string.multi_select_label)) {
+            SwitchPreference(
+                adapter = multiSelectAdapter,
+                label = stringResource(id = R.string.multi_select_label),
+                description = stringResource(id = R.string.multi_select_summary),
+            )
+            ExpandAndShrink(visible = multiSelectAdapter.state.value) {
+                ListPreference(
+                    adapter = prefs.multiSelectEntryPoint.getAdapter(),
+                    entries = multiSelectEntryEntries,
+                    label = stringResource(id = R.string.multi_select_entry_point_label),
+                )
+                SwitchPreference(
+                    adapter = prefs.multiSelectConfirmRemove.getAdapter(),
+                    label = stringResource(id = R.string.multi_select_confirm_remove_label),
+                    description = stringResource(
+                        id = R.string.multi_select_confirm_remove_summary,
+                    ),
+                )
+                ListPreference(
+                    adapter = prefs.multiSelectBadgeStyle.getAdapter(),
+                    entries = multiSelectBadgeEntries,
+                    label = stringResource(id = R.string.multi_select_badge_style_label),
                 )
             }
         }

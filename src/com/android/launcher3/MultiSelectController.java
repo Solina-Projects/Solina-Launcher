@@ -1,0 +1,815 @@
+/*
+ * Copyright (C) 2026 The Android Open Source Project
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package com.android.launcher3;
+
+import static com.android.launcher3.LauncherSettings.Favorites.CONTAINER_DESKTOP;
+import static com.android.launcher3.LauncherSettings.Favorites.ITEM_TYPE_APPLICATION;
+import static com.android.launcher3.LauncherSettings.Favorites.ITEM_TYPE_DEEP_SHORTCUT;
+import static com.android.launcher3.LauncherState.EDIT_MODE;
+import static com.android.launcher3.LauncherState.NORMAL;
+
+import android.app.AlertDialog;
+import android.content.res.Configuration;
+import android.graphics.Canvas;
+import android.graphics.Color;
+import android.graphics.ColorFilter;
+import android.graphics.Paint;
+import android.graphics.Path;
+import android.graphics.PixelFormat;
+import android.graphics.Rect;
+import android.graphics.drawable.Drawable;
+import android.graphics.drawable.GradientDrawable;
+import android.text.TextUtils;
+import android.util.TypedValue;
+import android.view.Gravity;
+import android.view.View;
+import android.widget.FrameLayout;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import androidx.annotation.Nullable;
+
+import app.lawnchair.preferences.PreferenceManager;
+import app.lawnchair.preferences2.PreferenceCacheExtensionsKt;
+import app.lawnchair.preferences2.PreferenceManager2;
+import app.lawnchair.views.EditModePageStrip;
+
+import com.android.launcher3.folder.FolderIcon;
+import com.android.launcher3.model.data.FolderInfo;
+import com.android.launcher3.model.data.ItemInfo;
+import com.android.launcher3.model.data.WorkspaceItemInfo;
+import com.android.launcher3.util.IntArray;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.HashSet;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.WeakHashMap;
+
+/**
+ * Multi-select in home edit mode (POCO borrow): tap desktop apps/shortcuts/folders to
+ * select them, then group them into a folder, add them to an existing folder, move them
+ * to another screen, or remove them. Selection is kept as item ids only, never on
+ * {@link ItemInfo}, so it survives paging and rebinding. Desktop items only: hotseat
+ * items, widgets, app pairs, predictions and private-space items are not selectable.
+ * Everything is gated by the multi-select preferences and the home-screen lock; with
+ * the feature off, edit mode behaves exactly as before.
+ */
+public class MultiSelectController {
+
+    private final Launcher mLauncher;
+    private final Set<Integer> mSelectedIds = new LinkedHashSet<>();
+    private final WeakHashMap<View, Drawable> mBadges = new WeakHashMap<>();
+
+    private boolean mSelectionModeActive;
+    private int mPendingSelectId = ItemInfo.NO_ID;
+
+    private LinearLayout mActionBar;
+    private TextView mCountLabel;
+    private final List<TextView> mActionButtons = new ArrayList<>();
+
+    public MultiSelectController(Launcher launcher) {
+        mLauncher = launcher;
+    }
+
+    // ------------------------------------------------------------------ lifecycle
+
+    /** Called when the launcher starts transitioning into {@link LauncherState#EDIT_MODE}. */
+    public void onEnterEditMode() {
+        if (!isEnabled() || isHomeLocked()) {
+            mSelectionModeActive = false;
+            mPendingSelectId = ItemInfo.NO_ID;
+            clearSelection();
+            updateActionBar();
+            return;
+        }
+        String entry = entryPoint();
+        mSelectionModeActive = mPendingSelectId != ItemInfo.NO_ID
+                || "both".equals(entry) || "edit_mode".equals(entry);
+        if (mPendingSelectId != ItemInfo.NO_ID) {
+            mSelectedIds.add(mPendingSelectId);
+            mPendingSelectId = ItemInfo.NO_ID;
+        }
+        refreshBadges();
+        updateActionBar();
+    }
+
+    /** Called when the launcher leaves edit mode (Back, Done, state change). */
+    public void onExitEditMode() {
+        mSelectionModeActive = false;
+        mPendingSelectId = ItemInfo.NO_ID;
+        clearSelection();
+        updateActionBar();
+    }
+
+    /**
+     * Entry from the app long-press popup ("Select"): enter edit mode with the given
+     * desktop item already selected.
+     */
+    public void enterWithItem(ItemInfo info) {
+        if (!isEnabled() || isHomeLocked() || !isSelectable(info)) {
+            return;
+        }
+        if (mLauncher.isInState(EDIT_MODE)) {
+            mSelectionModeActive = true;
+            mSelectedIds.add(info.id);
+            refreshBadges();
+            updateActionBar();
+            return;
+        }
+        mPendingSelectId = info.id;
+        mLauncher.getStateManager().goToState(EDIT_MODE);
+    }
+
+    // ------------------------------------------------------------------ input gates
+
+    /**
+     * Top gate for workspace item clicks. Returns true when the click was consumed by
+     * selection mode; only ever consumes inside edit mode with selection active.
+     */
+    public boolean handleItemClick(View view) {
+        if (!mSelectionModeActive || !mLauncher.isInState(EDIT_MODE) || !isEnabled()) {
+            return false;
+        }
+        if (view instanceof FolderIcon) {
+            // Drop any recorded large-folder direct-launch tap so it cannot fire later.
+            ((FolderIcon) view).consumeDirectLaunchItem();
+        }
+        if (isHomeLocked()) {
+            toast(R.string.multi_select_locked);
+            return true;
+        }
+        Object tag = view.getTag();
+        if (tag instanceof ItemInfo && isSelectable((ItemInfo) tag)) {
+            toggle((ItemInfo) tag);
+        } else {
+            toast(R.string.multi_select_not_supported);
+        }
+        return true;
+    }
+
+    /**
+     * Long-press gate: with a selection already going, long-press toggles instead of
+     * starting a drag. With an empty selection the normal single-item drag (and its
+     * pre-drag popup) is untouched.
+     */
+    public boolean handleItemLongClick(View view) {
+        if (!mSelectionModeActive || mSelectedIds.isEmpty()
+                || !mLauncher.isInState(EDIT_MODE) || !isEnabled()) {
+            return false;
+        }
+        Object tag = view.getTag();
+        if (tag instanceof ItemInfo && isSelectable((ItemInfo) tag)) {
+            toggle((ItemInfo) tag);
+        } else {
+            toast(R.string.multi_select_not_supported);
+        }
+        return true;
+    }
+
+    private void toggle(ItemInfo info) {
+        if (!mSelectedIds.remove(info.id)) {
+            mSelectedIds.add(info.id);
+        }
+        refreshBadges();
+        updateActionBar();
+    }
+
+    private void clearSelection() {
+        mSelectedIds.clear();
+        refreshBadges();
+    }
+
+    // ------------------------------------------------------------------ selection model
+
+    private boolean isEnabled() {
+        return PreferenceManager.getInstance(mLauncher).getMultiSelectEnabled().get();
+    }
+
+    private String entryPoint() {
+        return PreferenceManager.getInstance(mLauncher).getMultiSelectEntryPoint().get();
+    }
+
+    private boolean isHomeLocked() {
+        PreferenceManager2 prefs2 = PreferenceManager2.getInstance(mLauncher);
+        return PreferenceCacheExtensionsKt.firstCached(prefs2.getLockHomeScreen());
+    }
+
+    private boolean canAct() {
+        return mSelectionModeActive && mLauncher.isInState(EDIT_MODE) && isEnabled()
+                && !isHomeLocked() && !mLauncher.getDragController().isDragging();
+    }
+
+    /** Desktop apps, deep shortcuts and folders only (phase 1 scope). */
+    static boolean isSelectable(@Nullable ItemInfo info) {
+        if (info == null || info.id == ItemInfo.NO_ID || info.container != CONTAINER_DESKTOP) {
+            return false;
+        }
+        if (info instanceof FolderInfo) {
+            return true;
+        }
+        return info instanceof WorkspaceItemInfo
+                && (info.itemType == ITEM_TYPE_APPLICATION
+                        || info.itemType == ITEM_TYPE_DEEP_SHORTCUT);
+    }
+
+    private static class SelectedItem {
+        final ItemInfo info;
+        final View view;
+
+        SelectedItem(ItemInfo info, View view) {
+            this.info = info;
+            this.view = view;
+        }
+    }
+
+    /**
+     * Resolves selected ids to live views, prunes ids whose item is gone or no longer
+     * selectable, and sorts in reading order (screen, then row, then column).
+     */
+    private List<SelectedItem> resolveSelected() {
+        Workspace<?> workspace = mLauncher.getWorkspace();
+        IntArray screenOrder = workspace.getScreenOrder();
+        List<SelectedItem> result = new ArrayList<>();
+        Set<Integer> stale = new HashSet<>();
+        for (int id : mSelectedIds) {
+            View view = workspace.getViewByItemId(id);
+            Object tag = view == null ? null : view.getTag();
+            if (tag instanceof ItemInfo && isSelectable((ItemInfo) tag)) {
+                result.add(new SelectedItem((ItemInfo) tag, view));
+            } else {
+                stale.add(id);
+            }
+        }
+        if (!stale.isEmpty()) {
+            mSelectedIds.removeAll(stale);
+            refreshBadges();
+        }
+        Collections.sort(result, new Comparator<SelectedItem>() {
+            @Override
+            public int compare(SelectedItem a, SelectedItem b) {
+                int screen = Integer.compare(screenOrder.indexOf(a.info.screenId),
+                        screenOrder.indexOf(b.info.screenId));
+                if (screen != 0) {
+                    return screen;
+                }
+                int row = Integer.compare(a.info.cellY, b.info.cellY);
+                return row != 0 ? row : Integer.compare(a.info.cellX, b.info.cellX);
+            }
+        });
+        return result;
+    }
+
+    // ------------------------------------------------------------------ badges
+
+    /** Reapplies selection badges to every desktop item view; safe to call after bind. */
+    public void refreshBadges() {
+        Workspace<?> workspace = mLauncher.getWorkspace();
+        if (workspace == null) {
+            return;
+        }
+        IntArray screenOrder = workspace.getScreenOrder();
+        for (int i = 0; i < screenOrder.size(); i++) {
+            CellLayout layout = workspace.getScreenWithId(screenOrder.get(i));
+            if (layout == null) {
+                continue;
+            }
+            ShortcutAndWidgetContainer container = layout.getShortcutsAndWidgets();
+            for (int j = 0; j < container.getChildCount(); j++) {
+                View child = container.getChildAt(j);
+                Object tag = child.getTag();
+                boolean selected = mSelectionModeActive && tag instanceof ItemInfo
+                        && mSelectedIds.contains(((ItemInfo) tag).id);
+                applyBadge(child, selected);
+            }
+        }
+        // Views that left the workspace (grouped/moved/removed) lose their badge too.
+        for (View view : new ArrayList<>(mBadges.keySet())) {
+            Object tag = view.getTag();
+            boolean selected = mSelectionModeActive && tag instanceof ItemInfo
+                    && mSelectedIds.contains(((ItemInfo) tag).id)
+                    && view.getParent() instanceof ShortcutAndWidgetContainer;
+            if (!selected) {
+                applyBadge(view, false);
+            }
+        }
+    }
+
+    private void applyBadge(View view, boolean selected) {
+        Drawable existing = mBadges.get(view);
+        if (!selected) {
+            if (existing != null) {
+                view.getOverlay().remove(existing);
+                mBadges.remove(view);
+            }
+            if (view.isSelected()) {
+                view.setSelected(false);
+            }
+            return;
+        }
+        view.setSelected(true);
+        if (view.getWidth() == 0 || view.getHeight() == 0) {
+            view.post(this::refreshBadges);
+            return;
+        }
+        boolean dot = "dot".equals(
+                PreferenceManager.getInstance(mLauncher).getMultiSelectBadgeStyle().get());
+        Drawable badge = existing;
+        if (badge == null || ((BadgeDrawable) badge).mDot != dot) {
+            if (existing != null) {
+                view.getOverlay().remove(existing);
+            }
+            badge = new BadgeDrawable(dot, accentColor());
+            mBadges.put(view, badge);
+            view.getOverlay().add(badge);
+        }
+        int size = dp(22);
+        int margin = dp(2);
+        boolean rtl = view.getLayoutDirection() == View.LAYOUT_DIRECTION_RTL;
+        int left = rtl ? margin : view.getWidth() - size - margin;
+        badge.setBounds(left, margin, left + size, margin + size);
+        view.invalidate();
+    }
+
+    private int accentColor() {
+        boolean night = (mLauncher.getResources().getConfiguration().uiMode
+                & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
+        return mLauncher.getColor(night ? R.color.accent_dark : R.color.accent_light);
+    }
+
+    /** Round accent badge with a white check (or a plain dot, per preference). */
+    private static class BadgeDrawable extends Drawable {
+        final boolean mDot;
+        private final Paint mFill = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Paint mStroke = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Paint mCheck = new Paint(Paint.ANTI_ALIAS_FLAG);
+
+        BadgeDrawable(boolean dot, int accent) {
+            mDot = dot;
+            mFill.setColor(accent);
+            mFill.setStyle(Paint.Style.FILL);
+            mStroke.setColor(Color.WHITE);
+            mStroke.setStyle(Paint.Style.STROKE);
+            mCheck.setColor(Color.WHITE);
+            mCheck.setStyle(Paint.Style.STROKE);
+            mCheck.setStrokeCap(Paint.Cap.ROUND);
+            mCheck.setStrokeJoin(Paint.Join.ROUND);
+        }
+
+        @Override
+        public void draw(Canvas canvas) {
+            Rect bounds = getBounds();
+            float cx = bounds.centerX();
+            float cy = bounds.centerY();
+            float radius = Math.min(bounds.width(), bounds.height()) / 2f;
+            if (mDot) {
+                canvas.drawCircle(cx, cy, radius * 0.45f, mFill);
+                mStroke.setStrokeWidth(radius * 0.18f);
+                canvas.drawCircle(cx, cy, radius * 0.45f, mStroke);
+                return;
+            }
+            canvas.drawCircle(cx, cy, radius, mFill);
+            mStroke.setStrokeWidth(radius * 0.14f);
+            canvas.drawCircle(cx, cy, radius - mStroke.getStrokeWidth() / 2f, mStroke);
+            mCheck.setStrokeWidth(radius * 0.24f);
+            Path check = new Path();
+            check.moveTo(cx - radius * 0.45f, cy + radius * 0.02f);
+            check.lineTo(cx - radius * 0.12f, cy + radius * 0.38f);
+            check.lineTo(cx + radius * 0.48f, cy - radius * 0.36f);
+            canvas.drawPath(check, mCheck);
+        }
+
+        @Override
+        public void setAlpha(int alpha) {
+            mFill.setAlpha(alpha);
+            mStroke.setAlpha(alpha);
+            mCheck.setAlpha(alpha);
+        }
+
+        @Override
+        public void setColorFilter(@Nullable ColorFilter colorFilter) {
+            mFill.setColorFilter(colorFilter);
+            mStroke.setColorFilter(colorFilter);
+            mCheck.setColorFilter(colorFilter);
+        }
+
+        @Override
+        public int getOpacity() {
+            return PixelFormat.TRANSLUCENT;
+        }
+    }
+
+    // ------------------------------------------------------------------ action bar
+
+    private void ensureActionBar() {
+        if (mActionBar != null) {
+            return;
+        }
+        boolean night = (mLauncher.getResources().getConfiguration().uiMode
+                & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
+        int textColor = night ? Color.WHITE : Color.BLACK;
+
+        mActionBar = new LinearLayout(mLauncher);
+        mActionBar.setOrientation(LinearLayout.HORIZONTAL);
+        mActionBar.setGravity(Gravity.CENTER_VERTICAL);
+        mActionBar.setPadding(dp(8), dp(4), dp(8), dp(4));
+        GradientDrawable background = new GradientDrawable();
+        background.setCornerRadius(dp(20));
+        background.setColor(night ? 0xE62C2C2E : 0xE6FFFFFF);
+        mActionBar.setBackground(background);
+        mActionBar.setElevation(dp(6));
+        mActionBar.setVisibility(View.GONE);
+
+        mCountLabel = new TextView(mLauncher);
+        mCountLabel.setTextColor(textColor);
+        mCountLabel.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
+        mCountLabel.setGravity(Gravity.CENTER);
+        mCountLabel.setPadding(dp(6), 0, dp(6), 0);
+        mActionBar.addView(mCountLabel, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+
+        addActionButton(R.string.multi_select_group, textColor, this::groupSelected);
+        addActionButton(R.string.multi_select_add_to_folder, textColor,
+                this::showAddToFolderPicker);
+        addActionButton(R.string.multi_select_move_to_screen, textColor,
+                this::showMoveToScreenPicker);
+        addActionButton(R.string.multi_select_remove, textColor, this::removeSelected);
+        addActionButton(R.string.multi_select_done, textColor, this::done);
+
+        int stripHeight = mLauncher.getResources()
+                .getDimensionPixelSize(R.dimen.edit_mode_page_strip_height);
+        FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT, dp(60));
+        params.gravity = Gravity.BOTTOM;
+        params.setMargins(dp(12), 0, dp(12), stripHeight + dp(4));
+        mLauncher.getDragLayer().addView(mActionBar, params);
+    }
+
+    private void addActionButton(int labelRes, int textColor, Runnable action) {
+        TextView button = new TextView(mLauncher);
+        button.setText(labelRes);
+        button.setTextColor(textColor);
+        button.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
+        button.setGravity(Gravity.CENTER);
+        button.setMaxLines(2);
+        button.setEllipsize(TextUtils.TruncateAt.END);
+        button.setPadding(dp(2), dp(6), dp(2), dp(6));
+        button.setOnClickListener(view -> action.run());
+        mActionButtons.add(button);
+        mActionBar.addView(button, new LinearLayout.LayoutParams(
+                0, LinearLayout.LayoutParams.MATCH_PARENT, 1f));
+    }
+
+    private void updateActionBar() {
+        ensureActionBar();
+        if (!mSelectionModeActive) {
+            mActionBar.setVisibility(View.GONE);
+            return;
+        }
+        int count = mSelectedIds.size();
+        mCountLabel.setText(mLauncher.getString(R.string.multi_select_selected_count, count));
+        // Group needs 2+, add/move/remove need 1+, Done is always available.
+        boolean[] enabled = {count >= 2, count >= 1, count >= 1, count >= 1, true};
+        for (int i = 0; i < mActionButtons.size(); i++) {
+            mActionButtons.get(i).setEnabled(enabled[i]);
+            mActionButtons.get(i).setAlpha(enabled[i] ? 1f : 0.4f);
+        }
+        mActionBar.setVisibility(View.VISIBLE);
+        mActionBar.bringToFront();
+    }
+
+    private void done() {
+        mLauncher.getStateManager().goToState(NORMAL);
+    }
+
+    // ------------------------------------------------------------------ actions
+
+    /** Group: create a new folder at the first selected item and put all selected in it. */
+    private void groupSelected() {
+        if (!canAct()) {
+            return;
+        }
+        List<SelectedItem> items = resolveSelected();
+        if (items.size() < 2) {
+            toast(R.string.multi_select_need_two);
+            updateActionBar();
+            return;
+        }
+        if (!allFolderAcceptable(items)) {
+            toast(R.string.multi_select_folder_not_allowed);
+            return;
+        }
+        SelectedItem anchor = items.get(0);
+        CellLayout layout = mLauncher.getWorkspace().getScreenWithId(anchor.info.screenId);
+        if (layout == null) {
+            toast(R.string.multi_select_failed);
+            return;
+        }
+        try {
+            Workspace<?> workspace = mLauncher.getWorkspace();
+            for (SelectedItem item : items) {
+                workspace.removeWorkspaceItem(item.view);
+            }
+            FolderIcon folderIcon = mLauncher.addFolder(layout, CONTAINER_DESKTOP,
+                    anchor.info.screenId, anchor.info.cellX, anchor.info.cellY);
+            int rank = 0;
+            for (SelectedItem item : items) {
+                item.info.cellX = -1;
+                item.info.cellY = -1;
+                folderIcon.getFolder().addFolderContent(item.info, rank++, false);
+            }
+        } catch (RuntimeException e) {
+            toast(R.string.multi_select_failed);
+            return;
+        }
+        finishAction();
+    }
+
+    /** Add to folder: pick an existing desktop folder, then move all selected into it. */
+    private void showAddToFolderPicker() {
+        if (!canAct()) {
+            return;
+        }
+        List<SelectedItem> items = resolveSelected();
+        if (items.isEmpty()) {
+            updateActionBar();
+            return;
+        }
+        if (!allFolderAcceptable(items)) {
+            toast(R.string.multi_select_folder_not_allowed);
+            return;
+        }
+        List<FolderIcon> folders = desktopFolders();
+        if (folders.isEmpty()) {
+            toast(R.string.multi_select_no_folders);
+            return;
+        }
+        CharSequence[] labels = new CharSequence[folders.size()];
+        for (int i = 0; i < folders.size(); i++) {
+            FolderInfo info = folders.get(i).mInfo;
+            CharSequence title = TextUtils.isEmpty(info.title)
+                    ? mLauncher.getString(R.string.multi_select_folder_fallback)
+                    : info.title;
+            labels[i] = mLauncher.getString(R.string.multi_select_folder_entry,
+                    title, info.getContents().size());
+        }
+        new AlertDialog.Builder(mLauncher)
+                .setTitle(R.string.multi_select_choose_folder)
+                .setItems(labels, (dialog, which) -> addToFolder(folders.get(which)))
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+
+    private void addToFolder(FolderIcon folderIcon) {
+        if (!canAct()) {
+            return;
+        }
+        List<SelectedItem> items = resolveSelected();
+        if (items.isEmpty() || !allFolderAcceptable(items)
+                || mSelectedIds.contains(folderIcon.mInfo.id)) {
+            toast(R.string.multi_select_failed);
+            return;
+        }
+        try {
+            Workspace<?> workspace = mLauncher.getWorkspace();
+            for (SelectedItem item : items) {
+                workspace.removeWorkspaceItem(item.view);
+            }
+            int rank = folderIcon.mInfo.getContents().size();
+            for (SelectedItem item : items) {
+                item.info.cellX = -1;
+                item.info.cellY = -1;
+                folderIcon.getFolder().addFolderContent(item.info, rank++, false);
+            }
+        } catch (RuntimeException e) {
+            toast(R.string.multi_select_failed);
+            return;
+        }
+        finishAction();
+    }
+
+    private List<FolderIcon> desktopFolders() {
+        List<FolderIcon> folders = new ArrayList<>();
+        Workspace<?> workspace = mLauncher.getWorkspace();
+        IntArray screenOrder = workspace.getScreenOrder();
+        for (int i = 0; i < screenOrder.size(); i++) {
+            CellLayout layout = workspace.getScreenWithId(screenOrder.get(i));
+            if (layout == null) {
+                continue;
+            }
+            ShortcutAndWidgetContainer container = layout.getShortcutsAndWidgets();
+            for (int j = 0; j < container.getChildCount(); j++) {
+                View child = container.getChildAt(j);
+                if (child instanceof FolderIcon
+                        && ((FolderIcon) child).mInfo.container == CONTAINER_DESKTOP) {
+                    folders.add((FolderIcon) child);
+                }
+            }
+        }
+        return folders;
+    }
+
+    /** Move to screen: pick an existing screen; preflight space before moving anything. */
+    private void showMoveToScreenPicker() {
+        if (!canAct()) {
+            return;
+        }
+        if (resolveSelected().isEmpty()) {
+            updateActionBar();
+            return;
+        }
+        IntArray screenOrder = mLauncher.getWorkspace().getScreenOrder();
+        CharSequence[] labels = new CharSequence[screenOrder.size()];
+        for (int i = 0; i < screenOrder.size(); i++) {
+            labels[i] = mLauncher.getString(R.string.edit_mode_page_strip_page, i + 1);
+        }
+        new AlertDialog.Builder(mLauncher)
+                .setTitle(R.string.multi_select_choose_screen)
+                .setItems(labels, (dialog, which) -> moveToScreen(screenOrder.get(which)))
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+
+    private void moveToScreen(int targetScreenId) {
+        if (!canAct()) {
+            return;
+        }
+        Workspace<?> workspace = mLauncher.getWorkspace();
+        CellLayout target = workspace.getScreenWithId(targetScreenId);
+        List<SelectedItem> items = resolveSelected();
+        if (target == null || items.isEmpty()) {
+            toast(R.string.multi_select_failed);
+            return;
+        }
+        // Occupancy preflight: reserve cells sequentially, abort-all if anything
+        // does not fit. Items already on the target screen stay where they are.
+        int countX = target.getCountX();
+        int countY = target.getCountY();
+        boolean[][] occupied = new boolean[countY][countX];
+        ShortcutAndWidgetContainer container = target.getShortcutsAndWidgets();
+        for (int i = 0; i < container.getChildCount(); i++) {
+            Object tag = container.getChildAt(i).getTag();
+            if (tag instanceof ItemInfo) {
+                ItemInfo info = (ItemInfo) tag;
+                markOccupied(occupied, info.cellX, info.cellY, info.spanX, info.spanY);
+            }
+        }
+        List<SelectedItem> moving = new ArrayList<>();
+        List<int[]> destinations = new ArrayList<>();
+        for (SelectedItem item : items) {
+            if (item.info.screenId == targetScreenId) {
+                continue;
+            }
+            int[] cell = findVacant(occupied, item.info.spanX, item.info.spanY);
+            if (cell == null) {
+                toast(R.string.multi_select_no_space);
+                return;
+            }
+            markOccupied(occupied, cell[0], cell[1], item.info.spanX, item.info.spanY);
+            moving.add(item);
+            destinations.add(cell);
+        }
+        if (moving.isEmpty()) {
+            finishAction();
+            return;
+        }
+        ArrayList<ItemInfo> movedInfos = new ArrayList<>();
+        for (int i = 0; i < moving.size(); i++) {
+            SelectedItem item = moving.get(i);
+            int[] cell = destinations.get(i);
+            workspace.removeWorkspaceItem(item.view);
+            item.info.cellX = cell[0];
+            item.info.cellY = cell[1];
+            item.info.screenId = targetScreenId;
+            workspace.addInScreen(item.view, CONTAINER_DESKTOP, targetScreenId,
+                    cell[0], cell[1], item.info.spanX, item.info.spanY);
+            movedInfos.add(item.info);
+        }
+        mLauncher.getModelWriter().moveItemsInDatabase(movedInfos, CONTAINER_DESKTOP,
+                targetScreenId);
+        finishAction();
+    }
+
+    private static void markOccupied(boolean[][] occupied, int x, int y, int spanX, int spanY) {
+        for (int dy = 0; dy < spanY; dy++) {
+            for (int dx = 0; dx < spanX; dx++) {
+                int cx = x + dx;
+                int cy = y + dy;
+                if (cy >= 0 && cy < occupied.length && cx >= 0 && cx < occupied[cy].length) {
+                    occupied[cy][cx] = true;
+                }
+            }
+        }
+    }
+
+    @Nullable
+    private static int[] findVacant(boolean[][] occupied, int spanX, int spanY) {
+        int countY = occupied.length;
+        int countX = countY == 0 ? 0 : occupied[0].length;
+        for (int y = 0; y + spanY <= countY; y++) {
+            for (int x = 0; x + spanX <= countX; x++) {
+                boolean free = true;
+                for (int dy = 0; dy < spanY && free; dy++) {
+                    for (int dx = 0; dx < spanX; dx++) {
+                        if (occupied[y + dy][x + dx]) {
+                            free = false;
+                            break;
+                        }
+                    }
+                }
+                if (free) {
+                    return new int[]{x, y};
+                }
+            }
+        }
+        return null;
+    }
+
+    /** Remove: confirm (per preference), then remove each selected item from home. */
+    private void removeSelected() {
+        if (!canAct()) {
+            return;
+        }
+        List<SelectedItem> items = resolveSelected();
+        if (items.isEmpty()) {
+            updateActionBar();
+            return;
+        }
+        boolean confirm = PreferenceManager.getInstance(mLauncher)
+                .getMultiSelectConfirmRemove().get();
+        if (!confirm) {
+            doRemove(items);
+            return;
+        }
+        new AlertDialog.Builder(mLauncher)
+                .setTitle(R.string.multi_select_remove_title)
+                .setMessage(mLauncher.getString(
+                        R.string.multi_select_remove_message, items.size()))
+                .setPositiveButton(R.string.multi_select_remove,
+                        (dialog, which) -> doRemove(resolveSelected()))
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+
+    private void doRemove(List<SelectedItem> items) {
+        if (!canAct()) {
+            return;
+        }
+        for (SelectedItem item : items) {
+            mLauncher.removeItem(item.view, item.info, true, "multi-select remove");
+        }
+        finishAction();
+    }
+
+    private boolean allFolderAcceptable(List<SelectedItem> items) {
+        for (SelectedItem item : items) {
+            if (!FolderInfo.willAcceptItemType(item.info.itemType)
+                    || item.info instanceof FolderInfo) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /** After a successful action: clear selection, tidy empty screens and the page strip. */
+    private void finishAction() {
+        clearSelection();
+        updateActionBar();
+        Workspace<?> workspace = mLauncher.getWorkspace();
+        workspace.removeExtraEmptyScreenDelayed(600, false, null);
+        workspace.postDelayed(() -> {
+            refreshBadges();
+            View strip = mLauncher.getDragLayer().findViewById(R.id.edit_mode_page_strip);
+            if (strip instanceof EditModePageStrip) {
+                ((EditModePageStrip) strip).refreshItems();
+            }
+        }, 700);
+    }
+
+    // ------------------------------------------------------------------ helpers
+
+    private int dp(int value) {
+        return Math.round(value * mLauncher.getResources().getDisplayMetrics().density);
+    }
+
+    private void toast(int messageRes) {
+        Toast.makeText(mLauncher, messageRes, Toast.LENGTH_SHORT).show();
+    }
+}

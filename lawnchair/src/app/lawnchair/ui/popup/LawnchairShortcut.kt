@@ -24,13 +24,16 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.ui.unit.dp
 import app.lawnchair.SolinaLauncher
 import app.lawnchair.override.CustomizeAppDialog
+import app.lawnchair.preferences.PreferenceManager
 import app.lawnchair.preferences2.PreferenceManager2
 import app.lawnchair.preferences2.firstCached
 import app.lawnchair.ui.preferences.PreferenceActivity
 import app.lawnchair.ui.preferences.navigation.AppDrawerAppListToFolder
 import app.lawnchair.views.ComposeBottomSheet
 import com.android.launcher3.AbstractFloatingView
+import com.android.launcher3.LauncherSettings.Favorites.CONTAINER_DESKTOP
 import com.android.launcher3.LauncherSettings.Favorites.ITEM_TYPE_APPLICATION
+import com.android.launcher3.LauncherSettings.Favorites.ITEM_TYPE_DEEP_SHORTCUT
 import com.android.launcher3.LauncherSettings.Favorites.ITEM_TYPE_TASK
 import com.android.launcher3.R
 import com.android.launcher3.Utilities
@@ -105,6 +108,27 @@ class LawnchairShortcut {
             val key = ComponentKey(itemInfo.targetComponent, itemInfo.user)
             return launcher.appsView.appsStore.getApp(key)
         }
+
+        // Multi-select (POCO borrow): enter edit mode with this desktop item selected.
+        // Desktop items only in phase 1; hidden when the home screen is locked, the
+        // feature is off, or the entry point is set to edit mode only.
+        val SELECT =
+            SystemShortcut.Factory { activity: SolinaLauncher, itemInfo, originalView ->
+                val prefs = PreferenceManager.getInstance(activity)
+                val prefs2 = PreferenceManager2.getInstance(activity)
+                val entry = prefs.multiSelectEntryPoint.get()
+                if (!prefs.multiSelectEnabled.get() ||
+                    (entry != "both" && entry != "popup") ||
+                    prefs2.lockHomeScreen.firstCached() ||
+                    itemInfo.container != CONTAINER_DESKTOP ||
+                    (itemInfo.itemType != ITEM_TYPE_APPLICATION &&
+                        itemInfo.itemType != ITEM_TYPE_DEEP_SHORTCUT)
+                ) {
+                    null
+                } else {
+                    Select(activity, itemInfo, originalView)
+                }
+            }
 
         val UNINSTALL =
             SystemShortcut.Factory { activity: ActivityContext, itemInfo: ItemInfo, view: View ->
@@ -235,6 +259,23 @@ class LawnchairShortcut {
                 Toast.makeText(launcher, R.string.activity_not_found, Toast.LENGTH_SHORT).show()
                 AbstractFloatingView.closeAllOpenViews(launcher)
             }
+        }
+    }
+
+    class Select(
+        private val launcher: SolinaLauncher,
+        itemInfo: ItemInfo,
+        originalView: View,
+    ) : SystemShortcut<SolinaLauncher>(
+        R.drawable.ic_tick,
+        R.string.multi_select_select,
+        launcher,
+        itemInfo,
+        originalView,
+    ) {
+        override fun onClick(v: View) {
+            AbstractFloatingView.closeAllOpenViews(launcher)
+            launcher.multiSelectController?.enterWithItem(mItemInfo)
         }
     }
 

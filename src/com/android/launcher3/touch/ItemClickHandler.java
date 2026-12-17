@@ -102,6 +102,12 @@ public class ItemClickHandler {
         Launcher launcher = Launcher.getLauncher(v.getContext());
         if (!launcher.getWorkspace().isFinishedSwitchingState()) return;
 
+        // Multi-select in edit mode consumes workspace taps to toggle selection.
+        if (launcher.getMultiSelectController() != null
+                && launcher.getMultiSelectController().handleItemClick(v)) {
+            return;
+        }
+
         Object tag = v.getTag();
         if (tag instanceof WorkspaceItemInfo) {
             onClickAppShortcut(v, (WorkspaceItemInfo) tag, launcher);

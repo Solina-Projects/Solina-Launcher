@@ -281,6 +281,10 @@ internal object ModularBackupData {
         "pref_largeFoldersEnabled",
         "pref_largeFolderDirectLaunch",
         "pref_largeFolderPreviewIconSize",
+        "pref_multiSelectEnabled",
+        "pref_multiSelectEntryPoint",
+        "pref_multiSelectConfirmRemove",
+        "pref_multiSelectBadgeStyle",
     )
 
     private val THEME_AND_FONTS_KEYS = setOf(

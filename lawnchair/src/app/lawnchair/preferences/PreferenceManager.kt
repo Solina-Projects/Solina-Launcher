@@ -261,6 +261,14 @@ class PreferenceManager @Inject constructor(
     val largeFolderDirectLaunch = BoolPref("pref_largeFolderDirectLaunch", true, recreate)
     val largeFolderPreviewIconSize =
         StringPref("pref_largeFolderPreviewIconSize", "standard", recreate)
+
+    // Multi-select (POCO borrow): tap apps in edit mode to select, then group/move/
+    // add to folder/remove. Default on; normal-mode behavior is untouched and edit
+    // mode single-item drag still works while nothing is selected.
+    val multiSelectEnabled = BoolPref("pref_multiSelectEnabled", true, recreate)
+    val multiSelectEntryPoint = StringPref("pref_multiSelectEntryPoint", "both", recreate)
+    val multiSelectConfirmRemove = BoolPref("pref_multiSelectConfirmRemove", true, recreate)
+    val multiSelectBadgeStyle = StringPref("pref_multiSelectBadgeStyle", "check", recreate)
     val popupSurfaceStyle = StringPref("pref_popupSurfaceStyle", "glass_card", recreate)
     val popupCornerRadiusDp = IntPref("pref_popupCornerRadiusDp", 24, recreate)
     val popupBgOpacity = IntPref("pref_popupBgOpacity", 100, recreate)
