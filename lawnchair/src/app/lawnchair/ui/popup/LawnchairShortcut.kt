@@ -121,8 +121,10 @@ class LawnchairShortcut {
                     (entry != "both" && entry != "popup") ||
                     prefs2.lockHomeScreen.firstCached() ||
                     itemInfo.container != CONTAINER_DESKTOP ||
-                    (itemInfo.itemType != ITEM_TYPE_APPLICATION &&
-                        itemInfo.itemType != ITEM_TYPE_DEEP_SHORTCUT)
+                    (
+                        itemInfo.itemType != ITEM_TYPE_APPLICATION &&
+                            itemInfo.itemType != ITEM_TYPE_DEEP_SHORTCUT
+                        )
                 ) {
                     null
                 } else {
