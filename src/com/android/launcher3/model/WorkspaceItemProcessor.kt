@@ -536,13 +536,14 @@ class WorkspaceItemProcessor(
 
     /**
      * Reads the persisted span for a folder/shortcut (large folders, POCO borrow).
-     * Spans only apply on the desktop and are clamped to 1..3 per axis; hotseat and
+     * Spans only apply on the desktop and are clamped to 1..4 wide and 1..3 tall
+     * (corner-drag sizes go up to 4x2, the XXL menu size is 3x3); hotseat and
      * in-folder items are always 1x1. Existing 1x1 items are unaffected.
      */
     private fun applyDesktopSpan(info: ItemInfo) {
         if (c.container == Favorites.CONTAINER_DESKTOP) {
-            info.spanX = c.spanX.coerceIn(1, MAX_DESKTOP_SPAN)
-            info.spanY = c.spanY.coerceIn(1, MAX_DESKTOP_SPAN)
+            info.spanX = c.spanX.coerceIn(1, MAX_DESKTOP_SPAN_X)
+            info.spanY = c.spanY.coerceIn(1, MAX_DESKTOP_SPAN_Y)
         } else {
             info.spanX = 1
             info.spanY = 1
@@ -762,8 +763,11 @@ class WorkspaceItemProcessor(
     companion object {
         private const val TAG = "WorkspaceItemProcessor"
 
-        /** Largest folder/shortcut span per axis on the desktop (3x3 XXL folder). */
-        private const val MAX_DESKTOP_SPAN = 3
+        /** Largest folder/shortcut width on the desktop (4x2 corner-drag folder). */
+        private const val MAX_DESKTOP_SPAN_X = 4
+
+        /** Largest folder/shortcut height on the desktop (3x3 XXL folder). */
+        private const val MAX_DESKTOP_SPAN_Y = 3
 
         private fun logWidgetInfo(
             idp: InvariantDeviceProfile,

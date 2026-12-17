@@ -1282,6 +1282,12 @@
     <string name="folder_size_wide">Wide 2×1</string>
     <string name="folder_size_tall">Tall 1×2</string>
     <string name="folder_size_no_space">No space for that folder size here</string>
+    <string name="folder_resize_by_dragging">Resize by dragging</string>
+    <string name="folder_corner_resize_label">Resize folder by dragging corners</string>
+    <string name="folder_corner_resize_summary">Long-press a folder, choose Resize by dragging, then pull a corner to any size up to 4×2</string>
+    <string name="folder_corner_resize_max_span_label">Maximum folder width when dragging</string>
+    <string name="item_resize_no_space">No space for that size here</string>
+    <string name="item_resize_frame_name">Resize %1$s</string>
     <string name="multi_select_label">Multi-select apps</string>
     <string name="multi_select_summary">In edit mode, tap apps to select them, then group, move or remove them together</string>
     <string name="multi_select_entry_point_label">How to start selecting</string>

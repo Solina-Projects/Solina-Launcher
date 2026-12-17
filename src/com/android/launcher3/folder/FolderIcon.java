@@ -66,6 +66,7 @@ import com.android.launcher3.CellLayout;
 import com.android.launcher3.CheckLongPressHelper;
 import com.android.launcher3.DeviceProfile;
 import com.android.launcher3.DropTarget.DragObject;
+import com.android.launcher3.ItemResizeFrame;
 import com.android.launcher3.Launcher;
 import com.android.launcher3.LauncherSettings;
 import com.android.launcher3.OnAlarmListener;
@@ -287,7 +288,7 @@ public class FolderIcon extends FrameLayout implements FloatingIconViewCompanion
                 || mInfo.container != LauncherSettings.Favorites.CONTAINER_DESKTOP) {
             return 1;
         }
-        return Math.max(1, Math.min(3, mInfo.spanX));
+        return Math.max(1, Math.min(4, mInfo.spanX));
     }
 
     public int getFolderSpanY() {
@@ -1047,6 +1048,18 @@ public class FolderIcon extends FrameLayout implements FloatingIconViewCompanion
                         return true;
                     }));
         }
+        if (prefs.getLargeFoldersEnabled().get()
+                && prefs.getFolderCornerResizeEnabled().get()) {
+            items.add(new OptionsPopupView.OptionItem(
+                    getContext().getString(R.string.folder_resize_by_dragging),
+                    ContextCompat.getDrawable(getContext(), R.drawable.ic_folder),
+                    StatsLogManager.LauncherEvent.IGNORE,
+                    view -> {
+                        // Post so the popup finishes closing before the frame opens.
+                        post(this::startCornerResize);
+                        return true;
+                    }));
+        }
         OptionsPopupView<Launcher> popup = OptionsPopupView.<Launcher>show(
                 mActivity, new RectF(bounds), items, true /* shouldAddArrow */);
         if (popup == null) {
@@ -1080,6 +1093,61 @@ public class FolderIcon extends FrameLayout implements FloatingIconViewCompanion
                 }
             }
         };
+    }
+
+    /**
+     * Opens the corner-drag resize frame (free sizes up to 4 wide x 2 tall, or the
+     * current height when taller, e.g. a 3x3 XXL folder). Guards mirror the size
+     * menu: desktop folders only, feature prefs on, home screen unlocked, no drag
+     * in progress.
+     */
+    private void startCornerResize() {
+        if (isInAppDrawer() || isInHotseat() || mInfo == null
+                || mInfo.container != LauncherSettings.Favorites.CONTAINER_DESKTOP) {
+            return;
+        }
+        PreferenceManager prefs = PreferenceManager.getInstance(getContext());
+        if (!prefs.getLargeFoldersEnabled().get()
+                || !prefs.getFolderCornerResizeEnabled().get()) {
+            return;
+        }
+        PreferenceManager2 prefs2 = PreferenceManager2.getInstance(getContext());
+        if (PreferenceCacheExtensionsKt.firstCached(prefs2.getLockHomeScreen())) {
+            return;
+        }
+        if (!(mActivity instanceof Launcher)) {
+            return;
+        }
+        Launcher launcher = (Launcher) mActivity;
+        if (launcher.getDragController().isDragging()) {
+            return;
+        }
+        CellLayout cellLayout = null;
+        if (getParent() != null && getParent().getParent() instanceof CellLayout) {
+            cellLayout = (CellLayout) getParent().getParent();
+        }
+        if (cellLayout == null) {
+            return;
+        }
+        int maxSpanX = Math.max(2, Math.min(4, prefs.getFolderCornerResizeMaxSpan().get()));
+        int maxSpanY = Math.max(2, getFolderSpanY());
+        ItemResizeFrame.show(launcher, this, cellLayout, mInfo,
+                1 /* minSpanX */, 1 /* minSpanY */, maxSpanX, maxSpanY,
+                (spanX, spanY, changed) -> {
+                    if (!changed) {
+                        return;
+                    }
+                    // The frame already persisted span/cell; mirror it for rendering.
+                    mInfo.spanX = spanX;
+                    mInfo.spanY = spanY;
+                    onItemsChanged(false);
+                    requestLayout();
+                    post(() -> {
+                        mPreviewItemManager.recomputePreviewDrawingParams();
+                        onItemsChanged(false);
+                        invalidate();
+                    });
+                });
     }
 
     /** Applies a new folder span, reordering neighbours; toasts when there is no room. */

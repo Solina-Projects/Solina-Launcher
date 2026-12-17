@@ -926,6 +926,12 @@ Solina Launcher فعالیت‌های شما را زیر نظر نمی‌گیر�
     <string name="folder_size_wide">پهن ۲×۱</string>
     <string name="folder_size_tall">بلند ۱×۲</string>
     <string name="folder_size_no_space">برای این اندازه پوشه اینجا جا نیست</string>
+    <string name="folder_resize_by_dragging">تغییر اندازه با کشیدن</string>
+    <string name="folder_corner_resize_label">تغییر اندازه پوشه با کشیدن گوشه‌ها</string>
+    <string name="folder_corner_resize_summary">پوشه را نگه دارید، «تغییر اندازه با کشیدن» را بزنید و گوشه قاب را تا هر اندازه‌ای تا ۴×۲ بکشید</string>
+    <string name="folder_corner_resize_max_span_label">بیشترین پهنای پوشه هنگام کشیدن</string>
+    <string name="item_resize_no_space">برای این اندازه اینجا جا نیست</string>
+    <string name="item_resize_frame_name">تغییر اندازه %1$s</string>
     <string name="multi_select_label">انتخاب چندتایی برنامه‌ها</string>
     <string name="multi_select_summary">در حالت ویرایش روی برنامه‌ها ضربه بزنید تا انتخاب شوند، بعد همه را با هم گروه، جابه‌جا یا حذف کنید</string>
     <string name="multi_select_entry_point_label">شروع انتخاب از کجا باشد</string>

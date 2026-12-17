@@ -137,6 +137,7 @@ fun FolderPreferences(
             )
         }
         val largeFoldersAdapter = prefs.largeFoldersEnabled.getAdapter()
+        val cornerResizeAdapter = prefs.folderCornerResizeEnabled.getAdapter()
         PreferenceGroup(heading = stringResource(id = R.string.large_folders_label)) {
             SwitchPreference(
                 adapter = largeFoldersAdapter,
@@ -154,6 +155,21 @@ fun FolderPreferences(
                     entries = largeFolderPreviewSizeEntries,
                     label = stringResource(id = R.string.large_folder_preview_icon_size_label),
                 )
+                SwitchPreference(
+                    adapter = cornerResizeAdapter,
+                    label = stringResource(id = R.string.folder_corner_resize_label),
+                    description = stringResource(id = R.string.folder_corner_resize_summary),
+                )
+                ExpandAndShrink(visible = cornerResizeAdapter.state.value) {
+                    SliderPreference(
+                        label = stringResource(
+                            id = R.string.folder_corner_resize_max_span_label,
+                        ),
+                        adapter = prefs.folderCornerResizeMaxSpan.getAdapter(),
+                        step = 1,
+                        valueRange = 2..4,
+                    )
+                }
             }
         }
         val multiSelectAdapter = prefs.multiSelectEnabled.getAdapter()

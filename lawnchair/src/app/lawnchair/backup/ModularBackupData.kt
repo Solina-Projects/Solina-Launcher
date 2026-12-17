@@ -281,6 +281,8 @@ internal object ModularBackupData {
         "pref_largeFoldersEnabled",
         "pref_largeFolderDirectLaunch",
         "pref_largeFolderPreviewIconSize",
+        "pref_folderCornerResizeEnabled",
+        "pref_folderCornerResizeMaxSpan",
         "pref_multiSelectEnabled",
         "pref_multiSelectEntryPoint",
         "pref_multiSelectConfirmRemove",
