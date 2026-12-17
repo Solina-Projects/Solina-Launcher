@@ -188,6 +188,17 @@ fun FolderPreferences(
                 )
             }
         }
+        PreferenceGroup(
+            heading = stringResource(id = R.string.per_folder_customization_label),
+        ) {
+            SwitchPreference(
+                adapter = prefs.perFolderCustomizationEnabled.getAdapter(),
+                label = stringResource(id = R.string.per_folder_customization_label),
+                description = stringResource(
+                    id = R.string.per_folder_customization_summary,
+                ),
+            )
+        }
         val largeFoldersAdapter = prefs.largeFoldersEnabled.getAdapter()
         val cornerResizeAdapter = prefs.folderCornerResizeEnabled.getAdapter()
         PreferenceGroup(heading = stringResource(id = R.string.large_folders_label)) {

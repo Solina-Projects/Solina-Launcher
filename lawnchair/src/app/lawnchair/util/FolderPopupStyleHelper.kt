@@ -9,6 +9,7 @@ import androidx.core.graphics.ColorUtils
 import app.lawnchair.glass.LiquidGlassStyleHelper
 import app.lawnchair.preferences.PreferenceManager
 import app.lawnchair.theme.color.tokens.ColorTokens
+import com.android.launcher3.model.data.FolderInfo
 import kotlin.math.max
 import kotlin.math.roundToInt
 
@@ -19,9 +20,18 @@ object FolderPopupStyleHelper {
         context: Context,
         background: GradientDrawable,
     ) {
+        applyOpenFolderBackground(context, background, null)
+    }
+
+    @JvmStatic
+    fun applyOpenFolderBackground(
+        context: Context,
+        background: GradientDrawable,
+        info: FolderInfo?,
+    ) {
         val prefs = PreferenceManager.getInstance(context)
         val density = context.resources.displayMetrics.density
-        val baseColor = resolveFolderBackgroundColor(context)
+        val baseColor = FolderStyleResolver.resolveBackgroundColor(context, info)
         val alpha = getFolderBackgroundAlpha(context)
         val style = prefs.folderSurfaceStyle.get()
         val radiusDp = prefs.folderCornerRadiusDp.get().coerceIn(12, 44)
@@ -34,7 +44,9 @@ object FolderPopupStyleHelper {
         if (LiquidGlassStyleHelper.shouldUseForFoldersPopups(context, style)) {
             // Keep mBackground lightweight during morph and let drawOpenFolderOverlay render full Liquid Glass layers.
             // The glass-frame theme choice (incl. forced dark) also applies here when enabled.
-            val frameTheme = if (prefs.folderGlassFrameEnabled.get()) {
+            val frameTheme = if (prefs.folderGlassFrameEnabled.get() ||
+                FolderStyleResolver.hasGlassFrame(context, info)
+            ) {
                 prefs.folderGlassFrameTheme.get()
             } else {
                 "auto"
@@ -112,14 +124,26 @@ object FolderPopupStyleHelper {
         canvas: Canvas,
         bounds: Rect,
     ) {
+        drawOpenFolderOverlay(context, canvas, bounds, null)
+    }
+
+    @JvmStatic
+    fun drawOpenFolderOverlay(
+        context: Context,
+        canvas: Canvas,
+        bounds: Rect,
+        info: FolderInfo?,
+    ) {
         val prefs = PreferenceManager.getInstance(context)
         val style = prefs.folderSurfaceStyle.get()
         if (!LiquidGlassStyleHelper.shouldUseForFoldersPopups(context, style)) return
         val density = context.resources.displayMetrics.density
         val radiusPx = prefs.folderCornerRadiusDp.get().coerceIn(12, 44) * density
-        val baseColor = resolveFolderBackgroundColor(context)
+        val baseColor = FolderStyleResolver.resolveBackgroundColor(context, info)
         val alphaMultiplier = (getFolderBackgroundAlpha(context) / 255f).coerceIn(0.25f, 1.0f)
-        val frameTheme = if (prefs.folderGlassFrameEnabled.get()) {
+        val frameTheme = if (prefs.folderGlassFrameEnabled.get() ||
+            FolderStyleResolver.hasGlassFrame(context, info)
+        ) {
             prefs.folderGlassFrameTheme.get()
         } else {
             "auto"

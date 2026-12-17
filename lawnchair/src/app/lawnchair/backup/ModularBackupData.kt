@@ -294,6 +294,7 @@ internal object ModularBackupData {
         "pref_folderGlassFrameTheme",
         "pref_folderGlassFrameWidthDp",
         "pref_folderGlassFrameOpacity",
+        "pref_perFolderCustomizationEnabled",
     )
 
     private val THEME_AND_FONTS_KEYS = setOf(

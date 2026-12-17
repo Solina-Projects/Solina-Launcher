@@ -84,6 +84,28 @@ public class FolderInfo extends CollectionInfo {
 
     public int options;
 
+    /** Per-folder custom color (ARGB); 0 = inherit the global folder color. */
+    public int itemColor;
+
+    /**
+     * Packed per-folder style: bits 0-3 shape index (0 = inherit global shape),
+     * bit 4 glass frame, bit 5 expandable in place (reserved for a later feature).
+     * 0 = inherit everything, which is the pre-existing behaviour.
+     */
+    public int itemStyle;
+
+    public static final int STYLE_SHAPE_MASK = 0x0000000F;
+    public static final int STYLE_GLASS_FRAME = 0x00000010;
+    public static final int STYLE_EXPANDABLE = 0x00000020;
+
+    public int getStyleShapeIndex() {
+        return itemStyle & STYLE_SHAPE_MASK;
+    }
+
+    public boolean hasGlassFrameStyle() {
+        return (itemStyle & STYLE_GLASS_FRAME) != 0;
+    }
+
     public FolderNameInfos suggestedFolderNames;
 
     /**
@@ -135,6 +157,8 @@ public class FolderInfo extends CollectionInfo {
     public void onAddToDatabase(@NonNull ContentWriter writer) {
         super.onAddToDatabase(writer);
         writer.put(LauncherSettings.Favorites.OPTIONS, options);
+        writer.put(LauncherSettings.Favorites.ITEM_COLOR, itemColor);
+        writer.put(LauncherSettings.Favorites.ITEM_STYLE, itemStyle);
     }
 
     public boolean hasOption(int optionFlag) {
@@ -230,6 +254,9 @@ public class FolderInfo extends CollectionInfo {
     public void copyFrom(@NonNull ItemInfo info) {
         super.copyFrom(info);
         if (info instanceof FolderInfo fi) {
+            options = fi.options;
+            itemColor = fi.itemColor;
+            itemStyle = fi.itemStyle;
             contents.addAll(fi.getContents());
         }
     }

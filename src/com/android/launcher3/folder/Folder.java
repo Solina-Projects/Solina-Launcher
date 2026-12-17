@@ -104,7 +104,6 @@ import com.android.launcher3.dragndrop.DragController.DragListener;
 import com.android.launcher3.dragndrop.DragOptions;
 import com.android.launcher3.graphics.PathWrapper;
 import com.android.launcher3.graphics.ShapeDelegate;
-import com.android.launcher3.graphics.ThemeManager;
 import com.android.launcher3.logger.LauncherAtom.FromState;
 import com.android.launcher3.logger.LauncherAtom.ToState;
 import com.android.launcher3.logging.StatsLogManager;
@@ -145,6 +144,7 @@ import app.lawnchair.theme.color.tokens.ColorTokens;
 import app.lawnchair.theme.drawable.DrawableTokens;
 import app.lawnchair.util.EditTextExtensions;
 import app.lawnchair.util.FolderPopupStyleHelper;
+import app.lawnchair.util.FolderStyleResolver;
 import app.lawnchair.util.LawnchairUtilsKt;
 
 /**
@@ -684,6 +684,7 @@ public class Folder extends AbstractFloatingView implements ClipPathView, DragSo
 
     void bind(FolderInfo info) {
         mInfo = info;
+        applyFolderStyle();
         mFromTitle = info.title;
         mFromLabelState = info.getFromLabelState();
         updateItemLocationsInDatabaseBatch(true);
@@ -701,6 +702,22 @@ public class Folder extends AbstractFloatingView implements ClipPathView, DragSo
                 replaceFolderWithFinalItem();
             }
         });
+    }
+
+    /**
+     * Re-applies the open-folder background for this folder. mInfo is not set at
+     * inflate time, so this runs on bind and again on animateOpen to honour the
+     * per-folder color/glass override (0 = global style, as before).
+     */
+    void applyFolderStyle() {
+        if (mBackground == null) {
+            return;
+        }
+        mBackground.setColor(
+                FolderStyleResolver.resolveBackgroundColor(getContext(), mInfo));
+        mBackground.setAlpha(LawnchairUtilsKt.getFolderBackgroundAlpha(getContext()));
+        FolderPopupStyleHelper.applyOpenFolderBackground(getContext(), mBackground, mInfo);
+        invalidate();
     }
 
     public void reapplyItemInfo() {
@@ -882,6 +899,7 @@ public class Folder extends AbstractFloatingView implements ClipPathView, DragSo
         // dropping. One resulting issue is that replaceFolderWithFinalItem() can be called twice.
         mDeleteFolderOnDropCompleted = false;
 
+        applyFolderStyle();
         cancelRunningAnimations();
         Log.d("b/383526431", "animateOpen: content child count after cancelling"
                 + " animation: " + mContent.getTotalChildCount());
@@ -977,8 +995,8 @@ public class Folder extends AbstractFloatingView implements ClipPathView, DragSo
         boolean shouldUseSpringMotion = Flags.enableLauncherIconShapes()
                 && Flags.enableExpressiveFolderExpansion();
         if (shouldUseSpringMotion) {
-            ShapeDelegate shapeDelegate =
-                    ThemeManager.INSTANCE.get(mActivityContext.asContext()).getFolderShape();
+            ShapeDelegate shapeDelegate = FolderStyleResolver.resolveShapeDelegate(
+                    mActivityContext.asContext(), mInfo);
             return new FolderAnimationSpringBuilderManager(
                     this, shapeDelegate, mLauncherDelegate
             );
@@ -2045,7 +2063,8 @@ public class Folder extends AbstractFloatingView implements ClipPathView, DragSo
             int count = canvas.save();
             canvas.clipPath(mClipPath.getPath());
             mBackground.draw(canvas);
-            FolderPopupStyleHelper.drawOpenFolderOverlay(getContext(), canvas, mBackground.getBounds());
+            FolderPopupStyleHelper.drawOpenFolderOverlay(getContext(), canvas,
+                    mBackground.getBounds(), mInfo);
             if (!mIsAnimatingClosed) {
                 // If animating open, clip the content to the clip path to keep in bounds.
                 super.dispatchDraw(canvas);
@@ -2057,7 +2076,8 @@ public class Folder extends AbstractFloatingView implements ClipPathView, DragSo
             }
         } else {
             mBackground.draw(canvas);
-            FolderPopupStyleHelper.drawOpenFolderOverlay(getContext(), canvas, mBackground.getBounds());
+            FolderPopupStyleHelper.drawOpenFolderOverlay(getContext(), canvas,
+                    mBackground.getBounds(), mInfo);
             super.dispatchDraw(canvas);
         }
     }

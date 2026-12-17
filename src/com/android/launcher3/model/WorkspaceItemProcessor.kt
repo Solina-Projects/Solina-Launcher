@@ -524,6 +524,8 @@ class WorkspaceItemProcessor(
         }
         if (collection is FolderInfo) {
             collection.options = c.options
+            collection.itemColor = c.itemColor
+            collection.itemStyle = c.itemStyle
         } else {
             // An app pair may be inside another folder, so it needs to preserve rank information.
             collection.rank = c.rank

@@ -51,7 +51,7 @@ import com.android.launcher3.R;
 import com.android.launcher3.celllayout.DelegatedCellDrawing;
 import com.android.launcher3.graphics.PathWrapper;
 import com.android.launcher3.graphics.ShapeDelegate;
-import com.android.launcher3.graphics.ThemeManager;
+import com.android.launcher3.model.data.FolderInfo;
 import com.android.launcher3.util.Themes;
 import com.android.launcher3.views.ActivityContext;
 import app.lawnchair.preferences2.PreferenceCacheExtensionsKt;
@@ -62,7 +62,7 @@ import app.lawnchair.theme.color.tokens.ColorTokens;
 import app.lawnchair.glass.LiquidGlassDrawable;
 import app.lawnchair.glass.LiquidGlassStyleHelper;
 import app.lawnchair.preferences.PreferenceManager;
-import app.lawnchair.util.LawnchairUtilsKt;
+import app.lawnchair.util.FolderStyleResolver;
 
 /**
  * This object represents a FolderIcon preview background. It stores drawing /
@@ -115,6 +115,9 @@ public class PreviewBackground extends DelegatedCellDrawing {
     // preview. Cached drawable rebuilt in setup(); null while the feature is off,
     // in which case drawing is exactly the historical path.
     private LiquidGlassDrawable mGlassFrameDrawable;
+    // Per-folder color/shape (POCO borrow): null for temporary previews (folder
+    // creation, leave-behind), which always use the global style.
+    private FolderInfo mFolderInfo;
     private float mGlassFrameWidthPx;
     private final Rect mGlassFrameBounds = new Rect();
 
@@ -211,6 +214,8 @@ public class PreviewBackground extends DelegatedCellDrawing {
     public void setup(Context context, ActivityContext activity, View invalidateDelegate,
             int availableSpaceX, int availableSpaceY, int topPadding, int spanX, int spanY) {
         mInvalidateDelegate = invalidateDelegate;
+        mFolderInfo = invalidateDelegate instanceof FolderIcon
+                ? ((FolderIcon) invalidateDelegate).mInfo : null;
 
         PreferenceManager2 preferenceManager2 = PreferenceManager2.INSTANCE.get(context);
 
@@ -218,7 +223,7 @@ public class PreviewBackground extends DelegatedCellDrawing {
         ColorOption dotColorOption = PreferenceCacheExtensionsKt.firstCached(preferenceManager2.getNotificationDotColor());
         mDotColor = dotColorOption.getColorPreferenceEntry().getLightColor().invoke(context);
         mStrokeColor = ColorTokens.FolderIconBorderColor.resolveColor(context);
-        mBgColor = LawnchairUtilsKt.resolveFolderPreviewColor(context);
+        mBgColor = FolderStyleResolver.resolvePreviewColor(context, mFolderInfo);
         ta.recycle();
 
         DeviceProfile grid = activity.getDeviceProfile();
@@ -257,11 +262,32 @@ public class PreviewBackground extends DelegatedCellDrawing {
         // Stroke width is 1dp
         mStrokeWidth = context.getResources().getDisplayMetrics().density;
 
-        // Glass frame: read prefs and cache the drawable (frosted alpha, no real blur,
-        // same as the open-folder liquid glass). Corner radius is set per draw because
-        // the accept/hover scale animation changes the preview size.
+        rebuildGlassFrame(context);
+
+        if (DRAW_SHADOW) {
+            float radius = getScaledRadius();
+            float shadowRadius = radius + mStrokeWidth;
+            int shadowColor = Color.argb(SHADOW_OPACITY, 0, 0, 0);
+            mShadowShader = new RadialGradient(0, 0, 1,
+                    new int[] { shadowColor, Color.TRANSPARENT },
+                    new float[] { radius / shadowRadius, 1 },
+                    Shader.TileMode.CLAMP);
+        }
+
+        invalidate();
+    }
+
+    /**
+     * Glass frame: read prefs and cache the drawable (frosted alpha, no real blur,
+     * same as the open-folder liquid glass). Corner radius is set per draw because
+     * the accept/hover scale animation changes the preview size. The frame shows
+     * when enabled globally or for this folder alone (itemStyle glass bit); theme,
+     * width and opacity always come from the global glass-frame prefs.
+     */
+    private void rebuildGlassFrame(Context context) {
         PreferenceManager glassPrefs = PreferenceManager.getInstance(context);
-        if (glassPrefs.getFolderGlassFrameEnabled().get()) {
+        if (glassPrefs.getFolderGlassFrameEnabled().get()
+                || FolderStyleResolver.hasGlassFrame(context, mFolderInfo)) {
             float density = context.getResources().getDisplayMetrics().density;
             mGlassFrameWidthPx = Math.max(1f,
                     Math.min(8, Math.max(1, glassPrefs.getFolderGlassFrameWidthDp().get()))
@@ -275,17 +301,16 @@ public class PreviewBackground extends DelegatedCellDrawing {
             mGlassFrameDrawable = null;
             mGlassFrameWidthPx = 0f;
         }
+    }
 
-        if (DRAW_SHADOW) {
-            float radius = getScaledRadius();
-            float shadowRadius = radius + mStrokeWidth;
-            int shadowColor = Color.argb(SHADOW_OPACITY, 0, 0, 0);
-            mShadowShader = new RadialGradient(0, 0, 1,
-                    new int[] { shadowColor, Color.TRANSPARENT },
-                    new float[] { radius / shadowRadius, 1 },
-                    Shader.TileMode.CLAMP);
-        }
-
+    /**
+     * Re-resolves per-folder color/shape/glass after the user edits them from the
+     * long-press menu, without waiting for a size change to re-run setup().
+     */
+    public void applyFolderStyle(FolderInfo info) {
+        mFolderInfo = info;
+        mBgColor = FolderStyleResolver.resolvePreviewColor(mContext, mFolderInfo);
+        rebuildGlassFrame(mContext);
         invalidate();
     }
 
@@ -410,7 +435,7 @@ public class PreviewBackground extends DelegatedCellDrawing {
     }
 
     private ShapeDelegate getShape() {
-        return ThemeManager.INSTANCE.get(mContext).getFolderShape();
+        return FolderStyleResolver.resolveShapeDelegate(mContext, mFolderInfo);
     }
 
     public void drawShadow(Canvas canvas) {

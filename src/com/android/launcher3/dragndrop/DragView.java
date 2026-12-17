@@ -279,7 +279,12 @@ public abstract class DragView<T extends Context & ActivityContext> extends Fram
                 adaptiveIcon.setBounds(shrunkBounds);
 
                 final Path mask = (adaptiveIcon instanceof FolderAdaptiveIcon
-                        ? themeManager.getFolderShape() : themeManager.getIconShape())
+                        ? app.lawnchair.util.FolderStyleResolver.resolveShapeDelegate(
+                                getContext(),
+                                info instanceof com.android.launcher3.model.data.FolderInfo
+                                        ? (com.android.launcher3.model.data.FolderInfo) info
+                                        : null)
+                        : themeManager.getIconShape())
                         .getPath(shrunkBounds);
 
                 mTranslateX = new SpringFloatValue(DragView.this,

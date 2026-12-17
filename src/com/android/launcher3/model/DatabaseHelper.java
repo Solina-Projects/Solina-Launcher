@@ -74,7 +74,7 @@ public class DatabaseHelper extends NoLocaleSQLiteHelper implements
      * Represents the schema of the database. Changes in scheme need not be backwards compatible.
      * When increasing the scheme version, ensure that downgrade_schema.json is updated
      */
-    public static final int SCHEMA_VERSION = 32;
+    public static final int SCHEMA_VERSION = 33;
     private static final String TAG = "DatabaseHelper";
     private static final boolean LOGD = false;
 
@@ -277,6 +277,15 @@ public class DatabaseHelper extends NoLocaleSQLiteHelper implements
             }
             // Fall through
             case 32: {
+                // Per-folder color/shape (POCO borrow): 0 = inherit global defaults,
+                // so existing rows and old backups keep the current behaviour.
+                if (!addIntegerColumn(db, Favorites.ITEM_COLOR, 0)
+                        || !addIntegerColumn(db, Favorites.ITEM_STYLE, 0)) {
+                    // Old version remains, which means we wipe old data
+                    break;
+                }
+            }
+            case 33: {
                 // DB Upgraded successfully
                 return;
             }

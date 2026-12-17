@@ -31,6 +31,7 @@ import static com.android.launcher3.model.data.FolderInfo.willAcceptItemType;
 import android.animation.Animator;
 import android.animation.AnimatorListenerAdapter;
 import android.animation.ObjectAnimator;
+import android.app.AlertDialog;
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Color;
@@ -40,6 +41,10 @@ import android.graphics.RectF;
 import android.graphics.drawable.Drawable;
 import android.os.Looper;
 import android.os.SystemClock;
+import android.text.InputType;
+import android.text.SpannableString;
+import android.text.Spanned;
+import android.text.style.ForegroundColorSpan;
 import android.util.AttributeSet;
 import android.util.Log;
 import android.util.Property;
@@ -48,6 +53,7 @@ import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewDebug;
 import android.view.ViewGroup;
+import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.Toast;
 
@@ -58,6 +64,7 @@ import androidx.core.content.ContextCompat;
 import app.lawnchair.preferences.PreferenceManager;
 import app.lawnchair.preferences2.PreferenceCacheExtensionsKt;
 import app.lawnchair.preferences2.PreferenceManager2;
+import app.lawnchair.util.FolderStyleResolver;
 
 import com.android.app.animation.Interpolators;
 import com.android.launcher3.Alarm;
@@ -102,6 +109,7 @@ import com.android.launcher3.widget.PendingAddShortcutInfo;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.function.Predicate;
 
 /**
@@ -1015,7 +1023,9 @@ public class FolderIcon extends FrameLayout implements FloatingIconViewCompanion
             return null;
         }
         PreferenceManager prefs = PreferenceManager.getInstance(getContext());
-        if (!prefs.getLargeFoldersEnabled().get() && !isLargeFolder()) {
+        boolean showSizeMenu = prefs.getLargeFoldersEnabled().get() || isLargeFolder();
+        boolean showCustomMenu = prefs.getPerFolderCustomizationEnabled().get();
+        if (!showSizeMenu && !showCustomMenu) {
             return null;
         }
         PreferenceManager2 prefs2 = PreferenceManager2.getInstance(getContext());
@@ -1034,7 +1044,7 @@ public class FolderIcon extends FrameLayout implements FloatingIconViewCompanion
                 R.string.folder_size_tall,
         };
         List<OptionsPopupView.OptionItem> items = new ArrayList<>();
-        for (int i = 0; i < sizes.length; i++) {
+        for (int i = 0; showSizeMenu && i < sizes.length; i++) {
             final int spanX = sizes[i][0];
             final int spanY = sizes[i][1];
             boolean current = getFolderSpanX() == spanX && getFolderSpanY() == spanY;
@@ -1057,6 +1067,35 @@ public class FolderIcon extends FrameLayout implements FloatingIconViewCompanion
                     view -> {
                         // Post so the popup finishes closing before the frame opens.
                         post(this::startCornerResize);
+                        return true;
+                    }));
+        }
+        if (showCustomMenu) {
+            items.add(new OptionsPopupView.OptionItem(
+                    getContext().getString(R.string.folder_custom_color),
+                    ContextCompat.getDrawable(getContext(), R.drawable.ic_folder),
+                    StatsLogManager.LauncherEvent.IGNORE,
+                    view -> {
+                        post(this::showFolderColorDialog);
+                        return true;
+                    }));
+            items.add(new OptionsPopupView.OptionItem(
+                    getContext().getString(R.string.folder_custom_shape),
+                    ContextCompat.getDrawable(getContext(), R.drawable.ic_folder),
+                    StatsLogManager.LauncherEvent.IGNORE,
+                    view -> {
+                        post(this::showFolderShapeDialog);
+                        return true;
+                    }));
+            String glassLabel = (mInfo.hasGlassFrameStyle() ? "\u2713 " : "")
+                    + getContext().getString(R.string.folder_custom_glass_frame);
+            items.add(new OptionsPopupView.OptionItem(
+                    glassLabel,
+                    ContextCompat.getDrawable(getContext(), R.drawable.ic_folder),
+                    StatsLogManager.LauncherEvent.IGNORE,
+                    view -> {
+                        mInfo.itemStyle ^= FolderInfo.STYLE_GLASS_FRAME;
+                        persistFolderStyle();
                         return true;
                     }));
         }
@@ -1093,6 +1132,119 @@ public class FolderIcon extends FrameLayout implements FloatingIconViewCompanion
                 }
             }
         };
+    }
+
+    /** Persists per-folder color/style and refreshes closed + open folder rendering. */
+    private void persistFolderStyle() {
+        mActivity.getModelWriter().updateItemInDatabase(mInfo);
+        mBackground.applyFolderStyle(mInfo);
+        if (mFolder != null) {
+            mFolder.applyFolderStyle();
+        }
+        invalidate();
+    }
+
+    private void showFolderColorDialog() {
+        int[] palette = {
+                0xFF7C4DFF, 0xFF448AFF, 0xFF00BFA5, 0xFF00C853, 0xFFFFAB00,
+                0xFFFF4081, 0xFFFF5252, 0xFF455A64, 0xFFECEFF1, 0xFF263238,
+        };
+        int[] labelRes = {
+                R.string.folder_color_purple, R.string.folder_color_blue,
+                R.string.folder_color_teal, R.string.folder_color_green,
+                R.string.folder_color_amber, R.string.folder_color_pink,
+                R.string.folder_color_red, R.string.folder_color_graphite,
+                R.string.folder_color_light, R.string.folder_color_dark,
+        };
+        CharSequence[] items = new CharSequence[palette.length + 2];
+        items[0] = (mInfo.itemColor == 0 ? "\u2713 " : "")
+                + getContext().getString(R.string.folder_custom_inherit);
+        for (int i = 0; i < palette.length; i++) {
+            String label = (mInfo.itemColor == palette[i] ? "\u2713 " : "")
+                    + "\u25CF " + getContext().getString(labelRes[i]);
+            SpannableString spanned = new SpannableString(label);
+            int dot = label.indexOf('\u25CF');
+            spanned.setSpan(new ForegroundColorSpan(palette[i]), dot, dot + 1,
+                    Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            items[i + 1] = spanned;
+        }
+        items[palette.length + 1] =
+                getContext().getString(R.string.folder_custom_color_custom);
+        new AlertDialog.Builder(getContext())
+                .setTitle(R.string.folder_custom_color)
+                .setItems(items, (dialog, which) -> {
+                    if (which == 0) {
+                        mInfo.itemColor = 0;
+                        persistFolderStyle();
+                    } else if (which <= palette.length) {
+                        mInfo.itemColor = palette[which - 1];
+                        persistFolderStyle();
+                    } else {
+                        showFolderHexColorDialog();
+                    }
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+
+    private void showFolderHexColorDialog() {
+        EditText input = new EditText(getContext());
+        input.setHint(R.string.folder_custom_color_hex_hint);
+        input.setInputType(InputType.TYPE_CLASS_TEXT
+                | InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS);
+        if (mInfo.itemColor != 0) {
+            input.setText(String.format(Locale.US, "#%06X", mInfo.itemColor & 0xFFFFFF));
+            input.setSelection(input.getText().length());
+        }
+        new AlertDialog.Builder(getContext())
+                .setTitle(R.string.folder_custom_color_hex_title)
+                .setView(input)
+                .setPositiveButton(android.R.string.ok, (dialog, which) -> {
+                    String hex = input.getText().toString().trim().replace("#", "");
+                    try {
+                        if (hex.length() == 6) {
+                            mInfo.itemColor = (int) (0xFF000000L | Long.parseLong(hex, 16));
+                        } else if (hex.length() == 8) {
+                            mInfo.itemColor = (int) Long.parseLong(hex, 16);
+                        } else {
+                            throw new NumberFormatException("bad length");
+                        }
+                        if (mInfo.itemColor == 0) {
+                            mInfo.itemColor = 0xFF000000;
+                        }
+                        persistFolderStyle();
+                    } catch (NumberFormatException e) {
+                        Toast.makeText(getContext(),
+                                R.string.folder_custom_color_hex_invalid,
+                                Toast.LENGTH_SHORT).show();
+                    }
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+
+    private void showFolderShapeDialog() {
+        int count = FolderStyleResolver.shapeCount();
+        int current = mInfo.getStyleShapeIndex();
+        if (current < 0 || current > count) {
+            current = 0;
+        }
+        CharSequence[] items = new CharSequence[count + 1];
+        items[0] = (current == 0 ? "\u2713 " : "")
+                + getContext().getString(R.string.folder_custom_inherit);
+        for (int i = 1; i <= count; i++) {
+            items[i] = (current == i ? "\u2713 " : "")
+                    + getContext().getString(FolderStyleResolver.shapeLabelRes(i));
+        }
+        new AlertDialog.Builder(getContext())
+                .setTitle(R.string.folder_custom_shape)
+                .setItems(items, (dialog, which) -> {
+                    mInfo.itemStyle = (mInfo.itemStyle & ~FolderInfo.STYLE_SHAPE_MASK)
+                            | (which & FolderInfo.STYLE_SHAPE_MASK);
+                    persistFolderStyle();
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
     }
 
     /**

@@ -290,6 +290,12 @@ class PreferenceManager @Inject constructor(
     val folderGlassFrameTheme = StringPref("pref_folderGlassFrameTheme", "auto", recreate)
     val folderGlassFrameWidthDp = IntPref("pref_folderGlassFrameWidthDp", 3, recreate)
     val folderGlassFrameOpacity = IntPref("pref_folderGlassFrameOpacity", 85, recreate)
+
+    // Per-folder color/shape (POCO borrow): long-press a folder to give it its own
+    // color, shape or glass frame. Default on; nothing changes until used, and
+    // turning it off falls back to the global folder style without erasing values.
+    val perFolderCustomizationEnabled =
+        BoolPref("pref_perFolderCustomizationEnabled", true, recreate)
     val popupSurfaceStyle = StringPref("pref_popupSurfaceStyle", "glass_card", recreate)
     val popupCornerRadiusDp = IntPref("pref_popupCornerRadiusDp", 24, recreate)
     val popupBgOpacity = IntPref("pref_popupBgOpacity", 100, recreate)

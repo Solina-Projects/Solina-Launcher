@@ -131,6 +131,8 @@ public class LoaderCursor extends CursorWrapper {
     private final int mRankIndex;
     private final int mOptionsIndex;
     private final int mAppWidgetSourceIndex;
+    private final int mItemColorIndex;
+    private final int mItemStyleIndex;
 
     private final PackageManager mPM;
 
@@ -190,6 +192,10 @@ public class LoaderCursor extends CursorWrapper {
         mRankIndex = getColumnIndexOrThrow(Favorites.RANK);
         mOptionsIndex = getColumnIndexOrThrow(Favorites.OPTIONS);
         mAppWidgetSourceIndex = getColumnIndexOrThrow(Favorites.APPWIDGET_SOURCE);
+        // Tolerate a pre-v33 database (e.g. an old backup before upgrade runs):
+        // missing columns read as 0 = inherit global folder color/shape.
+        mItemColorIndex = getColumnIndex(Favorites.ITEM_COLOR);
+        mItemStyleIndex = getColumnIndex(Favorites.ITEM_STYLE);
     }
 
     @Override
@@ -316,6 +322,16 @@ public class LoaderCursor extends CursorWrapper {
      */
     public int getAppWidgetSource() {
         return getInt(mAppWidgetSourceIndex);
+    }
+
+    /** Per-folder custom color (ARGB), or 0 to inherit / column missing. */
+    public int getItemColor() {
+        return mItemColorIndex >= 0 ? getInt(mItemColorIndex) : 0;
+    }
+
+    /** Packed per-folder style, or 0 to inherit / column missing. */
+    public int getItemStyle() {
+        return mItemStyleIndex >= 0 ? getInt(mItemStyleIndex) : 0;
     }
 
     /**
