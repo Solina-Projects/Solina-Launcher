@@ -541,7 +541,8 @@ public class ItemResizeFrame extends AbstractFloatingView {
             int spanX = committed ? mPreviewSpanX : mOrigSpanX;
             int spanY = committed ? mPreviewSpanY : mOrigSpanY;
             OnResizeFinishedListener listener = mListener;
-            mItemView.post(() -> listener.onResizeFinished(spanX, spanY, committed));
+            boolean result = committed;
+            mItemView.post(() -> listener.onResizeFinished(spanX, spanY, result));
         }
     }
 

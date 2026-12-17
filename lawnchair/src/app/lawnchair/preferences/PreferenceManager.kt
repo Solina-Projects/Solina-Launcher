@@ -261,6 +261,7 @@ class PreferenceManager @Inject constructor(
     val largeFolderDirectLaunch = BoolPref("pref_largeFolderDirectLaunch", true, recreate)
     val largeFolderPreviewIconSize =
         StringPref("pref_largeFolderPreviewIconSize", "standard", recreate)
+
     // Corner-drag resize (POCO borrow): long-press menu entry opens a frame whose
     // corners drag the folder to free sizes up to 4 wide x 2 tall. Default on; nothing
     // changes until the menu entry is used. No recreate: read when the menu opens.
