@@ -333,6 +333,7 @@ object LiquidGlassStyleHelper {
     fun swatchForTheme(config: LiquidGlassConfig, theme: String?): String {
         return when (theme) {
             "dark" -> "obsidian_night"
+
             "light" -> if (config.tintSwatch == "obsidian_night" ||
                 config.tintSwatch == "ocean_deep"
             ) {
@@ -340,6 +341,7 @@ object LiquidGlassStyleHelper {
             } else {
                 config.tintSwatch
             }
+
             else -> config.tintSwatch
         }
     }
