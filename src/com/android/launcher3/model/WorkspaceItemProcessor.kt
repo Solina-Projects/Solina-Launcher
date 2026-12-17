@@ -173,8 +173,7 @@ class WorkspaceItemProcessor(
         c.applyCommonProperties(info)
         info.intent = intent
         info.rank = c.rank
-        info.spanX = 1
-        info.spanY = 1
+        applyDesktopSpan(info)
         info.runtimeStatusFlags = info.runtimeStatusFlags or disabledState
         if (isSafeMode && !appInfoWrapper.isSystem()) {
             info.runtimeStatusFlags =
@@ -429,8 +428,7 @@ class WorkspaceItemProcessor(
             c.applyCommonProperties(info)
             info.intent = intent
             info.rank = c.rank
-            info.spanX = 1
-            info.spanY = 1
+            applyDesktopSpan(info)
             info.runtimeStatusFlags = info.runtimeStatusFlags or disabledState
             if (isSafeMode && !appInfoWrapper.isSystem()) {
                 info.runtimeStatusFlags =
@@ -518,8 +516,12 @@ class WorkspaceItemProcessor(
         c.applyCommonProperties(collection)
         // Do not trim the folder label, as is was set by the user.
         collection.title = c.getString(c.mTitleIndex)
-        collection.spanX = 1
-        collection.spanY = 1
+        if (collection is FolderInfo) {
+            applyDesktopSpan(collection)
+        } else {
+            collection.spanX = 1
+            collection.spanY = 1
+        }
         if (collection is FolderInfo) {
             collection.options = c.options
         } else {
@@ -529,6 +531,22 @@ class WorkspaceItemProcessor(
 
         c.markRestored()
         c.checkAndAddItem(collection, loadedItems, memoryLogger)
+    }
+
+
+    /**
+     * Reads the persisted span for a folder/shortcut (large folders, POCO borrow).
+     * Spans only apply on the desktop and are clamped to 1..3 per axis; hotseat and
+     * in-folder items are always 1x1. Existing 1x1 items are unaffected.
+     */
+    private fun applyDesktopSpan(info: ItemInfo) {
+        if (c.container == Favorites.CONTAINER_DESKTOP) {
+            info.spanX = c.spanX.coerceIn(1, MAX_DESKTOP_SPAN)
+            info.spanY = c.spanY.coerceIn(1, MAX_DESKTOP_SPAN)
+        } else {
+            info.spanX = 1
+            info.spanY = 1
+        }
     }
 
     /**
@@ -743,6 +761,9 @@ class WorkspaceItemProcessor(
 
     companion object {
         private const val TAG = "WorkspaceItemProcessor"
+
+        /** Largest folder/shortcut span per axis on the desktop (3x3 XXL folder). */
+        private const val MAX_DESKTOP_SPAN = 3
 
         private fun logWidgetInfo(
             idp: InvariantDeviceProfile,

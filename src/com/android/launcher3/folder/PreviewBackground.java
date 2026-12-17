@@ -99,6 +99,10 @@ public class PreviewBackground extends DelegatedCellDrawing {
     private View mInvalidateDelegate;
 
     int previewSize;
+    // Large folders: preview background can span multiple cells, so width/height are
+    // tracked separately. For a regular 1x1 folder both equal previewSize.
+    int previewWidth;
+    int previewHeight;
     int basePreviewOffsetX;
     int basePreviewOffsetY;
 
@@ -185,6 +189,17 @@ public class PreviewBackground extends DelegatedCellDrawing {
 
     public void setup(Context context, ActivityContext activity, View invalidateDelegate,
             int availableSpaceX, int topPadding) {
+        setup(context, activity, invalidateDelegate, availableSpaceX, 0, topPadding, 1, 1);
+    }
+
+    /**
+     * Span-aware setup for large folders. With span 1x1 this is exactly the historical
+     * behaviour; with a larger span the background fills the spanned cells (minus the
+     * same per-cell inset a 1x1 folder has), leaving {@code availableSpaceY} for the
+     * preview area above the label.
+     */
+    public void setup(Context context, ActivityContext activity, View invalidateDelegate,
+            int availableSpaceX, int availableSpaceY, int topPadding, int spanX, int spanY) {
         mInvalidateDelegate = invalidateDelegate;
 
         PreferenceManager2 preferenceManager2 = PreferenceManager2.INSTANCE.get(context);
@@ -201,10 +216,29 @@ public class PreviewBackground extends DelegatedCellDrawing {
         if (invalidateDelegate instanceof FolderIcon && ((FolderIcon) invalidateDelegate).isInAppDrawer()) {
             int allAppsIconSize = grid.getAllAppsProfile().getIconSizePx();
             previewSize = Math.round(allAppsIconSize * ICON_VISIBLE_AREA_FACTOR);
+            previewWidth = previewSize;
+            previewHeight = previewSize;
             basePreviewOffsetX = (availableSpaceX - previewSize) / 2;
             basePreviewOffsetY = topPadding + (allAppsIconSize - previewSize) / 2;
+        } else if (spanX > 1 || spanY > 1) {
+            // Large folder: keep the same inset a 1x1 folder has inside its cell, on
+            // every side of the spanned area.
+            int cellWidth = availableSpaceX / Math.max(1, spanX);
+            int insetX = Math.max(0, (cellWidth - grid.folderIconSizePx) / 2);
+            previewWidth = Math.max(grid.folderIconSizePx, availableSpaceX - 2 * insetX);
+            basePreviewOffsetX = (availableSpaceX - previewWidth) / 2;
+
+            int previewAreaY = availableSpaceY > 0 ? availableSpaceY : previewWidth;
+            int cellHeight = previewAreaY / Math.max(1, spanY);
+            int insetY = Math.max(0, (cellHeight - grid.folderIconSizePx) / 2);
+            previewHeight = Math.max(grid.folderIconSizePx, previewAreaY - 2 * insetY);
+            basePreviewOffsetY = topPadding + (previewAreaY - previewHeight) / 2;
+
+            previewSize = previewWidth;
         } else {
             previewSize = grid.folderIconSizePx;
+            previewWidth = previewSize;
+            previewHeight = previewSize;
 
             basePreviewOffsetX = (availableSpaceX - previewSize) / 2;
             basePreviewOffsetY = topPadding + grid.folderIconOffsetYPx;
@@ -229,13 +263,25 @@ public class PreviewBackground extends DelegatedCellDrawing {
     void getBounds(Rect outBounds) {
         int top = basePreviewOffsetY;
         int left = basePreviewOffsetX;
-        int right = left + previewSize;
-        int bottom = top + previewSize;
+        int right = left + previewWidth;
+        int bottom = top + previewHeight;
         outBounds.set(left, top, right, bottom);
     }
 
     public int getRadius() {
-        return previewSize / 2;
+        return Math.min(previewWidth, previewHeight) / 2;
+    }
+
+    boolean isRectangular() {
+        return previewWidth != previewHeight;
+    }
+
+    private float scaledWidth() {
+        return previewWidth * mScale;
+    }
+
+    private float scaledHeight() {
+        return previewHeight * mScale;
     }
 
     int getScaledRadius() {
@@ -243,10 +289,16 @@ public class PreviewBackground extends DelegatedCellDrawing {
     }
 
     int getOffsetX() {
+        if (isRectangular()) {
+            return Math.round(basePreviewOffsetX - (scaledWidth() - previewWidth) / 2f);
+        }
         return basePreviewOffsetX - (getScaledRadius() - getRadius());
     }
 
     int getOffsetY() {
+        if (isRectangular()) {
+            return Math.round(basePreviewOffsetY - (scaledHeight() - previewHeight) / 2f);
+        }
         return basePreviewOffsetY - (getScaledRadius() - getRadius());
     }
 
@@ -287,7 +339,14 @@ public class PreviewBackground extends DelegatedCellDrawing {
         mPaint.setStyle(Paint.Style.FILL);
         mPaint.setColor(getBgColor());
 
-        getShape().drawShape(canvas, getOffsetX(), getOffsetY(), getScaledRadius(), mPaint);
+        if (isRectangular()) {
+            float corner = getScaledRadius() * 0.6f;
+            canvas.drawRoundRect(getOffsetX(), getOffsetY(),
+                    getOffsetX() + scaledWidth(), getOffsetY() + scaledHeight(),
+                    corner, corner, mPaint);
+        } else {
+            getShape().drawShape(canvas, getOffsetX(), getOffsetY(), getScaledRadius(), mPaint);
+        }
         drawShadow(canvas);
     }
 
@@ -384,8 +443,15 @@ public class PreviewBackground extends DelegatedCellDrawing {
         mPaint.setStrokeWidth(mStrokeWidth);
 
         float inset = 1f;
-        getShape().drawShape(canvas,
-                getOffsetX() + inset, getOffsetY() + inset, getScaledRadius() - inset, mPaint);
+        if (isRectangular()) {
+            float corner = Math.max(0, getScaledRadius() * 0.6f - inset);
+            canvas.drawRoundRect(getOffsetX() + inset, getOffsetY() + inset,
+                    getOffsetX() + scaledWidth() - inset,
+                    getOffsetY() + scaledHeight() - inset, corner, corner, mPaint);
+        } else {
+            getShape().drawShape(canvas,
+                    getOffsetX() + inset, getOffsetY() + inset, getScaledRadius() - inset, mPaint);
+        }
     }
 
     /**
@@ -397,13 +463,30 @@ public class PreviewBackground extends DelegatedCellDrawing {
 
         mPaint.setStyle(Paint.Style.FILL);
         mPaint.setColor(color);
-        getShape().drawShape(canvas, getOffsetX(), getOffsetY(), getScaledRadius(), mPaint);
+        if (isRectangular()) {
+            float corner = getScaledRadius() * 0.6f;
+            canvas.drawRoundRect(getOffsetX(), getOffsetY(),
+                    getOffsetX() + scaledWidth(), getOffsetY() + scaledHeight(),
+                    corner, corner, mPaint);
+        } else {
+            getShape().drawShape(canvas, getOffsetX(), getOffsetY(), getScaledRadius(), mPaint);
+        }
 
         mScale = originalScale;
     }
 
     public PathWrapper getClipPath() {
         mPath.reset();
+        if (isRectangular()) {
+            float corner = getScaledRadius() * 0.6f;
+            mPath.getPath().addRoundRect(getOffsetX(), getOffsetY(),
+                    getOffsetX() + scaledWidth(), getOffsetY() + scaledHeight(),
+                    corner, corner, android.graphics.Path.Direction.CW);
+            mPath.setBounds(getOffsetX(), getOffsetY(),
+                    getOffsetX() + scaledWidth(), getOffsetY() + scaledHeight());
+            mPath.setCornerRadius(corner);
+            return mPath;
+        }
         float radius = getScaledRadius();
         if (!Flags.enableLauncherIconShapes()) {
             radius = radius * ICON_OVERLAP_FACTOR;

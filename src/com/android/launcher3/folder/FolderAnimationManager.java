@@ -148,7 +148,9 @@ public class FolderAnimationManager implements FolderAnimationCreator {
         float scaleRelativeToDragLayer = mFolder.mActivityContext.getDragLayer()
                 .getDescendantRectRelativeToSelf(mFolderIcon, folderIconPos);
         int scaledRadius = mPreviewBackground.getScaledRadius();
-        float initialSize = (scaledRadius * 2) * scaleRelativeToDragLayer;
+        // Large folders: preview background may span multiple cells.
+        float initialWidth = mPreviewBackground.previewWidth * scaleRelativeToDragLayer;
+        float initialHeight = mPreviewBackground.previewHeight * scaleRelativeToDragLayer;
 
         // Match size/scale of icons in the preview
         float previewScale = rule.scaleForItem(itemsInPreview.size(), 0);
@@ -172,7 +174,7 @@ public class FolderAnimationManager implements FolderAnimationCreator {
 
         int previewItemOffsetX = 0;
         if (Utilities.isRtl(mContext.getResources())) {
-            previewItemOffsetX = (int) (lp.width * initialScale - initialSize);
+            previewItemOffsetX = (int) (lp.width * initialScale - initialWidth);
         }
 
         final int paddingOffsetX = (int) (mContent.getPaddingLeft() * initialScale);
@@ -198,8 +200,8 @@ public class FolderAnimationManager implements FolderAnimationCreator {
         int totalOffsetX = paddingOffsetX + previewItemOffsetX;
         Rect startRect = new Rect(totalOffsetX,
                 paddingOffsetY,
-                Math.round((totalOffsetX + initialSize)),
-                Math.round((paddingOffsetY + initialSize)));
+                Math.round((totalOffsetX + initialWidth)),
+                Math.round((paddingOffsetY + initialHeight)));
         Rect endRect = new Rect(0, 0, lp.width, lp.height);
         float finalRadius = mFolderBackground.getCornerRadius();
 

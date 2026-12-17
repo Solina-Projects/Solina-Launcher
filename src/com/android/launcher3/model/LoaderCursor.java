@@ -670,14 +670,6 @@ public class LoaderCursor extends CursorWrapper {
 
         final int countX = mIDP.numColumns;
         final int countY = mIDP.numRows;
-        if (item.container == Favorites.CONTAINER_DESKTOP && item.cellX < 0 || item.cellY < 0
-                || item.cellX + item.spanX > countX || item.cellY + item.spanY > countY) {
-            Log.e(TAG, "Error loading shortcut " + item
-                    + " into cell (" + containerIndex + "-" + item.screenId + ":"
-                    + item.cellX + "," + item.cellY
-                    + ") out of screen bounds ( " + countX + "x" + countY + ")");
-            return false;
-        }
 
         if (!mOccupied.containsKey(item.screenId)) {
             GridOccupancy screen = new GridOccupancy(countX + 1, countY + 1);
@@ -693,6 +685,22 @@ public class LoaderCursor extends CursorWrapper {
         }
         final GridOccupancy occupancy = mOccupied.get(item.screenId);
 
+        // Large folders/shortcuts (span > 1) must survive a grid shrink or a restore onto
+        // a smaller grid: shift/shrink them into a vacant area instead of deleting them.
+        if ((item instanceof FolderInfo || item instanceof WorkspaceItemInfo)
+                && (item.spanX > 1 || item.spanY > 1)) {
+            repairDesktopPlacement(item, occupancy, countX, countY);
+        }
+
+        if (item.container == Favorites.CONTAINER_DESKTOP && item.cellX < 0 || item.cellY < 0
+                || item.cellX + item.spanX > countX || item.cellY + item.spanY > countY) {
+            Log.e(TAG, "Error loading shortcut " + item
+                    + " into cell (" + containerIndex + "-" + item.screenId + ":"
+                    + item.cellX + "," + item.cellY
+                    + ") out of screen bounds ( " + countX + "x" + countY + ")");
+            return false;
+        }
+
         // Check if any workspace icons overlap with each other
         if (occupancy.isRegionVacant(item.cellX, item.cellY, item.spanX, item.spanY)) {
             occupancy.markCells(item, true);
@@ -703,6 +711,95 @@ public class LoaderCursor extends CursorWrapper {
                     + item.cellX + "," + item.cellX + "," + item.spanX + "," + item.spanY
                     + ") already occupied");
             return PreferenceCacheExtensionsKt.firstCached(preferenceManager2.getAllowWidgetOverlap());
+        }
+    }
+
+    /**
+     * Repairs the placement of a large folder/shortcut that no longer fits (grid shrink,
+     * restore onto a smaller grid, overlap). Prefers keeping the span and shifting the
+     * cell left/up, then shrinking the span; as a last resort uses any vacant 1x1 cell
+     * on the screen. Only leaves the item untouched when the screen is completely full,
+     * in which case the normal placement check rejects it. Persists any change.
+     */
+    private void repairDesktopPlacement(
+            ItemInfo item, GridOccupancy occupancy, int countX, int countY) {
+        boolean inBounds = item.cellX >= 0 && item.cellY >= 0
+                && item.cellX + item.spanX <= countX && item.cellY + item.spanY <= countY;
+        if (inBounds && occupancy.isRegionVacant(item.cellX, item.cellY, item.spanX, item.spanY)) {
+            return;
+        }
+        int origCellX = item.cellX;
+        int origCellY = item.cellY;
+        int origSpanX = Math.max(1, item.spanX);
+        int origSpanY = Math.max(1, item.spanY);
+
+        // Span candidates, largest area first so we shrink as little as possible.
+        java.util.List<int[]> spanCandidates = new java.util.ArrayList<>();
+        for (int sx = 1; sx <= origSpanX; sx++) {
+            for (int sy = 1; sy <= origSpanY; sy++) {
+                spanCandidates.add(new int[]{sx, sy});
+            }
+        }
+        spanCandidates.sort((a, b) -> {
+            int areaDiff = (b[0] * b[1]) - (a[0] * a[1]);
+            if (areaDiff != 0) return areaDiff;
+            return Math.abs(origSpanX - a[0]) + Math.abs(origSpanY - a[1])
+                    - (Math.abs(origSpanX - b[0]) + Math.abs(origSpanY - b[1]));
+        });
+
+        for (int[] span : spanCandidates) {
+            int maxX = Math.min(origCellX, countX - span[0]);
+            int maxY = Math.min(origCellY, countY - span[1]);
+            int bestX = -1;
+            int bestY = -1;
+            int bestDistance = Integer.MAX_VALUE;
+            for (int x = 0; x <= maxX; x++) {
+                for (int y = 0; y <= maxY; y++) {
+                    if (!occupancy.isRegionVacant(x, y, span[0], span[1])) continue;
+                    int distance = Math.abs(origCellX - x) + Math.abs(origCellY - y);
+                    if (distance < bestDistance) {
+                        bestDistance = distance;
+                        bestX = x;
+                        bestY = y;
+                    }
+                }
+            }
+            if (bestX >= 0) {
+                applyRepairedPlacement(item, bestX, bestY, span[0], span[1]);
+                return;
+            }
+        }
+
+        // Nothing vacant at or above/left of the original cell: use any free 1x1 cell
+        // rather than deleting the folder.
+        for (int y = 0; y < countY; y++) {
+            for (int x = 0; x < countX; x++) {
+                if (occupancy.isRegionVacant(x, y, 1, 1)) {
+                    applyRepairedPlacement(item, x, y, 1, 1);
+                    return;
+                }
+            }
+        }
+        Log.e(TAG, "No vacant cell to repair large item placement: " + item);
+    }
+
+    private void applyRepairedPlacement(ItemInfo item, int cellX, int cellY, int spanX, int spanY) {
+        if (item.cellX == cellX && item.cellY == cellY
+                && item.spanX == spanX && item.spanY == spanY) {
+            return;
+        }
+        FileLog.d(TAG, "Repairing large item placement " + item
+                + " -> cell (" + cellX + "," + cellY + ") span " + spanX + "x" + spanY);
+        item.cellX = cellX;
+        item.cellY = cellY;
+        item.spanX = spanX;
+        item.spanY = spanY;
+        if (item.id == id && item.id != ItemInfo.NO_ID) {
+            updater().put(Favorites.CELLX, cellX)
+                    .put(Favorites.CELLY, cellY)
+                    .put(Favorites.SPANX, spanX)
+                    .put(Favorites.SPANY, spanY)
+                    .commit();
         }
     }
 

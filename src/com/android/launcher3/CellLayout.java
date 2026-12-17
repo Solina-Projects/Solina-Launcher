@@ -1661,6 +1661,78 @@ public class CellLayout extends ViewGroup {
         return swapSolution.isSolution;
     }
 
+    /**
+     * Resizes an item already placed in this layout to the given span, reordering
+     * neighbours out of the way (used by large folders). Tries the current anchor and
+     * anchors that preserve the right/bottom edge, each with several reorder
+     * directions. On success the new placement (including displaced neighbours) is
+     * committed to the database; on failure nothing is changed.
+     *
+     * @return true if the resize was applied
+     */
+    public boolean resizeItemInPlace(View view, int spanX, int spanY) {
+        if (spanX < 1 || spanY < 1 || spanX > mCountX || spanY > mCountY) {
+            return false;
+        }
+        CellLayoutLayoutParams lp = (CellLayoutLayoutParams) view.getLayoutParams();
+        int oldCellX = lp.getCellX();
+        int oldCellY = lp.getCellY();
+        int oldSpanX = lp.cellHSpan;
+        int oldSpanY = lp.cellVSpan;
+        if (oldSpanX == spanX && oldSpanY == spanY) {
+            return true;
+        }
+
+        int[][] anchors = {
+                {oldCellX, oldCellY},
+                {oldCellX + oldSpanX - spanX, oldCellY},
+                {oldCellX, oldCellY + oldSpanY - spanY},
+                {oldCellX + oldSpanX - spanX, oldCellY + oldSpanY - spanY},
+        };
+        int[][] directions = {
+                {1, 1}, {-1, 1}, {1, -1}, {-1, -1},
+                {1, 0}, {0, 1}, {-1, 0}, {0, -1}, {0, 0},
+        };
+
+        for (int[] anchor : anchors) {
+            int cellX = Math.max(0, Math.min(anchor[0], mCountX - spanX));
+            int cellY = Math.max(0, Math.min(anchor[1], mCountY - spanY));
+            for (int[] direction : directions) {
+                if (!createAreaForResize(cellX, cellY, spanX, spanY, view, direction,
+                        false /* commit */)) {
+                    continue;
+                }
+                // Solution found and copied to temp state for the neighbours; now place
+                // the resized item itself and commit everything, mirroring the commit
+                // branch of createAreaForResize.
+                lp.setTmpCellX(cellX);
+                lp.setTmpCellY(cellY);
+                lp.cellHSpan = spanX;
+                lp.cellVSpan = spanY;
+                mTmpOccupied.markCells(cellX, cellY, spanX, spanY, true);
+                commitTempPlacement(null);
+                completeAndClearReorderPreviewAnimations();
+                setItemPlacementDirty(false);
+                setUseTempCoords(false);
+                mShortcutsAndWidgets.requestLayout();
+                return true;
+            }
+        }
+
+        // No solution: restore temp state so nothing is left half-moved.
+        revertTempState();
+        int childCount = mShortcutsAndWidgets.getChildCount();
+        for (int i = 0; i < childCount; i++) {
+            CellLayoutLayoutParams childLp =
+                    (CellLayoutLayoutParams) mShortcutsAndWidgets.getChildAt(i).getLayoutParams();
+            childLp.setTmpCellX(childLp.getCellX());
+            childLp.setTmpCellY(childLp.getCellY());
+        }
+        setUseTempCoords(false);
+        mShortcutsAndWidgets.requestLayout();
+        return false;
+    }
+
     public ReorderAlgorithm createReorderAlgorithm() {
         return new ReorderAlgorithm(this);
     }

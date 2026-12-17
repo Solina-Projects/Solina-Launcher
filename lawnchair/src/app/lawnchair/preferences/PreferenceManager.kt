@@ -253,6 +253,14 @@ class PreferenceManager @Inject constructor(
     val workspaceTransitionIntensity = FloatPref("pref_workspaceTransitionIntensity", 1.0f, recreate)
     val folderSurfaceStyle = StringPref("pref_folderSurfaceStyle", "liquid_glass", recreate)
     val folderCornerRadiusDp = IntPref("pref_folderCornerRadiusDp", 28, recreate)
+
+    // Large folders (POCO borrow): per-folder 2x2 / 3x3 size chosen from the folder
+    // long-press menu. Default on, but existing folders stay 1x1 until resized, so the
+    // current layout is untouched.
+    val largeFoldersEnabled = BoolPref("pref_largeFoldersEnabled", true, recreate)
+    val largeFolderDirectLaunch = BoolPref("pref_largeFolderDirectLaunch", true, recreate)
+    val largeFolderPreviewIconSize =
+        StringPref("pref_largeFolderPreviewIconSize", "standard", recreate)
     val popupSurfaceStyle = StringPref("pref_popupSurfaceStyle", "glass_card", recreate)
     val popupCornerRadiusDp = IntPref("pref_popupCornerRadiusDp", 24, recreate)
     val popupBgOpacity = IntPref("pref_popupBgOpacity", 100, recreate)

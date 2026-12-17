@@ -63,6 +63,19 @@ fun FolderPreferences(
                 ListPreferenceEntry("classic") { stringResource(R.string.folder_style_classic) },
             )
         }
+        val largeFolderPreviewSizeEntries = remember {
+            listOf(
+                ListPreferenceEntry("compact") {
+                    stringResource(R.string.large_folder_preview_compact)
+                },
+                ListPreferenceEntry("standard") {
+                    stringResource(R.string.large_folder_preview_standard)
+                },
+                ListPreferenceEntry("roomy") {
+                    stringResource(R.string.large_folder_preview_roomy)
+                },
+            )
+        }
         PreferenceGroup(heading = stringResource(id = R.string.general_label)) {
             NavigationActionPreference(
                 label = stringResource(id = R.string.folder_shape_label),
@@ -99,6 +112,26 @@ fun FolderPreferences(
                 valueRange = 0F..1F,
                 showAsPercentage = true,
             )
+        }
+        val largeFoldersAdapter = prefs.largeFoldersEnabled.getAdapter()
+        PreferenceGroup(heading = stringResource(id = R.string.large_folders_label)) {
+            SwitchPreference(
+                adapter = largeFoldersAdapter,
+                label = stringResource(id = R.string.large_folders_label),
+                description = stringResource(id = R.string.large_folders_summary),
+            )
+            ExpandAndShrink(visible = largeFoldersAdapter.state.value) {
+                SwitchPreference(
+                    adapter = prefs.largeFolderDirectLaunch.getAdapter(),
+                    label = stringResource(id = R.string.large_folder_direct_launch_label),
+                    description = stringResource(id = R.string.large_folder_direct_launch_summary),
+                )
+                ListPreference(
+                    adapter = prefs.largeFolderPreviewIconSize.getAdapter(),
+                    entries = largeFolderPreviewSizeEntries,
+                    label = stringResource(id = R.string.large_folder_preview_icon_size_label),
+                )
+            }
         }
         PreferenceGroup(heading = stringResource(id = R.string.grid)) {
             SliderPreference(

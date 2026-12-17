@@ -2074,6 +2074,12 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
             if (btv.isDisplaySearchResult()) {
                 dragOptions.preDragEndScale = (float) mAllAppsIconSize / btv.getIconSize();
             }
+        } else if (child instanceof FolderIcon) {
+            // Large folders: long-press shows the folder size menu; dragging past the
+            // threshold still starts the normal folder drag.
+            if (!dragOptions.isAccessibleDrag) {
+                dragOptions.preDragCondition = ((FolderIcon) child).startLongPressAction();
+            }
         }
 
         boolean lockHomeScreen = PreferenceCacheExtensionsKt.firstCached(mPreferenceManager2.getLockHomeScreen());
@@ -2230,8 +2236,20 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
             return false;
         }
 
+        // A large item (span > 1) dropped on an icon reorders instead of creating a
+        // folder, and a large target cannot become a folder member.
+        if (info.spanX > 1 || info.spanY > 1) {
+            return false;
+        }
+        if (!(dropOverView.getTag() instanceof ItemInfo dropOverInfo)) {
+            return false;
+        }
+        if (dropOverInfo.spanX > 1 || dropOverInfo.spanY > 1) {
+            return false;
+        }
+
         boolean aboveShortcut = Folder.willAccept(dropOverView.getTag())
-                && ((ItemInfo) dropOverView.getTag()).container != CONTAINER_HOTSEAT_PREDICTION;
+                && dropOverInfo.container != CONTAINER_HOTSEAT_PREDICTION;
         boolean willBecomeShortcut = FolderInfo.willAcceptItemType(info.itemType);
 
         return (aboveShortcut && willBecomeShortcut);
@@ -2254,6 +2272,10 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
             }
         }
 
+        if (dragInfo.spanX > 1 || dragInfo.spanY > 1) {
+            // Large items reorder instead of being absorbed into a folder.
+            return false;
+        }
         if (dropOverView instanceof FolderIcon) {
             FolderIcon fi = (FolderIcon) dropOverView;
             if (fi.acceptDrop(dragInfo)) {
@@ -2380,6 +2402,19 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
                         mDragInfo.screenId : getCellLayoutId(dropTargetLayout);
                 int spanX = mDragInfo != null ? mDragInfo.spanX : 1;
                 int spanY = mDragInfo != null ? mDragInfo.spanY : 1;
+                if (hasMovedIntoHotseat
+                        && !(d.dragInfo instanceof LauncherAppWidgetInfo)
+                        && (spanX > 1 || spanY > 1)) {
+                    // Large folders/shortcuts are clamped to 1x1 in the hotseat.
+                    spanX = 1;
+                    spanY = 1;
+                    d.dragInfo.spanX = 1;
+                    d.dragInfo.spanY = 1;
+                    if (mDragInfo != null) {
+                        mDragInfo.spanX = 1;
+                        mDragInfo.spanY = 1;
+                    }
+                }
                 // First we find the cell nearest to point at which the item is
                 // dropped, without any consideration to whether there is an item there.
 

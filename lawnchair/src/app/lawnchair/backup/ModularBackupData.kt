@@ -278,6 +278,9 @@ internal object ModularBackupData {
         "home_icon_label_folder_size_factor",
         "pref_folderSurfaceStyle",
         "pref_folderCornerRadiusDp",
+        "pref_largeFoldersEnabled",
+        "pref_largeFolderDirectLaunch",
+        "pref_largeFolderPreviewIconSize",
     )
 
     private val THEME_AND_FONTS_KEYS = setOf(
