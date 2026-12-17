@@ -963,6 +963,15 @@ Solina Launcher فعالیت‌های شما را زیر نظر نمی‌گیر�
     <string name="multi_select_folder_entry">%1$s (%2$d برنامه)</string>
     <string name="multi_select_remove_title">موارد انتخاب‌شده حذف شوند؟</string>
     <string name="multi_select_remove_message">%1$d مورد از صفحه اصلی حذف می‌شود. خود برنامه‌ها حذف نمی‌شوند.</string>
+    <string name="super_icon_label">آیکون‌های بزرگ</string>
+    <string name="super_icon_summary">برنامه را نگه دارید و «اندازه آیکون» را بزنید تا ۲×۱، ۱×۲ یا ۲×۲ شود</string>
+    <string name="super_icon_icon_size">اندازه آیکون</string>
+    <string name="super_icon_max_size_label">بیشترین اندازه آیکون بزرگ</string>
+    <string name="super_icon_max_size_wide">فقط پهن/بلند (۲×۱ / ۱×۲)</string>
+    <string name="super_icon_max_size_square">مربع هم باشد (تا ۲×۲)</string>
+    <string name="super_icon_show_label_label">نمایش نام زیر آیکون بزرگ</string>
+    <string name="super_icon_show_label_summary">نام برنامه زیر آیکون‌های بزرگ‌شده بماند</string>
+    <string name="super_icon_no_space">برای این اندازه آیکون اینجا جا نیست</string>
     <string name="popup_surface_style_label">استایل منوی پاپ‌آپ (لمس طولانی)</string>
     <string name="popup_style_glass_card">منوی شیشه‌ای مدرن</string>
     <string name="popup_style_elevated_3d">منوی برجسته سه‌بعدی</string>

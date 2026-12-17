@@ -287,6 +287,9 @@ internal object ModularBackupData {
         "pref_multiSelectEntryPoint",
         "pref_multiSelectConfirmRemove",
         "pref_multiSelectBadgeStyle",
+        "pref_superIconEnabled",
+        "pref_superIconMaxSize",
+        "pref_superIconShowLabel",
     )
 
     private val THEME_AND_FONTS_KEYS = setOf(

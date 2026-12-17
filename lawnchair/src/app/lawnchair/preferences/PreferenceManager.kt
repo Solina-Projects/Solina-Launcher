@@ -275,6 +275,13 @@ class PreferenceManager @Inject constructor(
     val multiSelectEntryPoint = StringPref("pref_multiSelectEntryPoint", "both", recreate)
     val multiSelectConfirmRemove = BoolPref("pref_multiSelectConfirmRemove", true, recreate)
     val multiSelectBadgeStyle = StringPref("pref_multiSelectBadgeStyle", "check", recreate)
+
+    // Super icons (POCO borrow): a single desktop app can span 2x1 / 1x2 / 2x2 via
+    // the long-press "Icon size" entry. Default on; existing icons stay 1x1 until
+    // resized, so the current layout is untouched.
+    val superIconEnabled = BoolPref("pref_superIconEnabled", true, recreate)
+    val superIconMaxSize = StringPref("pref_superIconMaxSize", "2x2", recreate)
+    val superIconShowLabel = BoolPref("pref_superIconShowLabel", true, recreate)
     val popupSurfaceStyle = StringPref("pref_popupSurfaceStyle", "glass_card", recreate)
     val popupCornerRadiusDp = IntPref("pref_popupCornerRadiusDp", 24, recreate)
     val popupBgOpacity = IntPref("pref_popupBgOpacity", 100, recreate)

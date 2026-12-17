@@ -89,6 +89,16 @@ fun FolderPreferences(
                 },
             )
         }
+        val superIconMaxSizeEntries = remember {
+            listOf(
+                ListPreferenceEntry("2x1") {
+                    stringResource(R.string.super_icon_max_size_wide)
+                },
+                ListPreferenceEntry("2x2") {
+                    stringResource(R.string.super_icon_max_size_square)
+                },
+            )
+        }
         val multiSelectBadgeEntries = remember {
             listOf(
                 ListPreferenceEntry("check") {
@@ -196,6 +206,28 @@ fun FolderPreferences(
                     adapter = prefs.multiSelectBadgeStyle.getAdapter(),
                     entries = multiSelectBadgeEntries,
                     label = stringResource(id = R.string.multi_select_badge_style_label),
+                )
+            }
+        }
+        val superIconAdapter = prefs.superIconEnabled.getAdapter()
+        PreferenceGroup(heading = stringResource(id = R.string.super_icon_label)) {
+            SwitchPreference(
+                adapter = superIconAdapter,
+                label = stringResource(id = R.string.super_icon_label),
+                description = stringResource(id = R.string.super_icon_summary),
+            )
+            ExpandAndShrink(visible = superIconAdapter.state.value) {
+                ListPreference(
+                    adapter = prefs.superIconMaxSize.getAdapter(),
+                    entries = superIconMaxSizeEntries,
+                    label = stringResource(id = R.string.super_icon_max_size_label),
+                )
+                SwitchPreference(
+                    adapter = prefs.superIconShowLabel.getAdapter(),
+                    label = stringResource(id = R.string.super_icon_show_label_label),
+                    description = stringResource(
+                        id = R.string.super_icon_show_label_summary,
+                    ),
                 )
             }
         }

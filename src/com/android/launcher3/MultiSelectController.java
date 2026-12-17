@@ -344,7 +344,17 @@ public class MultiSelectController {
         int margin = dp(2);
         boolean rtl = view.getLayoutDirection() == View.LAYOUT_DIRECTION_RTL;
         int left = rtl ? margin : view.getWidth() - size - margin;
-        badge.setBounds(left, margin, left + size, margin + size);
+        int top = margin;
+        // Super icons: the badge belongs on the enlarged icon's corner, not the
+        // spanned cell's corner. Normal 1x1 items keep the cell-corner position.
+        if (view instanceof BubbleTextView bubble && bubble.isSuperIcon()) {
+            Rect iconBounds = new Rect();
+            bubble.getIconBounds(iconBounds);
+            left = rtl ? iconBounds.left - size / 3
+                    : iconBounds.right - size + size / 3;
+            top = Math.max(0, iconBounds.top - size / 3);
+        }
+        badge.setBounds(left, top, left + size, top + size);
         view.invalidate();
     }
 

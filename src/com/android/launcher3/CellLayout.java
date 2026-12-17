@@ -828,6 +828,9 @@ public class CellLayout extends ViewGroup {
                     ? PreferenceCacheExtensionsKt.firstCached(pref.getEnableLabelInDock())
                     : true;
             bubbleChild.setTextVisibility(enableLabel);
+            // Super icons (POCO borrow): enlarge desktop spans, clear when the item
+            // lands in the hotseat. Runs before the hotseat sizing below.
+            bubbleChild.applySuperIconSizing();
             if (mContainerType == HOTSEAT) {
                 bubbleChild.setLabelVerticalOffsetDp(PreferenceCacheExtensionsKt.firstCached(
                         pref.getHotseatIconLabelVerticalOffset(), pref));

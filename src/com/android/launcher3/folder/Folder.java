@@ -1152,7 +1152,10 @@ public class Folder extends AbstractFloatingView implements ClipPathView, DragSo
     public boolean acceptDrop(DragObject d) {
         // LC: App drawer folders are not backed by the launcher model, so dropping
         // into them would write through ModelWriter and crash (#7127).
-        return !isInAppDrawer() && willAcceptItemType(d.dragInfo.itemType);
+        // Large items (large folders / super icons) reorder instead of being
+        // absorbed, mirroring the workspace drop guards.
+        return !isInAppDrawer() && willAcceptItemType(d.dragInfo.itemType)
+                && d.dragInfo.spanX <= 1 && d.dragInfo.spanY <= 1;
     }
 
     public void onDragEnter(DragObject d) {
@@ -1692,15 +1695,27 @@ public class Folder extends AbstractFloatingView implements ClipPathView, DragSo
         }
 
         rank = Utilities.boundToRange(rank, 0, mInfo.getContents().size());
+        // In-folder items are always 1x1: a super icon grouped/added into a folder
+        // loses its span (persisted below, not just in memory).
+        boolean wasLarge = item.spanX > 1 || item.spanY > 1;
+        item.spanX = 1;
+        item.spanY = 1;
         mInfo.getContents().add(rank, item);
 
         if (!mSuppressContentUpdate) {
             FolderGridOrganizer verifier = createFolderGridOrganizer(
                     mActivityContext.getDeviceProfile()).setFolderInfo(mInfo);
             verifier.updateRankAndPos(item, rank);
-            mActivityContext.getModelWriter().addOrMoveItemInDatabase(item, mInfo.id, 0,
-                    item.cellX,
-                    item.cellY);
+            if (wasLarge && item.id != ItemInfo.NO_ID) {
+                // addOrMoveItemInDatabase does not write the span; persist the 1x1
+                // clamp explicitly so the size does not resurrect on reload/drag-out.
+                mActivityContext.getModelWriter().modifyItemInDatabase(item, mInfo.id, 0,
+                        item.cellX, item.cellY, 1, 1);
+            } else {
+                mActivityContext.getModelWriter().addOrMoveItemInDatabase(item, mInfo.id, 0,
+                        item.cellX,
+                        item.cellY);
+            }
             updateItemLocationsInDatabaseBatch(false);
 
             if (mContent.areViewsBound()) {

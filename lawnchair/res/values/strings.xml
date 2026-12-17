@@ -1319,6 +1319,15 @@
     <string name="multi_select_folder_entry">%1$s (%2$d apps)</string>
     <string name="multi_select_remove_title">Remove selected items?</string>
     <string name="multi_select_remove_message">%1$d item(s) will be removed from the home screen. Apps themselves are not uninstalled.</string>
+    <string name="super_icon_label">Super icons</string>
+    <string name="super_icon_summary">Long-press an app and choose Icon size to make it 2×1, 1×2 or 2×2</string>
+    <string name="super_icon_icon_size">Icon size</string>
+    <string name="super_icon_max_size_label">Maximum super icon size</string>
+    <string name="super_icon_max_size_wide">Wide/tall only (2×1 / 1×2)</string>
+    <string name="super_icon_max_size_square">Square too (up to 2×2)</string>
+    <string name="super_icon_show_label_label">Show label on super icons</string>
+    <string name="super_icon_show_label_summary">Keep the app name under enlarged icons</string>
+    <string name="super_icon_no_space">No space for that icon size here</string>
     <string name="popup_surface_style_label">Popup menu style</string>
     <string name="popup_style_glass_card">Frosted Glass Popup</string>
     <string name="popup_style_elevated_3d">Elevated 3D Popup</string>

@@ -78,6 +78,8 @@ public class ItemResizeFrame extends AbstractFloatingView {
     private int mMinSpanY = 1;
     private int mMaxSpanX = 1;
     private int mMaxSpanY = 1;
+    // Optional cap on spanX * spanY (super icons: 2 when 2x2 is disallowed).
+    private int mMaxArea = Integer.MAX_VALUE;
 
     // Placement when the frame opened; a failed/cancelled resize returns to this.
     private int mOrigCellX;
@@ -150,6 +152,14 @@ public class ItemResizeFrame extends AbstractFloatingView {
             @NonNull CellLayout cellLayout, @NonNull ItemInfo info,
             int minSpanX, int minSpanY, int maxSpanX, int maxSpanY,
             @Nullable OnResizeFinishedListener listener) {
+        return show(launcher, itemView, cellLayout, info, minSpanX, minSpanY, maxSpanX,
+                maxSpanY, Integer.MAX_VALUE, listener);
+    }
+
+    public static boolean show(@NonNull Launcher launcher, @NonNull View itemView,
+            @NonNull CellLayout cellLayout, @NonNull ItemInfo info,
+            int minSpanX, int minSpanY, int maxSpanX, int maxSpanY, int maxArea,
+            @Nullable OnResizeFinishedListener listener) {
         if (itemView.getParent() == null
                 || info.container != LauncherSettings.Favorites.CONTAINER_DESKTOP
                 || launcher.getDragController().isDragging()) {
@@ -164,6 +174,7 @@ public class ItemResizeFrame extends AbstractFloatingView {
         ItemResizeFrame frame = new ItemResizeFrame(launcher);
         frame.setup(itemView, cellLayout, info, minSpanX, minSpanY, maxSpanX, maxSpanY,
                 listener);
+        frame.mMaxArea = Math.max(1, maxArea);
         frame.setTag(info);
         frame.setContentDescription(
                 launcher.getString(R.string.item_resize_frame_name, info.title));
@@ -437,6 +448,23 @@ public class ItemResizeFrame extends AbstractFloatingView {
             if (cellY < 0) {
                 cellY = 0;
             }
+        }
+        // Area cap: shrink the taller axis first so e.g. a 2x2 target with a
+        // 2-cell cap previews as 2x1 instead of being refused outright.
+        while (spanX * spanY > mMaxArea && (spanX > mMinSpanX || spanY > mMinSpanY)) {
+            if (spanY > mMinSpanY && spanY >= spanX) {
+                spanY--;
+            } else if (spanX > mMinSpanX) {
+                spanX--;
+            } else {
+                spanY--;
+            }
+        }
+        if (!mRightActive) {
+            cellX = mBaseCellX + mBaseSpanX - spanX;
+        }
+        if (!mBottomActive) {
+            cellY = mBaseCellY + mBaseSpanY - spanY;
         }
         cellX = clamp(cellX, 0, mCellLayout.getCountX() - spanX);
         cellY = clamp(cellY, 0, mCellLayout.getCountY() - spanY);

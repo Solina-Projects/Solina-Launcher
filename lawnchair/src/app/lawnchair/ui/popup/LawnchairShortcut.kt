@@ -22,6 +22,7 @@ import android.view.View
 import android.widget.Toast
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
 import app.lawnchair.SolinaLauncher
 import app.lawnchair.override.CustomizeAppDialog
 import app.lawnchair.preferences.PreferenceManager
@@ -31,6 +32,9 @@ import app.lawnchair.ui.preferences.PreferenceActivity
 import app.lawnchair.ui.preferences.navigation.AppDrawerAppListToFolder
 import app.lawnchair.views.ComposeBottomSheet
 import com.android.launcher3.AbstractFloatingView
+import com.android.launcher3.BubbleTextView
+import com.android.launcher3.CellLayout
+import com.android.launcher3.ItemResizeFrame
 import com.android.launcher3.LauncherSettings.Favorites.CONTAINER_DESKTOP
 import com.android.launcher3.LauncherSettings.Favorites.ITEM_TYPE_APPLICATION
 import com.android.launcher3.LauncherSettings.Favorites.ITEM_TYPE_DEEP_SHORTCUT
@@ -129,6 +133,29 @@ class LawnchairShortcut {
                     null
                 } else {
                     Select(activity, itemInfo, originalView)
+                }
+            }
+
+        // Super icon (POCO borrow): resize a single desktop app to 2x1 / 1x2 / 2x2.
+        // Desktop apps/deep shortcuts only; hidden when locked or the feature is
+        // off, except that an already-enlarged icon keeps the entry so it can be
+        // shrunk back to 1x1.
+        val ICON_SIZE =
+            SystemShortcut.Factory { activity: SolinaLauncher, itemInfo, originalView ->
+                val prefs = PreferenceManager.getInstance(activity)
+                val prefs2 = PreferenceManager2.getInstance(activity)
+                val enlarged = itemInfo.spanX > 1 || itemInfo.spanY > 1
+                if ((!prefs.superIconEnabled.get() && !enlarged) ||
+                    prefs2.lockHomeScreen.firstCached() ||
+                    itemInfo.container != CONTAINER_DESKTOP ||
+                    (
+                        itemInfo.itemType != ITEM_TYPE_APPLICATION &&
+                            itemInfo.itemType != ITEM_TYPE_DEEP_SHORTCUT
+                        )
+                ) {
+                    null
+                } else {
+                    IconSize(activity, itemInfo, originalView)
                 }
             }
 
@@ -278,6 +305,119 @@ class LawnchairShortcut {
         override fun onClick(v: View) {
             AbstractFloatingView.closeAllOpenViews(launcher)
             launcher.multiSelectController?.enterWithItem(mItemInfo)
+        }
+    }
+
+    class IconSize(
+        private val launcher: SolinaLauncher,
+        itemInfo: ItemInfo,
+        originalView: View,
+    ) : SystemShortcut<SolinaLauncher>(
+        R.drawable.ic_aspect_ratio,
+        R.string.super_icon_icon_size,
+        launcher,
+        itemInfo,
+        originalView,
+    ) {
+        override fun onClick(v: View) {
+            AbstractFloatingView.closeAllOpenViews(launcher)
+            showSizeMenu()
+        }
+
+        private fun cellLayout(): CellLayout? {
+            val parent = mOriginalView.parent
+            return (parent?.parent as? CellLayout)
+        }
+
+        private fun showSizeMenu() {
+            val prefs = PreferenceManager.getInstance(launcher)
+            val allowSquare = prefs.superIconMaxSize.get() == "2x2" ||
+                (mItemInfo.spanX == 2 && mItemInfo.spanY == 2)
+            val sizes = mutableListOf(
+                Triple(1, 1, R.string.folder_size_regular),
+                Triple(2, 1, R.string.folder_size_wide),
+                Triple(1, 2, R.string.folder_size_tall),
+            )
+            if (allowSquare) {
+                sizes.add(Triple(2, 2, R.string.folder_size_enlarged))
+            }
+            val items = sizes.map { (spanX, spanY, labelRes) ->
+                val current = mItemInfo.spanX == spanX && mItemInfo.spanY == spanY
+                val label = (if (current) "\u2713 " else "") + launcher.getString(labelRes)
+                OptionsPopupView.OptionItem(
+                    label,
+                    ContextCompat.getDrawable(launcher, R.drawable.ic_aspect_ratio),
+                    StatsLogManager.LauncherEvent.IGNORE,
+                ) {
+                    resizeIcon(spanX, spanY)
+                    true
+                }
+            }.toMutableList()
+            if (prefs.superIconEnabled.get() && prefs.folderCornerResizeEnabled.get()) {
+                items.add(
+                    OptionsPopupView.OptionItem(
+                        launcher.getString(R.string.folder_resize_by_dragging),
+                        ContextCompat.getDrawable(launcher, R.drawable.ic_aspect_ratio),
+                        StatsLogManager.LauncherEvent.IGNORE,
+                    ) {
+                        // Post so the popup finishes closing before the frame opens.
+                        mOriginalView.post { startCornerResize() }
+                        true
+                    },
+                )
+            }
+            val bounds = Rect()
+            launcher.dragLayer.getDescendantRectRelativeToSelf(mOriginalView, bounds)
+            OptionsPopupView.show<SolinaLauncher>(
+                launcher,
+                RectF(bounds),
+                items,
+                true,
+            )
+        }
+
+        /** Applies a new span, reordering neighbours; toasts when there is no room. */
+        private fun resizeIcon(spanX: Int, spanY: Int) {
+            if (mItemInfo.spanX == spanX && mItemInfo.spanY == spanY) {
+                return
+            }
+            val layout = cellLayout()
+            if (layout == null || !layout.resizeItemInPlace(mOriginalView, spanX, spanY)) {
+                Toast.makeText(launcher, R.string.super_icon_no_space, Toast.LENGTH_SHORT)
+                    .show()
+                return
+            }
+            // resizeItemInPlace persisted span/cell via ModelWriter; mirror the span
+            // immediately so rendering updates before the model thread runs.
+            mItemInfo.spanX = spanX
+            mItemInfo.spanY = spanY
+            (mOriginalView as? BubbleTextView)?.applySuperIconSizing()
+            mOriginalView.requestLayout()
+        }
+
+        private fun startCornerResize() {
+            val layout = cellLayout() ?: return
+            val prefs = PreferenceManager.getInstance(launcher)
+            val maxArea = if (prefs.superIconMaxSize.get() == "2x2") 4 else 2
+            ItemResizeFrame.show(
+                launcher,
+                mOriginalView,
+                layout,
+                mItemInfo,
+                1,
+                1,
+                2,
+                2,
+                maxArea,
+            ) { spanX, spanY, changed ->
+                if (changed) {
+                    // The frame already persisted and mirrored span/cell.
+                    mItemInfo.spanX = spanX
+                    mItemInfo.spanY = spanY
+                    (mOriginalView as? BubbleTextView)?.applySuperIconSizing()
+                    mOriginalView.requestLayout()
+                }
+            }
         }
     }
 
