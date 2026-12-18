@@ -1269,7 +1269,7 @@
     <string name="folder_style_classic">Classic Default</string>
     <string name="folder_corner_radius_label">Open folder corner radius</string>
     <string name="large_folders_label">Large folders</string>
-    <string name="large_folders_summary">Long-press a folder to make it 2×2 or 3×3</string>
+    <string name="large_folders_summary">Hold a folder to change its size or appearance</string>
     <string name="large_folder_direct_launch_label">Tap preview app to open it</string>
     <string name="large_folder_direct_launch_summary">In a large folder, tapping a preview icon launches that app directly</string>
     <string name="large_folder_preview_icon_size_label">Large folder preview icon size</string>
@@ -1284,14 +1284,14 @@
     <string name="folder_size_no_space">No space for that folder size here</string>
     <string name="folder_resize_by_dragging">Resize by dragging</string>
     <string name="folder_corner_resize_label">Resize folder by dragging corners</string>
-    <string name="folder_corner_resize_summary">Long-press a folder, choose Resize by dragging, then pull a corner to any size up to 4×2</string>
+    <string name="folder_corner_resize_summary">Hold and release a folder, then drag a corner. Tap the three dots to customize.</string>
     <string name="folder_corner_resize_max_span_label">Maximum folder width when dragging</string>
     <string name="item_resize_no_space">No space for that size here</string>
     <string name="item_resize_frame_name">Resize %1$s</string>
     <string name="multi_select_label">Multi-select apps</string>
-    <string name="multi_select_summary">In edit mode, tap apps to select them, then group, move or remove them together</string>
+    <string name="multi_select_summary">Tap to select more apps. Hold a selected app and drag the group to a spot or to the screen edge.</string>
     <string name="multi_select_entry_point_label">How to start selecting</string>
-    <string name="multi_select_entry_both">Edit mode and long-press menu</string>
+    <string name="multi_select_entry_both">Edit mode and direct long press</string>
     <string name="multi_select_entry_edit_mode">Edit mode only</string>
     <string name="multi_select_entry_popup">Long-press menu only</string>
     <string name="multi_select_confirm_remove_label">Confirm before removing</string>
@@ -1524,4 +1524,7 @@
     <string name="popup_kind_app_drawer">App drawer apps</string>
     <string name="popup_kind_app_home">Home screen apps</string>
     <string name="popup_kind_app_dock">Dock apps</string>
+    <string name="selection_more">More options</string>
+    <string name="selection_shortcuts">App shortcuts and settings</string>
+    <string name="folder_preset_size">Folder size</string>
 </resources>

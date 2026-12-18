@@ -1010,12 +1010,7 @@ public class FolderIcon extends FrameLayout implements FloatingIconViewCompanion
         return item instanceof WorkspaceItemInfo ? (WorkspaceItemInfo) item : null;
     }
 
-    /**
-     * Long-press size menu for workspace folders (Regular / Enlarged / XXL / Wide /
-     * Tall), shown as a pre-drag popup like app shortcuts: dragging past the threshold
-     * starts the normal folder drag instead. Returns null when the menu should not
-     * show (drawer/hotseat folder, feature off for a 1x1 folder, layout locked).
-     */
+    /** A stationary hold enters resize. Crossing the drag threshold still moves the folder. */
     @Nullable
     public DragOptions.PreDragCondition startLongPressAction() {
         if (isInAppDrawer() || isInHotseat() || mInfo == null
@@ -1034,90 +1029,10 @@ public class FolderIcon extends FrameLayout implements FloatingIconViewCompanion
             return null;
         }
 
-        Rect bounds = new Rect();
-        mActivity.getDragLayer().getDescendantRectRelativeToSelf(this, bounds);
-        int[][] sizes = {{1, 1}, {2, 2}, {3, 3}, {2, 1}, {1, 2}};
-        int[] labelRes = {
-                R.string.folder_size_regular,
-                R.string.folder_size_enlarged,
-                R.string.folder_size_xxl,
-                R.string.folder_size_wide,
-                R.string.folder_size_tall,
-        };
-        List<OptionsPopupView.OptionItem> items = new ArrayList<>();
-        for (int i = 0; showSizeMenu && i < sizes.length; i++) {
-            final int spanX = sizes[i][0];
-            final int spanY = sizes[i][1];
-            boolean current = getFolderSpanX() == spanX && getFolderSpanY() == spanY;
-            String label = (current ? "\u2713 " : "") + getContext().getString(labelRes[i]);
-            items.add(new OptionsPopupView.OptionItem(
-                    label,
-                    ContextCompat.getDrawable(getContext(), R.drawable.ic_folder),
-                    StatsLogManager.LauncherEvent.IGNORE,
-                    view -> {
-                        resizeFolder(spanX, spanY);
-                        return true;
-                    }));
-        }
-        if (prefs.getLargeFoldersEnabled().get()
-                && prefs.getFolderCornerResizeEnabled().get()) {
-            items.add(new OptionsPopupView.OptionItem(
-                    getContext().getString(R.string.folder_resize_by_dragging),
-                    ContextCompat.getDrawable(getContext(), R.drawable.ic_folder),
-                    StatsLogManager.LauncherEvent.IGNORE,
-                    view -> {
-                        // Post so the popup finishes closing before the frame opens.
-                        post(this::startCornerResize);
-                        return true;
-                    }));
-        }
-        if (showCustomMenu) {
-            items.add(new OptionsPopupView.OptionItem(
-                    getContext().getString(R.string.folder_custom_color),
-                    ContextCompat.getDrawable(getContext(), R.drawable.ic_folder),
-                    StatsLogManager.LauncherEvent.IGNORE,
-                    view -> {
-                        post(this::showFolderColorDialog);
-                        return true;
-                    }));
-            items.add(new OptionsPopupView.OptionItem(
-                    getContext().getString(R.string.folder_custom_shape),
-                    ContextCompat.getDrawable(getContext(), R.drawable.ic_folder),
-                    StatsLogManager.LauncherEvent.IGNORE,
-                    view -> {
-                        post(this::showFolderShapeDialog);
-                        return true;
-                    }));
-            String glassLabel = (mInfo.hasGlassFrameStyle() ? "\u2713 " : "")
-                    + getContext().getString(R.string.folder_custom_glass_frame);
-            items.add(new OptionsPopupView.OptionItem(
-                    glassLabel,
-                    ContextCompat.getDrawable(getContext(), R.drawable.ic_folder),
-                    StatsLogManager.LauncherEvent.IGNORE,
-                    view -> {
-                        mInfo.itemStyle ^= FolderInfo.STYLE_GLASS_FRAME;
-                        persistFolderStyle();
-                        return true;
-                    }));
-        }
-        if (showExpandMenu) {
-            String expandLabel = (mInfo.hasExpandableStyle() ? "\u2713 " : "")
-                    + getContext().getString(R.string.folder_expand_in_place);
-            items.add(new OptionsPopupView.OptionItem(
-                    expandLabel,
-                    ContextCompat.getDrawable(getContext(), R.drawable.ic_folder),
-                    StatsLogManager.LauncherEvent.IGNORE,
-                    view -> {
-                        mInfo.itemStyle ^= FolderInfo.STYLE_EXPANDABLE;
-                        persistFolderStyle();
-                        return true;
-                    }));
-        }
-        OptionsPopupView<Launcher> popup = OptionsPopupView.<Launcher>show(
-                mActivity, new RectF(bounds), items, true /* shouldAddArrow */);
-        if (popup == null) {
-            return null;
-        }
+        boolean manual = prefs.getLargeFoldersEnabled().get()
+                && prefs.getFolderCornerResizeEnabled().get();
+        OptionsPopupView<Launcher> popup = manual ? null : showFolderOptions();
+        if (!manual && popup == null) return null;
         final int threshold = getResources().getDimensionPixelSize(
                 R.dimen.deep_shortcuts_start_drag_threshold);
         final boolean[] labelWasVisible = {mFolderName.getVisibility() == VISIBLE};
@@ -1140,12 +1055,109 @@ public class FolderIcon extends FrameLayout implements FloatingIconViewCompanion
                 mFolderName.setVisibility(labelWasVisible[0] ? VISIBLE : INVISIBLE);
                 if (dragStarted) {
                     setVisibility(INVISIBLE);
-                    popup.close(true);
+                    if (popup != null) popup.close(true);
                 } else {
                     setVisibility(VISIBLE);
+                    if (manual && hasWindowFocus() && dragObject.dragComplete) {
+                        post(() -> {
+                            if (isAttachedToWindow() && getTag() == mInfo) startCornerResize();
+                        });
+                    }
                 }
             }
         };
+    }
+
+    @Nullable
+    public OptionsPopupView<Launcher> showFolderOptions() {
+        if (!isAttachedToWindow() || mInfo == null || PreferenceCacheExtensionsKt.firstCached(
+                PreferenceManager2.getInstance(getContext()).getLockHomeScreen())) return null;
+        PreferenceManager prefs = PreferenceManager.getInstance(getContext());
+        boolean showSizeMenu = prefs.getLargeFoldersEnabled().get() || isLargeFolder();
+        boolean showCustomMenu = prefs.getPerFolderCustomizationEnabled().get();
+        boolean showExpandMenu = prefs.getExpandableFolderEnabled().get();
+        Rect bounds = new Rect();
+        mActivity.getDragLayer().getDescendantRectRelativeToSelf(this, bounds);
+        List<OptionsPopupView.OptionItem> items = new ArrayList<>();
+        if (showSizeMenu) {
+            items.add(new OptionsPopupView.OptionItem(
+                    getContext().getString(R.string.folder_preset_size),
+                    ContextCompat.getDrawable(getContext(), R.drawable.ic_aspect_ratio),
+                    StatsLogManager.LauncherEvent.IGNORE,
+                    view -> {
+                        post(this::showSizePresets);
+                        return true;
+                    }));
+        }
+        if (showCustomMenu) {
+            items.add(new OptionsPopupView.OptionItem(
+                    getContext().getString(R.string.folder_custom_color),
+                    ContextCompat.getDrawable(getContext(), R.drawable.ic_palette),
+                    StatsLogManager.LauncherEvent.IGNORE,
+                    view -> {
+                        post(this::showFolderColorDialog);
+                        return true;
+                    }));
+            items.add(new OptionsPopupView.OptionItem(
+                    getContext().getString(R.string.folder_custom_shape),
+                    ContextCompat.getDrawable(getContext(), R.drawable.ic_edit),
+                    StatsLogManager.LauncherEvent.IGNORE,
+                    view -> {
+                        post(this::showFolderShapeDialog);
+                        return true;
+                    }));
+            String glassLabel = (mInfo.hasGlassFrameStyle() ? "\u2713 " : "")
+                    + getContext().getString(R.string.folder_custom_glass_frame);
+            items.add(new OptionsPopupView.OptionItem(
+                    glassLabel,
+                    ContextCompat.getDrawable(getContext(), R.drawable.ic_aspect_ratio),
+                    StatsLogManager.LauncherEvent.IGNORE,
+                    view -> {
+                        mInfo.itemStyle ^= FolderInfo.STYLE_GLASS_FRAME;
+                        persistFolderStyle();
+                        return true;
+                    }));
+        }
+        if (showExpandMenu) {
+            String expandLabel = (mInfo.hasExpandableStyle() ? "\u2713 " : "")
+                    + getContext().getString(R.string.folder_expand_in_place);
+            items.add(new OptionsPopupView.OptionItem(
+                    expandLabel,
+                    ContextCompat.getDrawable(getContext(), R.drawable.ic_folder),
+                    StatsLogManager.LauncherEvent.IGNORE,
+                    view -> {
+                        mInfo.itemStyle ^= FolderInfo.STYLE_EXPANDABLE;
+                        persistFolderStyle();
+                        return true;
+                    }));
+        }
+        OptionsPopupView<Launcher> popup = OptionsPopupView.<Launcher>show(
+                mActivity, new RectF(bounds), items, true /* shouldAddArrow */);
+        return popup;
+    }
+
+    private void showSizePresets() {
+        if (!isAttachedToWindow()) return;
+        int[][] sizes = {{1, 1}, {2, 2}, {3, 3}, {2, 1}, {1, 2}};
+        int[] labelRes = {
+                R.string.folder_size_regular,
+                R.string.folder_size_enlarged,
+                R.string.folder_size_xxl,
+                R.string.folder_size_wide,
+                R.string.folder_size_tall,
+        };
+        String[] labels = new String[sizes.length];
+        int current = -1;
+        for (int i = 0; i < sizes.length; i++) {
+            labels[i] = getContext().getString(labelRes[i]);
+            if (getFolderSpanX() == sizes[i][0] && getFolderSpanY() == sizes[i][1]) current = i;
+        }
+        new AlertDialog.Builder(getContext())
+                .setTitle(R.string.folder_preset_size)
+                .setSingleChoiceItems(labels, current, (dialog, index) -> {
+                    dialog.dismiss();
+                    resizeFolder(sizes[index][0], sizes[index][1]);
+                }).setNegativeButton(android.R.string.cancel, null).show();
     }
 
     /** Persists per-folder color/style and refreshes closed + open folder rendering. */
@@ -1296,7 +1308,7 @@ public class FolderIcon extends FrameLayout implements FloatingIconViewCompanion
             return;
         }
         int maxSpanX = Math.max(2, Math.min(4, prefs.getFolderCornerResizeMaxSpan().get()));
-        int maxSpanY = Math.max(2, getFolderSpanY());
+        int maxSpanY = 3;
         ItemResizeFrame.show(launcher, this, cellLayout, mInfo,
                 1 /* minSpanX */, 1 /* minSpanY */, maxSpanX, maxSpanY,
                 (spanX, spanY, changed) -> {

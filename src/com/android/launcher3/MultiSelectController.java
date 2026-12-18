@@ -32,6 +32,7 @@ import android.graphics.PixelFormat;
 import android.graphics.Rect;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
+import com.android.launcher3.popup.PopupContainerWithArrow;
 import android.text.TextUtils;
 import android.util.TypedValue;
 import android.view.Gravity;
@@ -83,7 +84,7 @@ public class MultiSelectController {
 
     private LinearLayout mActionBar;
     private TextView mCountLabel;
-    private final List<TextView> mActionButtons = new ArrayList<>();
+    private SelectionMoreButton mMore;
 
     public MultiSelectController(Launcher launcher) {
         mLauncher = launcher;
@@ -165,22 +166,23 @@ public class MultiSelectController {
         return true;
     }
 
-    /**
-     * Long-press gate: with a selection already going, long-press toggles instead of
-     * starting a drag. With an empty selection the normal single-item drag (and its
-     * pre-drag popup) is untouched.
-     */
+    /** First hold selects. Hold a selected item again to lift the whole selection. */
     public boolean handleItemLongClick(View view) {
-        if (!mSelectionModeActive || mSelectedIds.isEmpty()
-                || !mLauncher.isInState(EDIT_MODE) || !isEnabled()) {
-            return false;
+        if (!isEnabled() || isHomeLocked() || !(view.getTag() instanceof ItemInfo info)
+                || !isSelectable(info)) return false;
+        if (mLauncher.isInState(NORMAL) && view instanceof BubbleTextView
+                && "both".equals(entryPoint())) {
+            enterWithItem(info);
+            return true;
         }
-        Object tag = view.getTag();
-        if (tag instanceof ItemInfo && isSelectable((ItemInfo) tag)) {
-            toggle((ItemInfo) tag);
-        } else {
-            toast(R.string.multi_select_not_supported);
+        if (!canAct()) return false;
+        if (mSelectedIds.isEmpty() && view instanceof FolderIcon) return false;
+        if (!mSelectedIds.contains(info.id)) {
+            toggle(info);
+            return true;
         }
+        SelectionDrag drag = new SelectionDrag(mLauncher, this, view, info.id, mSelectedIds.size());
+        if (!view.startDragAndDrop(null, drag, drag, 0)) toast(R.string.multi_select_failed);
         return true;
     }
 
@@ -212,7 +214,7 @@ public class MultiSelectController {
         return PreferenceCacheExtensionsKt.firstCached(prefs2.getLockHomeScreen());
     }
 
-    private boolean canAct() {
+    boolean canAct() {
         return mSelectionModeActive && mLauncher.isInState(EDIT_MODE) && isEnabled()
                 && !isHomeLocked() && !mLauncher.getDragController().isDragging();
     }
@@ -345,14 +347,13 @@ public class MultiSelectController {
         boolean rtl = view.getLayoutDirection() == View.LAYOUT_DIRECTION_RTL;
         int left = rtl ? margin : view.getWidth() - size - margin;
         int top = margin;
-        // Super icons: the badge belongs on the enlarged icon's corner, not the
-        // spanned cell's corner. Normal 1x1 items keep the cell-corner position.
-        if (view instanceof BubbleTextView bubble && bubble.isSuperIcon()) {
-            Rect iconBounds = new Rect();
-            bubble.getIconBounds(iconBounds);
-            left = rtl ? iconBounds.left - size / 3
-                    : iconBounds.right - size + size / 3;
-            top = Math.max(0, iconBounds.top - size / 3);
+        Rect icon = new Rect();
+        if (view instanceof BubbleTextView bubble) bubble.getIconBounds(icon);
+        if (view instanceof FolderIcon folder) folder.getPreviewBounds(icon);
+        if (!icon.isEmpty()) {
+            left = rtl ? icon.left - size / 3 : icon.right - size + size / 3;
+            left = Math.max(0, Math.min(view.getWidth() - size, left));
+            top = Math.max(0, icon.top - size / 3);
         }
         badge.setBounds(left, top, left + size, top + size);
         view.invalidate();
@@ -453,15 +454,12 @@ public class MultiSelectController {
         mCountLabel.setGravity(Gravity.CENTER);
         mCountLabel.setPadding(dp(6), 0, dp(6), 0);
         mActionBar.addView(mCountLabel, new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT));
-
-        addActionButton(R.string.multi_select_group, textColor, this::groupSelected);
-        addActionButton(R.string.multi_select_add_to_folder, textColor,
-                this::showAddToFolderPicker);
-        addActionButton(R.string.multi_select_move_to_screen, textColor,
-                this::showMoveToScreenPicker);
-        addActionButton(R.string.multi_select_remove, textColor, this::removeSelected);
-        addActionButton(R.string.multi_select_done, textColor, this::done);
+                0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+        TextView doneButton = new android.widget.Button(mLauncher);
+        doneButton.setText(R.string.multi_select_done);
+        doneButton.setAllCaps(false);
+        doneButton.setOnClickListener(v -> done());
+        mActionBar.addView(doneButton);
 
         int stripHeight = mLauncher.getResources()
                 .getDimensionPixelSize(R.dimen.edit_mode_page_strip_height);
@@ -472,37 +470,59 @@ public class MultiSelectController {
         mLauncher.getDragLayer().addView(mActionBar, params);
     }
 
-    private void addActionButton(int labelRes, int textColor, Runnable action) {
-        TextView button = new TextView(mLauncher);
-        button.setText(labelRes);
-        button.setTextColor(textColor);
-        button.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
-        button.setGravity(Gravity.CENTER);
-        button.setMaxLines(2);
-        button.setEllipsize(TextUtils.TruncateAt.END);
-        button.setPadding(dp(2), dp(6), dp(2), dp(6));
-        button.setOnClickListener(view -> action.run());
-        mActionButtons.add(button);
-        mActionBar.addView(button, new LinearLayout.LayoutParams(
-                0, LinearLayout.LayoutParams.MATCH_PARENT, 1f));
-    }
-
     private void updateActionBar() {
         ensureActionBar();
+        if (mMore != null) {
+            mMore.dismiss();
+            mMore = null;
+        }
         if (!mSelectionModeActive) {
             mActionBar.setVisibility(View.GONE);
             return;
         }
         int count = mSelectedIds.size();
         mCountLabel.setText(mLauncher.getString(R.string.multi_select_selected_count, count));
-        // Group needs 2+, add/move/remove need 1+, Done is always available.
-        boolean[] enabled = {count >= 2, count >= 1, count >= 1, count >= 1, true};
-        for (int i = 0; i < mActionButtons.size(); i++) {
-            mActionButtons.get(i).setEnabled(enabled[i]);
-            mActionButtons.get(i).setAlpha(enabled[i] ? 1f : 0.4f);
-        }
         mActionBar.setVisibility(View.VISIBLE);
         mActionBar.bringToFront();
+        if (count > 0) {
+            View anchor = count == 1
+                    ? mLauncher.getWorkspace().getViewByItemId(mSelectedIds.iterator().next()) : null;
+            mMore = new SelectionMoreButton(mLauncher, anchor, this::showActions);
+        }
+    }
+
+    private void showActions() {
+        if (!canAct()) return;
+        List<SelectedItem> selection = resolveSelected();
+        if (selection.isEmpty()) {
+            updateActionBar();
+            return;
+        }
+        List<String> labels = new ArrayList<>();
+        List<Runnable> actions = new ArrayList<>();
+        if (selection.size() == 1 && selection.get(0).view instanceof BubbleTextView icon
+                && com.android.launcher3.util.ShortcutUtil.supportsShortcuts(selection.get(0).info)) {
+            labels.add(mLauncher.getString(R.string.selection_shortcuts));
+            actions.add(() -> {
+                if (icon.isAttachedToWindow()) PopupContainerWithArrow.showForIcon(icon);
+            });
+        }
+        if (allFolderAcceptable(selection)) {
+            if (selection.size() > 1) {
+                labels.add(mLauncher.getString(R.string.multi_select_group));
+                actions.add(this::groupSelected);
+            }
+            labels.add(mLauncher.getString(R.string.multi_select_add_to_folder));
+            actions.add(this::showAddToFolderPicker);
+        }
+        labels.add(mLauncher.getString(R.string.multi_select_move_to_screen));
+        actions.add(this::showMoveToScreenPicker);
+        labels.add(mLauncher.getString(R.string.multi_select_remove));
+        actions.add(this::removeSelected);
+        new AlertDialog.Builder(mLauncher)
+                .setTitle(mCountLabel.getText())
+                .setItems(labels.toArray(new String[0]), (dialog, index) -> actions.get(index).run())
+                .setNegativeButton(android.R.string.cancel, null).show();
     }
 
     private void done() {
@@ -700,11 +720,63 @@ public class MultiSelectController {
             finishAction();
             return;
         }
+        applyMove(target, moving, destinations);
+    }
+
+    boolean dropSelection(CellLayout target, int anchorId, int count, int x, int y) {
+        if (!canAct() || mLauncher.isWorkspaceLoading()) return false;
+        List<SelectedItem> moving = resolveSelected();
+        if (moving.size() != count || !mSelectedIds.contains(anchorId)) {
+            updateActionBar();
+            return false;
+        }
+        // Place the held icon first, then larger spans before single cells.
+        moving.sort(Comparator.comparingInt((SelectedItem item) ->
+                item.info.id == anchorId ? Integer.MIN_VALUE : -item.info.spanX * item.info.spanY));
+        ItemInfo anchor = moving.get(0).info;
+        int startX = Math.max(0, Math.min(x - anchor.spanX / 2, target.getCountX() - anchor.spanX));
+        int startY = Math.max(0, Math.min(y - anchor.spanY / 2, target.getCountY() - anchor.spanY));
+        boolean[][] occupied = new boolean[target.getCountY()][target.getCountX()];
+        ShortcutAndWidgetContainer container = target.getShortcutsAndWidgets();
+        for (int i = 0; i < container.getChildCount(); i++) {
+            View child = container.getChildAt(i);
+            if (child.getTag() instanceof ItemInfo info && mSelectedIds.contains(info.id)) continue;
+            if (!(child.getLayoutParams() instanceof
+                    com.android.launcher3.celllayout.CellLayoutLayoutParams lp)) return false;
+            markOccupied(occupied, lp.getCellX(), lp.getCellY(), lp.cellHSpan, lp.cellVSpan);
+        }
+        List<int[]> destinations = new ArrayList<>();
+        for (SelectedItem item : moving) {
+            ItemInfo info = item.info;
+            if (!(item.view.getParent() instanceof ShortcutAndWidgetContainer)) return false;
+            boolean samePage = info.screenId == anchor.screenId;
+            int[] cell = SelectionPlacement.reserve(occupied, info.spanX, info.spanY,
+                    startX + (samePage ? info.cellX - anchor.cellX : 0),
+                    startY + (samePage ? info.cellY - anchor.cellY : 0), info == anchor);
+            if (cell == null) {
+                toast(R.string.multi_select_no_space);
+                return false;
+            }
+            destinations.add(cell);
+        }
+        return applyMove(target, moving, destinations);
+    }
+
+    private boolean applyMove(CellLayout target, List<SelectedItem> moving,
+            List<int[]> destinations) {
+        Workspace<?> workspace = mLauncher.getWorkspace();
+        int targetScreenId = workspace.getCellLayoutId(target);
+        if (WorkspaceLayoutManager.EXTRA_EMPTY_SCREEN_IDS.contains(targetScreenId)) {
+            workspace.commitExtraEmptyScreens();
+            targetScreenId = workspace.getCellLayoutId(target);
+        }
+        if (targetScreenId < 0 || workspace.getScreenWithId(targetScreenId) != target) return false;
+        // Vacate every source first. A destination can overlap another selected source.
+        for (SelectedItem item : moving) workspace.removeWorkspaceItem(item.view);
         ArrayList<ItemInfo> movedInfos = new ArrayList<>();
         for (int i = 0; i < moving.size(); i++) {
             SelectedItem item = moving.get(i);
             int[] cell = destinations.get(i);
-            workspace.removeWorkspaceItem(item.view);
             item.info.cellX = cell[0];
             item.info.cellY = cell[1];
             item.info.screenId = targetScreenId;
@@ -715,6 +787,7 @@ public class MultiSelectController {
         mLauncher.getModelWriter().moveItemsInDatabase(movedInfos, CONTAINER_DESKTOP,
                 targetScreenId);
         finishAction();
+        return true;
     }
 
     private static void markOccupied(boolean[][] occupied, int x, int y, int spanX, int spanY) {

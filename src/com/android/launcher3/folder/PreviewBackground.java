@@ -101,6 +101,7 @@ public class PreviewBackground extends DelegatedCellDrawing {
     private int mShadowAlpha = 255;
     private View mInvalidateDelegate;
 
+    private float mRectCornerPx;
     int previewSize;
     // Large folders: preview background can span multiple cells, so width/height are
     // tracked separately. For a regular 1x1 folder both equal previewSize.
@@ -286,6 +287,8 @@ public class PreviewBackground extends DelegatedCellDrawing {
      */
     private void rebuildGlassFrame(Context context) {
         PreferenceManager glassPrefs = PreferenceManager.getInstance(context);
+        mRectCornerPx = glassPrefs.getFolderCornerRadiusDp().get()
+                * context.getResources().getDisplayMetrics().density;
         if (glassPrefs.getFolderGlassFrameEnabled().get()
                 || FolderStyleResolver.hasGlassFrame(context, mFolderInfo)) {
             float density = context.getResources().getDisplayMetrics().density;
@@ -324,6 +327,10 @@ public class PreviewBackground extends DelegatedCellDrawing {
 
     public int getRadius() {
         return Math.min(previewWidth, previewHeight) / 2;
+    }
+
+    private float rectCorner() {
+        return Math.min(getScaledRadius(), mRectCornerPx * mScale);
     }
 
     boolean isRectangular() {
@@ -396,7 +403,7 @@ public class PreviewBackground extends DelegatedCellDrawing {
         if (mGlassFrameDrawable != null) {
             drawGlassFrame(canvas);
         } else if (isRectangular()) {
-            float corner = getScaledRadius() * 0.6f;
+            float corner = rectCorner();
             canvas.drawRoundRect(getOffsetX(), getOffsetY(),
                     getOffsetX() + scaledWidth(), getOffsetY() + scaledHeight(),
                     corner, corner, mPaint);
@@ -414,7 +421,7 @@ public class PreviewBackground extends DelegatedCellDrawing {
      */
     private void drawGlassFrame(Canvas canvas) {
         float frame = Math.min(mGlassFrameWidthPx, getScaledRadius() * 0.45f);
-        float corner = isRectangular() ? getScaledRadius() * 0.6f : getScaledRadius();
+        float corner = isRectangular() ? rectCorner() : getScaledRadius();
         mGlassFrameBounds.set(getOffsetX(), getOffsetY(),
                 getOffsetX() + Math.round(scaledWidth()),
                 getOffsetY() + Math.round(scaledHeight()));
@@ -528,7 +535,7 @@ public class PreviewBackground extends DelegatedCellDrawing {
 
         float inset = 1f;
         if (isRectangular()) {
-            float corner = Math.max(0, getScaledRadius() * 0.6f - inset);
+            float corner = Math.max(0, rectCorner() - inset);
             canvas.drawRoundRect(getOffsetX() + inset, getOffsetY() + inset,
                     getOffsetX() + scaledWidth() - inset,
                     getOffsetY() + scaledHeight() - inset, corner, corner, mPaint);
@@ -548,7 +555,7 @@ public class PreviewBackground extends DelegatedCellDrawing {
         mPaint.setStyle(Paint.Style.FILL);
         mPaint.setColor(color);
         if (isRectangular()) {
-            float corner = getScaledRadius() * 0.6f;
+            float corner = rectCorner();
             canvas.drawRoundRect(getOffsetX(), getOffsetY(),
                     getOffsetX() + scaledWidth(), getOffsetY() + scaledHeight(),
                     corner, corner, mPaint);
@@ -562,7 +569,7 @@ public class PreviewBackground extends DelegatedCellDrawing {
     public PathWrapper getClipPath() {
         mPath.reset();
         if (isRectangular()) {
-            float corner = getScaledRadius() * 0.6f;
+            float corner = rectCorner();
             mPath.getPath().addRoundRect(getOffsetX(), getOffsetY(),
                     getOffsetX() + scaledWidth(), getOffsetY() + scaledHeight(),
                     corner, corner, android.graphics.Path.Direction.CW);

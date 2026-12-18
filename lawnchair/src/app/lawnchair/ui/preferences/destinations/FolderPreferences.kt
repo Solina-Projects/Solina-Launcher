@@ -16,11 +16,14 @@
 
 package app.lawnchair.ui.preferences.destinations
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import app.lawnchair.preferences.getAdapter
 import app.lawnchair.preferences.preferenceManager
 import app.lawnchair.preferences2.preferenceManager2
@@ -76,29 +79,6 @@ fun FolderPreferences(
                 },
             )
         }
-        val multiSelectEntryEntries = remember {
-            listOf(
-                ListPreferenceEntry("both") {
-                    stringResource(R.string.multi_select_entry_both)
-                },
-                ListPreferenceEntry("edit_mode") {
-                    stringResource(R.string.multi_select_entry_edit_mode)
-                },
-                ListPreferenceEntry("popup") {
-                    stringResource(R.string.multi_select_entry_popup)
-                },
-            )
-        }
-        val superIconMaxSizeEntries = remember {
-            listOf(
-                ListPreferenceEntry("2x1") {
-                    stringResource(R.string.super_icon_max_size_wide)
-                },
-                ListPreferenceEntry("2x2") {
-                    stringResource(R.string.super_icon_max_size_square)
-                },
-            )
-        }
         val glassFrameThemeEntries = remember {
             listOf(
                 ListPreferenceEntry("auto") {
@@ -109,16 +89,6 @@ fun FolderPreferences(
                 },
                 ListPreferenceEntry("dark") {
                     stringResource(R.string.folder_glass_frame_theme_dark)
-                },
-            )
-        }
-        val multiSelectBadgeEntries = remember {
-            listOf(
-                ListPreferenceEntry("check") {
-                    stringResource(R.string.multi_select_badge_check)
-                },
-                ListPreferenceEntry("dot") {
-                    stringResource(R.string.multi_select_badge_dot)
                 },
             )
         }
@@ -167,25 +137,27 @@ fun FolderPreferences(
                 description = stringResource(id = R.string.folder_glass_frame_summary),
             )
             ExpandAndShrink(visible = glassFrameAdapter.state.value) {
-                ListPreference(
-                    adapter = prefs.folderGlassFrameTheme.getAdapter(),
-                    entries = glassFrameThemeEntries,
-                    label = stringResource(id = R.string.folder_glass_frame_theme_label),
-                )
-                SliderPreference(
-                    label = stringResource(id = R.string.folder_glass_frame_width_label),
-                    adapter = prefs.folderGlassFrameWidthDp.getAdapter(),
-                    step = 1,
-                    valueRange = 1..8,
-                    showUnit = "dp",
-                )
-                SliderPreference(
-                    label = stringResource(id = R.string.folder_glass_frame_opacity_label),
-                    adapter = prefs.folderGlassFrameOpacity.getAdapter(),
-                    step = 5,
-                    valueRange = 20..100,
-                    showUnit = "%",
-                )
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    ListPreference(
+                        adapter = prefs.folderGlassFrameTheme.getAdapter(),
+                        entries = glassFrameThemeEntries,
+                        label = stringResource(id = R.string.folder_glass_frame_theme_label),
+                    )
+                    SliderPreference(
+                        label = stringResource(id = R.string.folder_glass_frame_width_label),
+                        adapter = prefs.folderGlassFrameWidthDp.getAdapter(),
+                        step = 1,
+                        valueRange = 1..8,
+                        showUnit = "dp",
+                    )
+                    SliderPreference(
+                        label = stringResource(id = R.string.folder_glass_frame_opacity_label),
+                        adapter = prefs.folderGlassFrameOpacity.getAdapter(),
+                        step = 5,
+                        valueRange = 20..100,
+                        showUnit = "%",
+                    )
+                }
             }
         }
         PreferenceGroup(
@@ -226,80 +198,33 @@ fun FolderPreferences(
                 description = stringResource(id = R.string.large_folders_summary),
             )
             ExpandAndShrink(visible = largeFoldersAdapter.state.value) {
-                SwitchPreference(
-                    adapter = prefs.largeFolderDirectLaunch.getAdapter(),
-                    label = stringResource(id = R.string.large_folder_direct_launch_label),
-                    description = stringResource(id = R.string.large_folder_direct_launch_summary),
-                )
-                ListPreference(
-                    adapter = prefs.largeFolderPreviewIconSize.getAdapter(),
-                    entries = largeFolderPreviewSizeEntries,
-                    label = stringResource(id = R.string.large_folder_preview_icon_size_label),
-                )
-                SwitchPreference(
-                    adapter = cornerResizeAdapter,
-                    label = stringResource(id = R.string.folder_corner_resize_label),
-                    description = stringResource(id = R.string.folder_corner_resize_summary),
-                )
-                ExpandAndShrink(visible = cornerResizeAdapter.state.value) {
-                    SliderPreference(
-                        label = stringResource(
-                            id = R.string.folder_corner_resize_max_span_label,
-                        ),
-                        adapter = prefs.folderCornerResizeMaxSpan.getAdapter(),
-                        step = 1,
-                        valueRange = 2..4,
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    SwitchPreference(
+                        adapter = prefs.largeFolderDirectLaunch.getAdapter(),
+                        label = stringResource(id = R.string.large_folder_direct_launch_label),
+                        description = stringResource(id = R.string.large_folder_direct_launch_summary),
                     )
+                    ListPreference(
+                        adapter = prefs.largeFolderPreviewIconSize.getAdapter(),
+                        entries = largeFolderPreviewSizeEntries,
+                        label = stringResource(id = R.string.large_folder_preview_icon_size_label),
+                    )
+                    SwitchPreference(
+                        adapter = cornerResizeAdapter,
+                        label = stringResource(id = R.string.folder_corner_resize_label),
+                        description = stringResource(id = R.string.folder_corner_resize_summary),
+                    )
+                    ExpandAndShrink(visible = cornerResizeAdapter.state.value) {
+                        SliderPreference(
+                            label = stringResource(
+                                id = R.string.folder_corner_resize_max_span_label,
+                            ),
+                            adapter = prefs.folderCornerResizeMaxSpan.getAdapter(),
+                            step = 1,
+                            valueRange = 2..4,
+                        )
+                    }
                 }
-            }
-        }
-        val multiSelectAdapter = prefs.multiSelectEnabled.getAdapter()
-        PreferenceGroup(heading = stringResource(id = R.string.multi_select_label)) {
-            SwitchPreference(
-                adapter = multiSelectAdapter,
-                label = stringResource(id = R.string.multi_select_label),
-                description = stringResource(id = R.string.multi_select_summary),
-            )
-            ExpandAndShrink(visible = multiSelectAdapter.state.value) {
-                ListPreference(
-                    adapter = prefs.multiSelectEntryPoint.getAdapter(),
-                    entries = multiSelectEntryEntries,
-                    label = stringResource(id = R.string.multi_select_entry_point_label),
-                )
-                SwitchPreference(
-                    adapter = prefs.multiSelectConfirmRemove.getAdapter(),
-                    label = stringResource(id = R.string.multi_select_confirm_remove_label),
-                    description = stringResource(
-                        id = R.string.multi_select_confirm_remove_summary,
-                    ),
-                )
-                ListPreference(
-                    adapter = prefs.multiSelectBadgeStyle.getAdapter(),
-                    entries = multiSelectBadgeEntries,
-                    label = stringResource(id = R.string.multi_select_badge_style_label),
-                )
-            }
-        }
-        val superIconAdapter = prefs.superIconEnabled.getAdapter()
-        PreferenceGroup(heading = stringResource(id = R.string.super_icon_label)) {
-            SwitchPreference(
-                adapter = superIconAdapter,
-                label = stringResource(id = R.string.super_icon_label),
-                description = stringResource(id = R.string.super_icon_summary),
-            )
-            ExpandAndShrink(visible = superIconAdapter.state.value) {
-                ListPreference(
-                    adapter = prefs.superIconMaxSize.getAdapter(),
-                    entries = superIconMaxSizeEntries,
-                    label = stringResource(id = R.string.super_icon_max_size_label),
-                )
-                SwitchPreference(
-                    adapter = prefs.superIconShowLabel.getAdapter(),
-                    label = stringResource(id = R.string.super_icon_show_label_label),
-                    description = stringResource(
-                        id = R.string.super_icon_show_label_summary,
-                    ),
-                )
             }
         }
         PreferenceGroup(heading = stringResource(id = R.string.grid)) {
@@ -330,6 +255,97 @@ fun FolderPreferences(
                     step = 0.1f,
                     valueRange = 0.5F..1.5F,
                     showAsPercentage = true,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+internal fun HomeSelectionPreferences() {
+    val prefs = preferenceManager()
+    val multiSelectEntryEntries = remember {
+        listOf(
+            ListPreferenceEntry("both") {
+                stringResource(R.string.multi_select_entry_both)
+            },
+            ListPreferenceEntry("edit_mode") {
+                stringResource(R.string.multi_select_entry_edit_mode)
+            },
+            ListPreferenceEntry("popup") {
+                stringResource(R.string.multi_select_entry_popup)
+            },
+        )
+    }
+    val superIconMaxSizeEntries = remember {
+        listOf(
+            ListPreferenceEntry("2x1") {
+                stringResource(R.string.super_icon_max_size_wide)
+            },
+            ListPreferenceEntry("2x2") {
+                stringResource(R.string.super_icon_max_size_square)
+            },
+        )
+    }
+    val multiSelectBadgeEntries = remember {
+        listOf(
+            ListPreferenceEntry("check") {
+                stringResource(R.string.multi_select_badge_check)
+            },
+            ListPreferenceEntry("dot") {
+                stringResource(R.string.multi_select_badge_dot)
+            },
+        )
+    }
+    val multiSelectAdapter = prefs.multiSelectEnabled.getAdapter()
+    PreferenceGroup(heading = stringResource(id = R.string.multi_select_label)) {
+        SwitchPreference(
+            adapter = multiSelectAdapter,
+            label = stringResource(id = R.string.multi_select_label),
+            description = stringResource(id = R.string.multi_select_summary),
+        )
+        ExpandAndShrink(visible = multiSelectAdapter.state.value) {
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                ListPreference(
+                    adapter = prefs.multiSelectEntryPoint.getAdapter(),
+                    entries = multiSelectEntryEntries,
+                    label = stringResource(id = R.string.multi_select_entry_point_label),
+                )
+                SwitchPreference(
+                    adapter = prefs.multiSelectConfirmRemove.getAdapter(),
+                    label = stringResource(id = R.string.multi_select_confirm_remove_label),
+                    description = stringResource(
+                        id = R.string.multi_select_confirm_remove_summary,
+                    ),
+                )
+                ListPreference(
+                    adapter = prefs.multiSelectBadgeStyle.getAdapter(),
+                    entries = multiSelectBadgeEntries,
+                    label = stringResource(id = R.string.multi_select_badge_style_label),
+                )
+            }
+        }
+    }
+    val superIconAdapter = prefs.superIconEnabled.getAdapter()
+    PreferenceGroup(heading = stringResource(id = R.string.super_icon_label)) {
+        SwitchPreference(
+            adapter = superIconAdapter,
+            label = stringResource(id = R.string.super_icon_label),
+            description = stringResource(id = R.string.super_icon_summary),
+        )
+        ExpandAndShrink(visible = superIconAdapter.state.value) {
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                ListPreference(
+                    adapter = prefs.superIconMaxSize.getAdapter(),
+                    entries = superIconMaxSizeEntries,
+                    label = stringResource(id = R.string.super_icon_max_size_label),
+                )
+                SwitchPreference(
+                    adapter = prefs.superIconShowLabel.getAdapter(),
+                    label = stringResource(id = R.string.super_icon_show_label_label),
+                    description = stringResource(
+                        id = R.string.super_icon_show_label_summary,
+                    ),
                 )
             }
         }

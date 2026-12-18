@@ -289,6 +289,8 @@ fun HomeScreenPreferences(
                 )
             }
         }
+        HomeSelectionPreferences()
+
         PreferenceGroup(heading = stringResource(id = R.string.widget_button_text)) {
             SwitchPreference(
                 adapter = prefs2.roundedWidgets.getAdapter(),

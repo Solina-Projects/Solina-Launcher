@@ -94,6 +94,7 @@ public class ItemResizeFrame extends AbstractFloatingView {
     private final int[] mDirection = new int[2];
     private boolean mAttemptInvalid;
     private boolean mFinished;
+    private SelectionMoreButton mMore;
 
     // Active corner drag state, captured on touch down.
     private boolean mDragging;
@@ -184,6 +185,12 @@ public class ItemResizeFrame extends AbstractFloatingView {
         dragLayer.addView(frame);
         frame.mIsOpen = true;
         frame.post(frame::snapToItem);
+        if (itemView instanceof com.android.launcher3.folder.FolderIcon folder) {
+            frame.mMore = new SelectionMoreButton(launcher, frame, () -> {
+                frame.close(false);
+                folder.post(folder::showFolderOptions);
+            });
+        }
         return true;
     }
 
@@ -293,7 +300,7 @@ public class ItemResizeFrame extends AbstractFloatingView {
         float labelWidth = mLabelTextPaint.measureText(label) + 20 * mDensity;
         float labelHeight = 24 * mDensity;
         float labelLeft = (getWidth() - labelWidth) / 2f;
-        float labelTop = inset - labelHeight / 2f;
+        float labelTop = Math.max(0, inset - labelHeight / 2f);
         mLabelPaint.setColor(accent);
         mTmpRectF.set(labelLeft, labelTop, labelLeft + labelWidth, labelTop + labelHeight);
         canvas.drawRoundRect(mTmpRectF, labelHeight / 2f, labelHeight / 2f, mLabelPaint);
@@ -309,6 +316,7 @@ public class ItemResizeFrame extends AbstractFloatingView {
         }
         int x = (int) ev.getX();
         int y = (int) ev.getY();
+        if (mMore != null && mDragLayer.isEventOverView(mMore, ev)) return false;
         if (beginCornerDrag(x, y)) {
             return true;
         }
@@ -360,6 +368,8 @@ public class ItemResizeFrame extends AbstractFloatingView {
         if (!(nearLeft || nearRight) || !(nearTop || nearBottom)) {
             return false;
         }
+        if (nearLeft && nearRight) nearLeft = frameX < getWidth() / 2;
+        if (nearTop && nearBottom) nearTop = frameY < getHeight() / 2;
         mLeftActive = nearLeft;
         mRightActive = nearRight && !nearLeft;
         mTopActive = nearTop;
@@ -511,6 +521,10 @@ public class ItemResizeFrame extends AbstractFloatingView {
     @Override
     protected void onDetachedFromWindow() {
         super.onDetachedFromWindow();
+        if (mMore != null) {
+            mMore.dismiss();
+            mMore = null;
+        }
         commitOrRevert();
     }
 
