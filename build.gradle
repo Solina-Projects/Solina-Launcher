@@ -388,8 +388,6 @@ androidComponents {
         variant.enable = variant.name in [
             "lawnWithoutQuickstepGithubDebug",
             "lawnWithoutQuickstepGithubRelease",
-            "lawnWithQuickstepGithubDebug",
-            "lawnWithQuickstepGithubRelease",
         ]
     }
 

@@ -33,10 +33,6 @@ jobs:
             artifact: Solina-Launcher-Standard-Test
           - variant: assembleLawnWithoutQuickstepGithubRelease
             artifact: Solina-Launcher-Standard-Release
-          - variant: assembleLawnWithQuickstepGithubDebug
-            artifact: Solina-Launcher-Quickstep-Test
-          - variant: assembleLawnWithQuickstepGithubRelease
-            artifact: Solina-Launcher-Quickstep-Release
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -57,13 +53,27 @@ jobs:
         uses: android-actions/setup-android@v3
         with:
           packages: 'ndk;28.0.13004108'
-      - name: Install rust-anything
+      - name: Build native libraries from locked sources
         shell: bash
         run: |
-          curl -sL -o /tmp/rust-anything.tar.gz https://github.com/erkamyaman/rust-anything/releases/download/v2.1.0/rust-anything-v2.1.0-x86_64-unknown-linux-gnu.tar.gz
-          tar -xzf /tmp/rust-anything.tar.gz -C /tmp
-          sudo install -m 755 /tmp/rust-anything-v2.1.0-x86_64-unknown-linux-gnu/rust-anything /usr/local/bin/rust-anything
-          rust-anything --version
+          set -euo pipefail
+          bin="$ANDROID_HOME/ndk/28.0.13004108/toolchains/llvm/prebuilt/linux-x86_64/bin"
+          export CARGO_TARGET_DIR="$RUNNER_TEMP/solina-native"
+          export RUSTFLAGS="-C link-arg=-Wl,-z,max-page-size=16384"
+          for target in aarch64-linux-android armv7-linux-androideabi; do
+            case "$target" in
+              aarch64*) abi=arm64-v8a; triple=aarch64-linux-android ;;
+              armv7*) abi=armeabi-v7a; triple=armv7a-linux-androideabi ;;
+            esac
+            key="${target//-/_}"
+            export "CC_$key=$bin/${triple}26-clang" "AR_$key=$bin/llvm-ar"
+            export "CARGO_TARGET_${key^^}_LINKER=$bin/${triple}26-clang"
+            for crate in calculator-rs search-rs; do
+              cargo build --locked --release --target "$target" --manifest-path "rust/$crate/Cargo.toml"
+            done
+            mkdir -p "rust/jniLibs/$abi"
+            cp "$CARGO_TARGET_DIR/$target/release/"lib{calc,search}_rs.so "rust/jniLibs/$abi/"
+          done
       - name: Write signing information
         if: github.repository_owner == 'Solina-Projects'
         env:
@@ -129,4 +139,4 @@ jobs:
             echo "Expected both build and check jobs to succeed; got: $RESULTS"
             exit 1
           fi
-          echo "All four Standard/Quickstep Test/Release APK variants and required checks completed successfully."
+          echo "Both Test/Release APK variants and required checks completed successfully."
