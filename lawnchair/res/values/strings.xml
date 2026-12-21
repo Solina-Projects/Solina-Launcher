@@ -1297,8 +1297,8 @@
     <string name="multi_select_confirm_remove_label">Confirm before removing</string>
     <string name="multi_select_confirm_remove_summary">Ask before removing selected items from the home screen</string>
     <string name="multi_select_badge_style_label">Selection badge style</string>
-    <string name="multi_select_badge_check">Check mark</string>
-    <string name="multi_select_badge_dot">Dot</string>
+    <string name="multi_select_badge_check">Accent numbers</string>
+    <string name="multi_select_badge_dot">Dark numbers</string>
     <string name="multi_select_select">Select</string>
     <string name="multi_select_group">Group</string>
     <string name="multi_select_add_to_folder">Add to folder</string>

@@ -29,6 +29,19 @@ public final class SelectionDrag extends View.DragShadowBuilder {
 
     @Override
     public void onDrawShadow(Canvas canvas) {
+        if (count > 1) {
+            Paint back = new Paint(Paint.ANTI_ALIAS_FLAG);
+            back.setColor(0xAA28233D);
+            float size = Math.min(canvas.getWidth(), canvas.getHeight()) * .37f;
+            float cx = canvas.getWidth() * .5f, cy = canvas.getHeight() * .46f;
+            canvas.save();
+            canvas.rotate(-10, cx, cy);
+            canvas.drawRoundRect(cx-size, cy-size, cx+size, cy+size, size*.4f, size*.4f, back);
+            canvas.rotate(18, cx, cy);
+            back.setColor(0xBBDAD2FF);
+            canvas.drawRoundRect(cx-size, cy-size, cx+size, cy+size, size*.4f, size*.4f, back);
+            canvas.restore();
+        }
         super.onDrawShadow(canvas);
         if (count < 2) return;
         Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -56,6 +69,7 @@ public final class SelectionDrag extends View.DragShadowBuilder {
         int direction = Utilities.isRtl(launcher.getResources()) ? -edge : edge;
         int next = workspace.getCurrentPage() + direction * workspace.getPanelCount();
         if (next >= 0 && next < workspace.getChildCount()) {
+            controller.clearPreview();
             workspace.snapToPage(next);
             launcher.getDragLayer().postDelayed(page, 900);
         }
@@ -63,32 +77,35 @@ public final class SelectionDrag extends View.DragShadowBuilder {
 
     public boolean dispatch(DragEvent event) {
         var layer = launcher.getDragLayer();
-        switch (event.getAction()) {
-            case DragEvent.ACTION_DRAG_LOCATION:
-                setEdge(event.getX() < 32 * density ? -1
-                        : event.getX() > layer.getWidth() - 32 * density ? 1 : 0);
-                break;
-            case DragEvent.ACTION_DRAG_EXITED:
-            case DragEvent.ACTION_DRAG_ENDED:
-                setEdge(0);
-                break;
-            case DragEvent.ACTION_DROP:
-                setEdge(0);
-                Workspace<?> workspace = launcher.getWorkspace();
-                if (!controller.canAct() || workspace.isPageInTransition()) return false;
-                Rect bounds = new Rect();
-                for (int i = 0; i < workspace.getChildCount(); i++) {
-                    if (!(workspace.getChildAt(i) instanceof CellLayout target)) continue;
-                    layer.getDescendantRectRelativeToSelf(target, bounds);
-                    int[] xy = {(int) event.getX(), (int) event.getY()};
-                    if (!bounds.contains(xy[0], xy[1])) continue;
-                    layer.mapCoordInSelfToDescendant(target, xy);
-                    int[] cell = new int[2];
-                    target.pointToCellExact(xy[0], xy[1], cell);
-                    return controller.dropSelection(target, anchorId, count, cell[0], cell[1]);
-                }
-                return false;
+        int action = event.getAction();
+        if (action == DragEvent.ACTION_DRAG_ENDED || action == DragEvent.ACTION_DRAG_EXITED) {
+            setEdge(0);
+            controller.clearPreview();
+            return true;
         }
-        return true;
+        boolean commit = action == DragEvent.ACTION_DROP;
+        if (!commit && action != DragEvent.ACTION_DRAG_LOCATION) return true;
+        setEdge(commit ? 0 : event.getX() < 32 * density ? -1
+                : event.getX() > layer.getWidth() - 32 * density ? 1 : 0);
+        Workspace<?> workspace = launcher.getWorkspace();
+        if (controller.canAct() && !workspace.isPageInTransition()) {
+            Rect bounds = new Rect();
+            for (int i = 0; i < workspace.getChildCount(); i++) {
+                if (!(workspace.getChildAt(i) instanceof CellLayout target)) continue;
+                layer.getDescendantRectRelativeToSelf(target, bounds);
+                int[] xy = {(int) event.getX(), (int) event.getY()};
+                if (!bounds.contains(xy[0], xy[1])) continue;
+                layer.mapCoordInSelfToDescendant(target, xy);
+                int[] cell = new int[2];
+                target.pointToCellExact(xy[0], xy[1], cell);
+                if (target.getShortcutsAndWidgets().invertLayoutHorizontally()) {
+                    cell[0] = target.getCountX() - 1 - cell[0];
+                }
+                boolean placed = controller.placeSelection(target, anchorId, count, cell[0], cell[1], commit);
+                return !commit || placed;
+            }
+        }
+        controller.clearPreview();
+        return !commit;
     }
 }

@@ -29,4 +29,13 @@ public class SelectionPlacementTest {
         assertNull(SelectionPlacement.reserve(grid, 2, 1, 1, 0, true));
         assertArrayEquals(new int[]{0, 0}, SelectionPlacement.reserve(grid, 2, 2, 0, 0, true));
     }
+
+    @Test
+    public void compactGroupReservesNearestFreeCellsInStableOrder() {
+        boolean[][] grid = {{false, true, false}, {false, false, false}, {false, false, false}};
+        assertArrayEquals(new int[]{1, 1}, SelectionPlacement.reserve(grid, 1, 1, 1, 1, true));
+        assertArrayEquals(new int[]{0, 1}, SelectionPlacement.reserve(grid, 1, 1, 1, 1, false));
+        assertArrayEquals(new int[]{2, 1}, SelectionPlacement.reserve(grid, 1, 1, 1, 1, false));
+        assertArrayEquals(new int[]{1, 2}, SelectionPlacement.reserve(grid, 1, 1, 1, 1, false));
+    }
 }

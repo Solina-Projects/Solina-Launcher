@@ -22,12 +22,16 @@ import static com.android.launcher3.LauncherState.EDIT_MODE;
 import static com.android.launcher3.LauncherState.NORMAL;
 
 import android.app.AlertDialog;
+import android.app.Dialog;
+import android.widget.ScrollView;
+import android.graphics.drawable.ColorDrawable;
+import com.android.launcher3.views.OptionsPopupView;
 import android.content.res.Configuration;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.ColorFilter;
 import android.graphics.Paint;
-import android.graphics.Path;
+import android.animation.ValueAnimator;
 import android.graphics.PixelFormat;
 import android.graphics.Rect;
 import android.graphics.drawable.Drawable;
@@ -86,6 +90,8 @@ public class MultiSelectController {
     private LinearLayout mActionBar;
     private TextView mCountLabel;
     private ImageButton mMore;
+    private LinearLayout mTools;
+    private Dialog mSheet;
 
     public MultiSelectController(Launcher launcher) {
         mLauncher = launcher;
@@ -115,6 +121,8 @@ public class MultiSelectController {
 
     /** Called when the launcher leaves edit mode (Back, Done, state change). */
     public void onExitEditMode() {
+        clearPreview();
+        if (mSheet != null) mSheet.dismiss();
         mSelectionModeActive = false;
         mPendingSelectId = ItemInfo.NO_ID;
         clearSelection();
@@ -181,10 +189,8 @@ public class MultiSelectController {
         if (!mSelectionModeActive || !(view.getTag() instanceof ItemInfo info)
                 || !isSelectable(info)) return false;
         if (!canAct()) return false;
-        if (mSelectedIds.isEmpty() && view instanceof FolderIcon) return false;
         if (!mSelectedIds.contains(info.id)) {
             toggle(info);
-            return true;
         }
         SelectionDrag drag = new SelectionDrag(mLauncher, this, view, info.id, mSelectedIds.size());
         if (!view.startDragAndDrop(null, drag, drag, 0)) toast(R.string.multi_select_failed);
@@ -253,7 +259,6 @@ public class MultiSelectController {
      */
     private List<SelectedItem> resolveSelected() {
         Workspace<?> workspace = mLauncher.getWorkspace();
-        IntArray screenOrder = workspace.getScreenOrder();
         List<SelectedItem> result = new ArrayList<>();
         Set<Integer> stale = new HashSet<>();
         for (int id : mSelectedIds) {
@@ -269,18 +274,7 @@ public class MultiSelectController {
             mSelectedIds.removeAll(stale);
             refreshBadges();
         }
-        Collections.sort(result, new Comparator<SelectedItem>() {
-            @Override
-            public int compare(SelectedItem a, SelectedItem b) {
-                int screen = Integer.compare(screenOrder.indexOf(a.info.screenId),
-                        screenOrder.indexOf(b.info.screenId));
-                if (screen != 0) {
-                    return screen;
-                }
-                int row = Integer.compare(a.info.cellY, b.info.cellY);
-                return row != 0 ? row : Integer.compare(a.info.cellX, b.info.cellX);
-            }
-        });
+        // LinkedHashSet preserves badge order across pages and rebindings.
         return result;
     }
 
@@ -336,18 +330,20 @@ public class MultiSelectController {
             view.post(this::refreshBadges);
             return;
         }
+        int number = selectionNumber(((ItemInfo) view.getTag()).id);
         boolean dot = "dot".equals(
                 PreferenceManager.getInstance(mLauncher).getMultiSelectBadgeStyle().get());
         Drawable badge = existing;
-        if (badge == null || ((BadgeDrawable) badge).mDot != dot) {
+        if (badge == null || ((BadgeDrawable) badge).number != number) {
             if (existing != null) {
                 view.getOverlay().remove(existing);
             }
-            badge = new BadgeDrawable(dot, accentColor());
+            badge = new BadgeDrawable(number, dot ? 0xFF353249 : accentColor());
             mBadges.put(view, badge);
             view.getOverlay().add(badge);
+            ((BadgeDrawable) badge).pop();
         }
-        int size = dp(22);
+        int size = dp(26);
         int margin = dp(2);
         boolean rtl = view.getLayoutDirection() == View.LAYOUT_DIRECTION_RTL;
         int left = rtl ? margin : view.getWidth() - size - margin;
@@ -370,46 +366,55 @@ public class MultiSelectController {
         return mLauncher.getColor(night ? R.color.accent_dark : R.color.accent_light);
     }
 
-    /** Round accent badge with a white check (or a plain dot, per preference). */
+    private int selectionNumber(int id) {
+        int n = 0;
+        for (int selected : mSelectedIds) {
+            n++;
+            if (selected == id) return n;
+        }
+        return 0;
+    }
+
     private static class BadgeDrawable extends Drawable {
-        final boolean mDot;
+        final int number;
+        private final String label;
         private final Paint mFill = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final Paint mStroke = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final Paint mCheck = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private float scale = 1f;
 
-        BadgeDrawable(boolean dot, int accent) {
-            mDot = dot;
+        BadgeDrawable(int number, int accent) {
+            this.number = number;
+            label = java.text.NumberFormat.getIntegerInstance().format(number);
             mFill.setColor(accent);
-            mFill.setStyle(Paint.Style.FILL);
             mStroke.setColor(Color.WHITE);
             mStroke.setStyle(Paint.Style.STROKE);
-            mCheck.setColor(Color.WHITE);
-            mCheck.setStyle(Paint.Style.STROKE);
-            mCheck.setStrokeCap(Paint.Cap.ROUND);
-            mCheck.setStrokeJoin(Paint.Join.ROUND);
+            mCheck.setColor(Color.luminance(accent) > .18 ? Color.BLACK : Color.WHITE);
+            mCheck.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+            mCheck.setTextAlign(Paint.Align.CENTER);
+        }
+
+        void pop() {
+            ValueAnimator animator = ValueAnimator.ofFloat(.45f, 1.12f, 1f);
+            animator.setDuration(240);
+            animator.addUpdateListener(a -> {
+                scale = (float) a.getAnimatedValue();
+                invalidateSelf();
+            });
+            animator.start();
         }
 
         @Override
         public void draw(Canvas canvas) {
             Rect bounds = getBounds();
-            float cx = bounds.centerX();
-            float cy = bounds.centerY();
-            float radius = Math.min(bounds.width(), bounds.height()) / 2f;
-            if (mDot) {
-                canvas.drawCircle(cx, cy, radius * 0.45f, mFill);
-                mStroke.setStrokeWidth(radius * 0.18f);
-                canvas.drawCircle(cx, cy, radius * 0.45f, mStroke);
-                return;
-            }
+            float cx = bounds.exactCenterX();
+            float cy = bounds.exactCenterY();
+            float radius = Math.min(bounds.width(), bounds.height()) * .45f * scale;
             canvas.drawCircle(cx, cy, radius, mFill);
-            mStroke.setStrokeWidth(radius * 0.14f);
-            canvas.drawCircle(cx, cy, radius - mStroke.getStrokeWidth() / 2f, mStroke);
-            mCheck.setStrokeWidth(radius * 0.24f);
-            Path check = new Path();
-            check.moveTo(cx - radius * 0.45f, cy + radius * 0.02f);
-            check.lineTo(cx - radius * 0.12f, cy + radius * 0.38f);
-            check.lineTo(cx + radius * 0.48f, cy - radius * 0.36f);
-            canvas.drawPath(check, mCheck);
+            mStroke.setStrokeWidth(radius * .12f);
+            canvas.drawCircle(cx, cy, radius, mStroke);
+            mCheck.setTextSize(radius * (number > 99 ? .83f : 1.18f));
+            canvas.drawText(label, cx, cy - (mCheck.ascent() + mCheck.descent()) / 2f, mCheck);
         }
 
         @Override
@@ -487,6 +492,25 @@ public class MultiSelectController {
         params.gravity = Gravity.TOP | Gravity.CENTER_HORIZONTAL;
         params.setMargins(dp(16), dp(8), dp(16), 0);
         mLauncher.getDragLayer().addView(mActionBar, params);
+        int toolsHeight = mLauncher.getResources().getDimensionPixelSize(R.dimen.edit_tools_height);
+        if (toolsHeight > 0) {
+            mTools = new LinearLayout(mLauncher);
+            mTools.setGravity(Gravity.CENTER);
+            mTools.setVisibility(View.GONE);
+            tile(mTools, R.drawable.ic_wallpaper, R.string.wallpapers, 0,
+                    () -> OptionsPopupView.startWallpaperPicker(mActionBar));
+            tile(mTools, R.drawable.ic_widget, R.string.widget_button_text, 1, () -> {
+                done();
+                mLauncher.openWidgetPicker();
+            });
+            tile(mTools, R.drawable.ic_home_screen, R.string.settings_button_text, 2,
+                    () -> OptionsPopupView.startSettings(mActionBar));
+            DragLayer.LayoutParams layout = new DragLayer.LayoutParams(
+                    DragLayer.LayoutParams.MATCH_PARENT, toolsHeight);
+            layout.gravity = Gravity.TOP | Gravity.CENTER_HORIZONTAL;
+            layout.setMargins(dp(12), height + dp(12), dp(12), 0);
+            mLauncher.getDragLayer().addView(mTools, layout);
+        }
     }
 
     private void updateActionBar() {
@@ -494,6 +518,7 @@ public class MultiSelectController {
             if (mActionBar != null) {
                 mActionBar.animate().cancel();
                 mActionBar.setVisibility(View.GONE);
+                if (mTools != null) mTools.setVisibility(View.GONE);
             }
             return;
         }
@@ -503,6 +528,13 @@ public class MultiSelectController {
                 : mLauncher.getString(R.string.multi_select_selected_count, count));
         mMore.setVisibility(count == 0 ? View.GONE : View.VISIBLE);
         if (mActionBar.getVisibility() != View.VISIBLE) {
+            if (mTools != null) {
+                mTools.setVisibility(View.VISIBLE);
+                mTools.bringToFront();
+                for (int i = 0; i < mTools.getChildCount(); i++) {
+                    appear(mTools.getChildAt(i), i);
+                }
+            }
             mActionBar.setAlpha(0f);
             mActionBar.setTranslationY(-dp(6));
             mActionBar.setVisibility(View.VISIBLE);
@@ -511,38 +543,132 @@ public class MultiSelectController {
         mActionBar.bringToFront();
     }
 
+    private void appear(View v, int index) {
+        v.animate().cancel();
+        v.setTranslationY(dp(12));
+        v.setAlpha(0f);
+        v.animate().translationY(0).alpha(1).setStartDelay(index * 38L).setDuration(210)
+                .setInterpolator(new android.view.animation.DecelerateInterpolator()).start();
+    }
+
+    private void tile(LinearLayout row, int icon, int title, int tone, Runnable action) {
+        boolean night = (mLauncher.getResources().getConfiguration().uiMode
+                & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
+        int[] light = {0xFFF0EAFF, 0xFFD8F6F0, 0xFFE4EDFF, 0xFFFFE6E9};
+        int[] dark = {0xFF39304F, 0xFF193D3A, 0xFF243550, 0xFF512732};
+        int ink = tone == 3 ? (night ? 0xFFFFBDC7 : 0xFFA01636)
+                : (night ? 0xFFF9F7FF : 0xFF272339);
+        TextView button = new TextView(mLauncher);
+        button.setGravity(Gravity.CENTER);
+        button.setText(title);
+        button.setTextColor(ink);
+        button.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
+        button.setTypeface(android.graphics.Typeface.create("sans-serif-medium", 0));
+        button.setMaxLines(2);
+        button.setEllipsize(TextUtils.TruncateAt.END);
+        button.setPadding(dp(6), dp(8), dp(6), dp(8));
+        Drawable graphic = mLauncher.getDrawable(icon).mutate();
+        graphic.setTint(ink);
+        graphic.setBounds(0, 0, dp(24), dp(24));
+        button.setCompoundDrawables(null, graphic, null, null);
+        button.setCompoundDrawablePadding(dp(5));
+        GradientDrawable shape = new GradientDrawable();
+        shape.setColor((night ? dark : light)[tone]);
+        shape.setCornerRadius(dp(22));
+        shape.setStroke(dp(1), night ? 0x20FFFFFF : 0xA0FFFFFF);
+        button.setBackground(new android.graphics.drawable.RippleDrawable(
+                android.content.res.ColorStateList.valueOf(0x337F80FF), shape, null));
+        button.setOnClickListener(v -> action.run());
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0,
+                LinearLayout.LayoutParams.MATCH_PARENT, 1);
+        lp.setMargins(dp(4), dp(4), dp(4), dp(4));
+        row.addView(button, lp);
+    }
+
     private void showActions() {
-        if (!canAct()) return;
+        if (!canAct() || (mSheet != null && mSheet.isShowing())) return;
         List<SelectedItem> selection = resolveSelected();
         if (selection.isEmpty()) {
             updateActionBar();
             return;
         }
-        List<String> labels = new ArrayList<>();
+        boolean night = (mLauncher.getResources().getConfiguration().uiMode
+                & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
+        Dialog sheet = new Dialog(mLauncher);
+        mSheet = sheet;
+        sheet.requestWindowFeature(android.view.Window.FEATURE_NO_TITLE);
+        sheet.setOnDismissListener(d -> { if (mSheet == sheet) mSheet = null; });
+        sheet.setCanceledOnTouchOutside(true);
+        ScrollView scroll = new ScrollView(mLauncher);
+        LinearLayout body = new LinearLayout(mLauncher);
+        body.setOrientation(LinearLayout.VERTICAL);
+        body.setPadding(dp(12), dp(12), dp(12), dp(20));
+        GradientDrawable surface = new GradientDrawable();
+        surface.setCornerRadii(new float[]{dp(32), dp(32), dp(32), dp(32), 0, 0, 0, 0});
+        surface.setColor(night ? 0xFF201E27 : 0xFFFAF9FF);
+        scroll.setBackground(surface);
+        scroll.addView(body);
+        TextView heading = new TextView(mLauncher);
+        heading.setText(mCountLabel.getText());
+        heading.setTextColor(night ? Color.WHITE : 0xFF242136);
+        heading.setTextSize(18);
+        heading.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+        heading.setGravity(Gravity.CENTER);
+        body.addView(heading, -1, dp(48));
         List<Runnable> actions = new ArrayList<>();
+        List<Integer> titles = new ArrayList<>();
+        List<Integer> icons = new ArrayList<>();
         if (selection.size() == 1 && selection.get(0).view instanceof BubbleTextView icon
-                && com.android.launcher3.util.ShortcutUtil.supportsShortcuts(selection.get(0).info)) {
-            labels.add(mLauncher.getString(R.string.selection_shortcuts));
+                && icon.canShowLongPressPopup()) {
+            titles.add(R.string.selection_shortcuts);
+            icons.add(R.drawable.ic_edit);
             actions.add(() -> {
                 if (icon.isAttachedToWindow()) PopupContainerWithArrow.showForIcon(icon);
             });
         }
         if (allFolderAcceptable(selection)) {
             if (selection.size() > 1) {
-                labels.add(mLauncher.getString(R.string.multi_select_group));
+                titles.add(R.string.multi_select_group);
+                icons.add(R.drawable.ic_apps);
                 actions.add(this::groupSelected);
             }
-            labels.add(mLauncher.getString(R.string.multi_select_add_to_folder));
+            titles.add(R.string.multi_select_add_to_folder);
+            icons.add(R.drawable.ic_folder);
             actions.add(this::showAddToFolderPicker);
         }
-        labels.add(mLauncher.getString(R.string.multi_select_move_to_screen));
+        titles.add(R.string.multi_select_move_to_screen);
+        icons.add(R.drawable.ic_home_pin);
         actions.add(this::showMoveToScreenPicker);
-        labels.add(mLauncher.getString(R.string.multi_select_remove));
+        titles.add(R.string.multi_select_remove);
+        icons.add(R.drawable.ic_remove_no_shadow);
         actions.add(this::removeSelected);
-        new AlertDialog.Builder(mLauncher)
-                .setTitle(mCountLabel.getText())
-                .setItems(labels.toArray(new String[0]), (dialog, index) -> actions.get(index).run())
-                .setNegativeButton(android.R.string.cancel, null).show();
+        LinearLayout row = null;
+        for (int i = 0; i < titles.size(); i++) {
+            if (i % 2 == 0) {
+                row = new LinearLayout(mLauncher);
+                body.addView(row, -1, dp(104));
+            }
+            Runnable action = actions.get(i);
+            tile(row, icons.get(i), titles.get(i), i == titles.size() - 1 ? 3 : i, () -> {
+                sheet.dismiss();
+                if (canAct()) action.run();
+            });
+            appear(row.getChildAt(row.getChildCount() - 1), i);
+        }
+        TextView cancel = new TextView(mLauncher);
+        cancel.setText(android.R.string.cancel);
+        cancel.setGravity(Gravity.CENTER);
+        cancel.setTextColor(night ? Color.WHITE : 0xFF37314D);
+        cancel.setTextSize(16);
+        cancel.setOnClickListener(v -> sheet.dismiss());
+        body.addView(cancel, -1, dp(52));
+        sheet.setContentView(scroll);
+        android.view.Window window = sheet.getWindow();
+        window.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+        window.setGravity(Gravity.BOTTOM);
+        window.setDimAmount(.32f);
+        window.setLayout(Math.min(mLauncher.getDragLayer().getWidth(), dp(560)), -2);
+        sheet.show();
     }
 
     private void done() {
@@ -743,7 +869,52 @@ public class MultiSelectController {
         applyMove(target, moving, destinations);
     }
 
-    boolean dropSelection(CellLayout target, int anchorId, int count, int x, int y) {
+    private CellLayout previewTarget;
+    private int previewX, previewY;
+    private final List<Drawable> preview = new ArrayList<>();
+
+    void clearPreview() {
+        if (previewTarget == null) return;
+        for (Drawable d : preview) previewTarget.getOverlay().remove(d);
+        preview.clear();
+        previewTarget = null;
+    }
+
+    private void showPreview(CellLayout target, int x, int y,
+            List<SelectedItem> moving, List<int[]> destinations) {
+        previewTarget = target;
+        previewX = x;
+        previewY = y;
+        boolean valid = moving != null;
+        for (int i = 0; i < (valid ? moving.size() : 1); i++) {
+            Rect rect = new Rect();
+            ItemInfo info = valid ? moving.get(i).info : null;
+            int[] cell = valid ? destinations.get(i) : new int[]{x, y};
+            int span = valid ? info.spanX : 1;
+            int column = target.getShortcutsAndWidgets().invertLayoutHorizontally()
+                    ? target.getCountX() - cell[0] - span : cell[0];
+            target.cellToRect(column, cell[1], span, valid ? info.spanY : 1, rect);
+            rect.inset(dp(4), dp(4));
+            GradientDrawable tile = new GradientDrawable();
+            tile.setColor(valid ? 0x5034DCCA : 0x60F93754);
+            tile.setStroke(dp(2), valid ? 0xFFF3FFFD : 0xFFFF6273);
+            tile.setCornerRadius(dp(18));
+            tile.setBounds(rect);
+            preview.add(tile);
+            target.getOverlay().add(tile);
+            if (valid) {
+                BadgeDrawable number = new BadgeDrawable(selectionNumber(info.id), 0xFF145953);
+                int cx = rect.centerX(), cy = rect.centerY(), r = dp(14);
+                number.setBounds(cx - r, cy - r, cx + r, cy + r);
+                preview.add(number);
+                target.getOverlay().add(number);
+            }
+        }
+    }
+
+    boolean placeSelection(CellLayout target, int anchorId, int count, int x, int y, boolean commit) {
+        if (!commit && previewTarget == target && previewX == x && previewY == y) return true;
+        clearPreview();
         if (!canAct() || mLauncher.isWorkspaceLoading()) return false;
         List<SelectedItem> moving = resolveSelected();
         if (moving.size() != count || !mSelectedIds.contains(anchorId)) {
@@ -769,17 +940,18 @@ public class MultiSelectController {
         for (SelectedItem item : moving) {
             ItemInfo info = item.info;
             if (!(item.view.getParent() instanceof ShortcutAndWidgetContainer)) return false;
-            boolean samePage = info.screenId == anchor.screenId;
             int[] cell = SelectionPlacement.reserve(occupied, info.spanX, info.spanY,
-                    startX + (samePage ? info.cellX - anchor.cellX : 0),
-                    startY + (samePage ? info.cellY - anchor.cellY : 0), info == anchor);
+                    startX, startY, info == anchor);
             if (cell == null) {
-                toast(R.string.multi_select_no_space);
+                if (commit) toast(R.string.multi_select_no_space);
+                else showPreview(target, x, y, null, null);
                 return false;
             }
             destinations.add(cell);
         }
-        return applyMove(target, moving, destinations);
+        if (commit) return applyMove(target, moving, destinations);
+        showPreview(target, x, y, moving, destinations);
+        return true;
     }
 
     private boolean applyMove(CellLayout target, List<SelectedItem> moving,
@@ -803,6 +975,13 @@ public class MultiSelectController {
             workspace.addInScreen(item.view, CONTAINER_DESKTOP, targetScreenId,
                     cell[0], cell[1], item.info.spanX, item.info.spanY);
             movedInfos.add(item.info);
+            android.view.animation.Animation settle = new android.view.animation.ScaleAnimation(
+                    .74f, 1f, .74f, 1f, android.view.animation.Animation.RELATIVE_TO_SELF, .5f,
+                    android.view.animation.Animation.RELATIVE_TO_SELF, .5f);
+            settle.setInterpolator(new android.view.animation.OvershootInterpolator(1.35f));
+            settle.setStartOffset(Math.min(i, 8) * 26L);
+            settle.setDuration(260);
+            item.view.startAnimation(settle);
         }
         mLauncher.getModelWriter().moveItemsInDatabase(movedInfos, CONTAINER_DESKTOP,
                 targetScreenId);

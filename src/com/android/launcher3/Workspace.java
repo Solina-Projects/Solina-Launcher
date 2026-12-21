@@ -557,7 +557,8 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
         if (mAccessibilityDragListener != null) {
             mAccessibilityDragListener.onDragStart(dragObject, options);
         }
-        if (!mLauncher.isInState(EDIT_MODE)) {
+        mInlineDrag = options.homeIconDrag;
+        if (!options.homeIconDrag && !mLauncher.isInState(EDIT_MODE)) {
             mLauncher.getStateManager().goToState(SPRING_LOADED);
         }
         mStatsLogManager.logger().withItemInfo(dragObject.dragInfo)
@@ -575,13 +576,23 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
 
     @Override
     public void onDragEnd() {
+        setHomeDragEdge(0);
         if (ENFORCE_DRAG_EVENT_ORDER) {
             enforceDragParity("onDragEnd", 0, 0);
         }
 
         updateChildrenLayersEnabled();
         StateManager<LauncherState, Launcher> stateManager = mLauncher.getStateManager();
-        stateManager.addStateListener(new StateManager.StateListener<LauncherState>() {
+        if (mLauncher.isInState(NORMAL)) {
+            // Inline drags never transition out of NORMAL, so there is no state callback.
+            if (mInlineDrag && !mDeferRemoveExtraEmptyScreen) {
+                postDelayed(() -> {
+                    if (!mDragController.isDragging() && mLauncher.isInState(NORMAL)) {
+                        removeExtraEmptyScreen(true);
+                    }
+                }, 350);
+            }
+        } else stateManager.addStateListener(new StateManager.StateListener<LauncherState>() {
             @Override
             public void onStateTransitionComplete(LauncherState finalState) {
                 if (finalState == NORMAL) {
@@ -593,6 +604,7 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
             }
         });
 
+        mInlineDrag = false;
         if (mAccessibilityDragListener != null) {
             mAccessibilityDragListener.onDragEnd();
         }
@@ -1442,7 +1454,7 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
         updateChildrenLayersEnabled();
 
         if (mDragController.isDragging()) {
-            if (workspaceInModalState()) {
+            if (workspaceInModalState() || mInlineDrag) {
                 // If we are in springloaded mode, then force an event to check if the current touch
                 // is under a new page (to scroll to)
                 mDragController.forceTouchMove();
@@ -1969,11 +1981,25 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
         page.setAccessibilityDelegate(null);
     }
 
-    /** A stationary release opens shortcuts. Moving the pointer starts the regular drag. */
+    /** Give a moving finger a head start. A stationary hold or release reveals shortcuts. */
     private DragOptions.PreDragCondition desktopIconHold(BubbleTextView icon, DragOptions options) {
         Object original = icon.getTag();
-        int threshold = getResources().getDimensionPixelSize(R.dimen.deep_shortcuts_start_drag_threshold);
+        int threshold = android.view.ViewConfiguration.get(getContext()).getScaledTouchSlop();
         return new DragOptions.PreDragCondition() {
+            private boolean opened;
+            private final Runnable reveal = () -> {
+                AbstractFloatingView top = AbstractFloatingView.getTopOpenView(mLauncher);
+                if (icon.isAttachedToWindow() && icon.hasWindowFocus() && icon.getTag() == original
+                        && mLauncher.isInState(NORMAL) && (top == null || top instanceof Folder)) {
+                    opened = com.android.launcher3.popup.PopupContainerWithArrow.showForIcon(icon) != null;
+                }
+            };
+            private final Runnable dwell = () -> {
+                if (mLauncher.isTouchInProgress() && mLauncher.getDragController().isDragging()) {
+                    reveal.run();
+                }
+            };
+
             @Override
             public boolean shouldStartDrag(double distance) {
                 return distance > threshold;
@@ -1982,20 +2008,19 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
             @Override
             public void onPreDragStart(DropTarget.DragObject item) {
                 icon.setVisibility(INVISIBLE);
+                icon.postDelayed(dwell, 240);
             }
 
             @Override
             public void onPreDragEnd(DropTarget.DragObject item, boolean started) {
+                icon.removeCallbacks(dwell);
                 if (started) return;
                 icon.setVisibility(VISIBLE);
-                if (!options.releasedBeforeDrag) return;
-                icon.post(() -> {
-                    if (icon.isShown() && icon.hasWindowFocus() && icon.getTag() == original
-                            && mLauncher.isInState(NORMAL) && !mLauncher.getDragController().isDragging()
-                            && AbstractFloatingView.getTopOpenView(mLauncher) == null) {
-                        com.android.launcher3.popup.PopupContainerWithArrow.showForIcon(icon);
-                    }
-                });
+                if (!opened && options.releasedBeforeDrag) {
+                    icon.post(() -> {
+                        if (icon.isShown() && !mLauncher.getDragController().isDragging()) reveal.run();
+                    });
+                }
             }
         };
     }
@@ -2101,8 +2126,10 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
         if (child instanceof BubbleTextView) {
             BubbleTextView btv = (BubbleTextView) child;
             if (!dragOptions.isAccessibleDrag) {
-                boolean deferMenu = !lockHomeScreen && mLauncher.isInState(NORMAL)
-                        && dragObject.container == CONTAINER_DESKTOP && btv.canShowLongPressPopup();
+                dragOptions.homeIconDrag = !lockHomeScreen && mLauncher.isInState(NORMAL)
+                        && (source == this || source instanceof Folder)
+                        && !dragOptions.isKeyboardDrag && dragOptions.simulatedDndStartPoint == null;
+                boolean deferMenu = dragOptions.homeIconDrag && btv.canShowLongPressPopup();
                 dragOptions.preDragCondition = deferMenu
                         ? desktopIconHold(btv, dragOptions) : btv.startLongPressAction();
             }
@@ -2739,6 +2766,7 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
 
     @Override
     public void onDragExit(DragObject d) {
+        setHomeDragEdge(0);
         if (ENFORCE_DRAG_EVENT_ORDER) {
             enforceDragParity("onDragExit", -1, 0);
         }
@@ -2914,6 +2942,12 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
             }
         }
 
+        if (mInlineDrag) {
+            int edge = Math.round(24 * getResources().getDisplayMetrics().density);
+            int x = d.x - getScrollX();
+            setHomeDragEdge(shouldUseHotseatAsDropLayout(d) ? 0
+                    : x < edge ? -1 : x > getWidth() - edge ? 1 : 0);
+        }
         // Handle the drag over
         if (mDragTargetLayout != null) {
             // We want the point to be mapped to the dragTarget.
@@ -3226,6 +3260,27 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
 
             mDragTargetLayout.visualizeDropLocation(mTargetCell[0], mTargetCell[1],
                     resultSpan[0], resultSpan[1], dragObject);
+        }
+    }
+
+    private boolean mInlineDrag;
+    private int mHomeDragEdge;
+    private final Runnable mTurnHomePage = this::turnHomePage;
+
+    private void setHomeDragEdge(int edge) {
+        if (edge == mHomeDragEdge) return;
+        removeCallbacks(mTurnHomePage);
+        mHomeDragEdge = edge;
+        if (edge != 0) postDelayed(mTurnHomePage, 480);
+    }
+
+    private void turnHomePage() {
+        if (mHomeDragEdge == 0 || !mLauncher.isInState(NORMAL) || !mDragController.isDragging()) return;
+        int direction = mIsRtl ? -mHomeDragEdge : mHomeDragEdge;
+        int next = getNextPage() + direction * getPanelCount();
+        if (next >= 0 && next < getChildCount()) {
+            snapToPage(next);
+            postDelayed(mTurnHomePage, 900);
         }
     }
 

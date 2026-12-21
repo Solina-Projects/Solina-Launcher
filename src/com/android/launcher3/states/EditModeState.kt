@@ -41,7 +41,8 @@ class EditModeState(id: Int) : LauncherState(id, StatsLogManager.LAUNCHER_STATE_
             val res = launcher.resources
             val insets = launcher.deviceProfile.getInsets()
             val gap = res.getDimension(R.dimen.edit_mode_workspace_bottom_gap)
-            val top = insets.top + res.getDimension(R.dimen.edit_selection_height) + 2 * gap
+            val top = insets.top + res.getDimension(R.dimen.edit_selection_height) +
+                res.getDimension(R.dimen.edit_tools_height) + 2 * gap
             val bottom = launcher.dragLayer.height - insets.bottom -
                 res.getDimension(R.dimen.edit_mode_page_strip_height) - gap
             return top to bottom

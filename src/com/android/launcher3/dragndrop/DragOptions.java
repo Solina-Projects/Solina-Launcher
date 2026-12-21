@@ -54,6 +54,9 @@ public class DragOptions {
     /** True only for a pointer release before crossing the drag threshold. */
     public boolean releasedBeforeDrag;
 
+    /** Direct touch drag from the desktop, dock or an open home folder. */
+    public boolean homeIconDrag;
+
     /**
      * Specifies a condition that must be met before DragListener#onDragStart() is called.
      * By default, there is no condition and onDragStart() is called immediately following

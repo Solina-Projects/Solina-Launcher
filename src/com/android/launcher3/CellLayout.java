@@ -699,13 +699,22 @@ public class CellLayout extends ViewGroup {
                 mVisualizeGridRect.set(mTempOnDrawCellToRect);
                 mVisualizeGridRect.inset(paddingX, paddingY);
 
-                mVisualizeGridPaint.setAlpha(255);
-                mVisualizeGridPaint.setStyle(Paint.Style.STROKE);
-                mVisualizeGridPaint.setColor(Color.argb((int) (alpha),
-                        Color.red(mGridColor), Color.green(mGridColor), Color.blue(mGridColor)));
-
                 canvas.save();
                 canvas.translate(getMarginForGivenCellParams(params), 0);
+                float density = getResources().getDisplayMetrics().density;
+                mVisualizeGridPaint.setAntiAlias(true);
+                mVisualizeGridPaint.setStyle(Paint.Style.FILL);
+                mVisualizeGridPaint.setColor(mDragOutlinePaint.getColor());
+                mVisualizeGridPaint.setAlpha((int) (alpha * 0.38f));
+                canvas.drawRoundRect(mVisualizeGridRect, mGridVisualizationRoundingRadius,
+                        mGridVisualizationRoundingRadius, mVisualizeGridPaint);
+                mVisualizeGridPaint.setStyle(Paint.Style.STROKE);
+                mVisualizeGridPaint.setStrokeWidth(3 * density);
+                mVisualizeGridPaint.setColor(Color.argb((int) (alpha * .55f), 0, 0, 0));
+                canvas.drawRoundRect(mVisualizeGridRect, mGridVisualizationRoundingRadius,
+                        mGridVisualizationRoundingRadius, mVisualizeGridPaint);
+                mVisualizeGridPaint.setStrokeWidth(1.7f * density);
+                mVisualizeGridPaint.setColor(Color.argb((int) alpha, 255, 255, 255));
                 canvas.drawRoundRect(mVisualizeGridRect, mGridVisualizationRoundingRadius,
                         mGridVisualizationRoundingRadius, mVisualizeGridPaint);
                 canvas.restore();

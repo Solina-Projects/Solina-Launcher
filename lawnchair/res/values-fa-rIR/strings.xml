@@ -941,8 +941,8 @@ Solina Launcher فعالیت‌های شما را زیر نظر نمی‌گیر�
     <string name="multi_select_confirm_remove_label">پرسیدن قبل از حذف</string>
     <string name="multi_select_confirm_remove_summary">قبل از حذف موارد انتخاب‌شده از صفحه اصلی بپرسد</string>
     <string name="multi_select_badge_style_label">شکل نشان انتخاب</string>
-    <string name="multi_select_badge_check">تیک</string>
-    <string name="multi_select_badge_dot">نقطه</string>
+    <string name="multi_select_badge_check">شماره با رنگ اصلی</string>
+    <string name="multi_select_badge_dot">شماره با زمینهٔ تیره</string>
     <string name="multi_select_select">انتخاب</string>
     <string name="multi_select_group">گروه</string>
     <string name="multi_select_add_to_folder">افزودن به پوشه</string>
