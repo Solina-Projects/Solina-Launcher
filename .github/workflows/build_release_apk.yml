@@ -40,7 +40,7 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: Solina-Launcher-Standard-Release
-          path: build/outputs/apk/**/*.apk
+          path: build/outputs/apk/**/Solina-Launcher.Standard.Release-v8.apk
           if-no-files-found: error
           retention-days: 90
 
