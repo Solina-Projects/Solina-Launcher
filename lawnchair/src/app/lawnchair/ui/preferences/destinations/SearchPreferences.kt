@@ -79,5 +79,11 @@ fun SearchPreferences(
             DrawerSearchPreference()
         },
         modifier = modifier,
+        header = {
+            SectionHeader(
+                style = SectionStyle.Search,
+                status = stringResource(R.string.drawer_search_description),
+            )
+        },
     )
 }

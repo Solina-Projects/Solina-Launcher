@@ -11,6 +11,7 @@ import app.lawnchair.search.adapter.SearchAdapterItem
 import com.android.app.search.LayoutType
 import com.android.launcher3.DeviceProfile
 import com.android.launcher3.R
+import com.android.launcher3.SolinaMotion
 import com.android.launcher3.allapps.ActivityAllAppsContainerView
 import com.android.launcher3.allapps.AllAppsGridAdapter
 import com.android.launcher3.allapps.BaseAllAppsAdapter
@@ -75,7 +76,8 @@ class LawnchairSearchAdapterProvider(
                 .translationY(0f)
                 .scaleX(1f)
                 .scaleY(1f)
-                .setDuration(180L)
+                // Solina global animation speed (batch 2): search rows scale with it.
+                .setDuration(SolinaMotion.scaleDuration(v.context, 180L))
                 .setStartDelay((position.coerceAtMost(8) * 14).toLong())
                 .start()
         }

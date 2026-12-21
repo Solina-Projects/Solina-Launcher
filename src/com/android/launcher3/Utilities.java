@@ -110,6 +110,7 @@ import java.util.function.Predicate;
 
 import app.lawnchair.icons.ExtendedBitmapDrawable;
 import app.lawnchair.preferences.PreferenceManager;
+import app.lawnchair.theme.SunriseSunsetThemeManager;
 
 /**
  * Various utilities shared amongst the Launcher's classes.
@@ -198,6 +199,9 @@ public final class Utilities {
         }
         if (themeChoice.equals("dark")) {
             return true;
+        }
+        if (themeChoice.equals("auto_sun")) {
+            return SunriseSunsetThemeManager.isNightNow(context);
         }
 
         Configuration configuration = context.getResources().getConfiguration();

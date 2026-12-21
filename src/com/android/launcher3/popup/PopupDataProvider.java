@@ -45,6 +45,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Predicate;
 
+import app.lawnchair.preferences.PreferenceManager;
+
 /**
  * Provides data for the popup menu that appears after long-clicking on apps.
  */
@@ -182,22 +184,55 @@ public class PopupDataProvider implements NotificationListener.NotificationsChan
             return null;
         }
 
-        // If the item represents a pinned shortcut, ensure that there is a notification
-        // for this shortcut
+        // If the item represents a pinned shortcut, only the notifications that
+        // belong to this shortcut count towards its badge. The dot is rendered
+        // by the same DotRenderer as app badges, so it looks identical.
         String shortcutId = ShortcutUtil.getShortcutIdIfPinnedShortcut(info);
         if (shortcutId == null) {
             return dotInfo;
         }
         String[] personKeys = ShortcutUtil.getPersonKeysIfPinnedShortcut(info);
-        return (dotInfo.getNotificationKeys().stream().anyMatch(notification -> {
-            if (notification.shortcutId != null) {
-                return notification.shortcutId.equals(shortcutId);
+        if (!isPerShortcutBadgeEnabled()) {
+            // Per-shortcut badges are off: keep the previous behaviour, i.e. show
+            // the app's dot when any of its notifications belongs to this shortcut.
+            boolean matchesShortcut = dotInfo.getNotificationKeys().stream()
+                    .anyMatch(notification ->
+                            notificationMatchesShortcut(notification, shortcutId, personKeys));
+            return matchesShortcut ? dotInfo : null;
+        }
+        // Rebuilt on every lookup from the app's live notifications, so clearing
+        // a notification or unpinning the shortcut clears its badge with it, and
+        // no per-shortcut state is ever stored.
+        DotInfo shortcutDotInfo = new DotInfo();
+        for (NotificationKeyData notificationKey : dotInfo.getNotificationKeys()) {
+            if (notificationMatchesShortcut(notificationKey, shortcutId, personKeys)) {
+                shortcutDotInfo.addOrUpdateNotificationKey(notificationKey);
             }
-            if (notification.personKeysFromNotification.length != 0) {
-                return Arrays.equals(notification.personKeysFromNotification, personKeys);
-            }
-            return false;
-        })) ? dotInfo : null;
+        }
+        return shortcutDotInfo.getNotificationCount() > 0 ? shortcutDotInfo : null;
+    }
+
+    /**
+     * Returns true when the notification belongs to the pinned shortcut: the
+     * notification carries the shortcut's id, or — when no shortcut id is
+     * available — the same set of person keys. A notification with neither
+     * is never attributed to a shortcut, so a shortcut never shows a wrong
+     * count.
+     */
+    private static boolean notificationMatchesShortcut(NotificationKeyData notification,
+            String shortcutId, String[] personKeys) {
+        if (notification.shortcutId != null) {
+            return notification.shortcutId.equals(shortcutId);
+        }
+        if (notification.personKeysFromNotification.length != 0) {
+            return Arrays.equals(notification.personKeysFromNotification, personKeys);
+        }
+        return false;
+    }
+
+    private boolean isPerShortcutBadgeEnabled() {
+        return PreferenceManager.getInstance(mContext.asContext())
+                .getSolimaShortcutBadges().get();
     }
 
     public void dump(String prefix, PrintWriter writer) {

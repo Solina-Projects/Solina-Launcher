@@ -55,11 +55,13 @@ import app.lawnchair.ui.preferences.components.WallpaperPreview
 import app.lawnchair.ui.preferences.components.WithWallpaper
 import app.lawnchair.ui.preferences.components.clipToBottomPercentage
 import app.lawnchair.ui.preferences.components.colorpreference.ColorPreference
+import app.lawnchair.ui.preferences.components.controls.ClickablePreference
 import app.lawnchair.ui.preferences.components.controls.MainSwitchPreference
 import app.lawnchair.ui.preferences.components.controls.SliderPreference
 import app.lawnchair.ui.preferences.components.controls.SwitchPreference
 import app.lawnchair.ui.preferences.components.controls.WarningPreference
 import app.lawnchair.ui.preferences.components.createPreviewIdp
+import app.lawnchair.ui.preferences.components.layout.AdvancedSection
 import app.lawnchair.ui.preferences.components.layout.DividerColumn
 import app.lawnchair.ui.preferences.components.layout.ExpandAndShrink
 import app.lawnchair.ui.preferences.components.layout.PreferenceGroup
@@ -78,6 +80,14 @@ fun DockPreferences(modifier: Modifier = Modifier) {
         backArrowVisible = !LocalIsExpandedScreen.current,
         modifier = modifier,
     ) {
+        SectionHeader(
+            style = SectionStyle.Dock,
+            status = stringResource(
+                R.string.header_dock_status,
+                prefs.hotseatColumns.getAdapter().state.value,
+                prefs.hotseatRows.getAdapter().state.value,
+            ),
+        )
         val hotseatBgAdapter = prefs.hotseatBG.getAdapter()
 
         MainSwitchPreference(adapter = prefs2.isHotseatEnabled.getAdapter(), label = stringResource(id = R.string.show_hotseat_title)) {
@@ -198,6 +208,17 @@ fun HotseatBackgroundSettings(prefs: PreferenceManager, prefs2: PreferenceManage
                         borderWidthAdapter.onChange(3)
                     }
 
+                    "minimal_flat" -> {
+                        cornerRadiusAdapter.onChange(28f)
+                        alphaAdapter.onChange(55)
+                        insetLeftAdapter.onChange(16)
+                        insetRightAdapter.onChange(16)
+                        insetTopAdapter.onChange(6)
+                        insetBottomAdapter.onChange(6)
+                        glossySheenAdapter.onChange(false)
+                        glassBorderAdapter.onChange(false)
+                    }
+
                     "full_width" -> {
                         cornerRadiusAdapter.onChange(0f)
                         alphaAdapter.onChange(85)
@@ -245,34 +266,55 @@ fun HotseatBackgroundSettings(prefs: PreferenceManager, prefs2: PreferenceManage
             valueRange = 5..100,
             showUnit = "%",
         )
-        SliderPreference(
-            label = stringResource(id = R.string.hotseat_bg_horizontal_inset_left),
-            adapter = insetLeftAdapter,
-            step = 5,
-            valueRange = 0..100,
-            showUnit = "px",
-        )
-        SliderPreference(
-            label = stringResource(id = R.string.hotseat_bg_horizontal_inset_right),
-            adapter = insetRightAdapter,
-            step = 5,
-            valueRange = 0..100,
-            showUnit = "px",
-        )
-        SliderPreference(
-            label = stringResource(id = R.string.hotseat_bg_vertical_inset_top),
-            adapter = insetTopAdapter,
-            step = 5,
-            valueRange = 0..100,
-            showUnit = "px",
-        )
-        SliderPreference(
-            label = stringResource(id = R.string.hotseat_bg_vertical_inset_bottom),
-            adapter = insetBottomAdapter,
-            step = 5,
-            valueRange = 0..100,
-            showUnit = "px",
-        )
+        AdvancedSection(title = stringResource(id = R.string.settings_dock_fine_tune)) {
+            DividerColumn {
+                SliderPreference(
+                    label = stringResource(id = R.string.hotseat_bg_horizontal_inset_left),
+                    adapter = insetLeftAdapter,
+                    step = 5,
+                    valueRange = 0..100,
+                    showUnit = "px",
+                )
+                SliderPreference(
+                    label = stringResource(id = R.string.hotseat_bg_horizontal_inset_right),
+                    adapter = insetRightAdapter,
+                    step = 5,
+                    valueRange = 0..100,
+                    showUnit = "px",
+                )
+                SliderPreference(
+                    label = stringResource(id = R.string.hotseat_bg_vertical_inset_top),
+                    adapter = insetTopAdapter,
+                    step = 5,
+                    valueRange = 0..100,
+                    showUnit = "px",
+                )
+                SliderPreference(
+                    label = stringResource(id = R.string.hotseat_bg_vertical_inset_bottom),
+                    adapter = insetBottomAdapter,
+                    step = 5,
+                    valueRange = 0..100,
+                    showUnit = "px",
+                )
+            }
+        }
+        PreferenceGroup {
+            ClickablePreference(
+                label = stringResource(id = R.string.settings_reset_section),
+                confirmationText = stringResource(id = R.string.settings_reset_confirm),
+                onClick = {
+                    prefs.hotseatBGStylePreset.set(prefs.hotseatBGStylePreset.defaultValue)
+                    prefs.hotseatBGGlassBorder.set(prefs.hotseatBGGlassBorder.defaultValue)
+                    prefs.hotseatBGGlassBorderWidth.set(prefs.hotseatBGGlassBorderWidth.defaultValue)
+                    prefs.hotseatBGGlossySheen.set(prefs.hotseatBGGlossySheen.defaultValue)
+                    prefs.hotseatBGHorizontalInsetLeft.set(prefs.hotseatBGHorizontalInsetLeft.defaultValue)
+                    prefs.hotseatBGVerticalInsetTop.set(prefs.hotseatBGVerticalInsetTop.defaultValue)
+                    prefs.hotseatBGHorizontalInsetRight.set(prefs.hotseatBGHorizontalInsetRight.defaultValue)
+                    prefs.hotseatBGVerticalInsetBottom.set(prefs.hotseatBGVerticalInsetBottom.defaultValue)
+                    prefs.hotseatBGAlpha.set(prefs.hotseatBGAlpha.defaultValue)
+                },
+            )
+        }
     }
 }
 
@@ -287,6 +329,7 @@ private fun DockStylePresetBar(
         "floating_glass" to stringResource(id = R.string.hotseat_preset_floating_glass),
         "modern_capsule" to stringResource(id = R.string.hotseat_preset_modern_capsule),
         "neon_card" to stringResource(id = R.string.hotseat_preset_neon_card),
+        "minimal_flat" to stringResource(id = R.string.hotseat_preset_minimal_flat),
         "full_width" to stringResource(id = R.string.hotseat_preset_full_width),
     )
     Column(
@@ -411,6 +454,7 @@ fun GridSettings(prefs: PreferenceManager, prefs2: PreferenceManager2) {
             step = 1,
             valueRange = 1..5,
         )
+        DockPagesNote()
         SliderPreference(
             adapter = prefs2.hotseatBottomFactor.getAdapter(),
             label = stringResource(id = R.string.hotseat_bottom_space_label),
@@ -501,4 +545,14 @@ fun ColumnScope.DockPreferencesPreview(modifier: Modifier = Modifier) {
             }
         }
     }
+}
+
+@Composable
+private fun DockPagesNote(modifier: Modifier = Modifier) {
+    Text(
+        text = stringResource(id = R.string.dock_pages_vertical_note),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+    )
 }

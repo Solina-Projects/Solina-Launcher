@@ -25,6 +25,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import app.lawnchair.preferences.PreferenceAdapter
 import app.lawnchair.ui.preferences.components.layout.ExpandAndShrink
+import app.lawnchair.ui.preferences.components.layout.searchHighlight
 import app.lawnchair.ui.theme.LawnchairTheme
 import app.lawnchair.ui.util.preview.PreferenceGroupPreviewContainer
 import app.lawnchair.ui.util.preview.PreviewLawnchair
@@ -112,7 +113,7 @@ fun MainSwitchPreference(
     }
 
     Column(
-        modifier.padding(horizontal = contentPadding),
+        modifier.padding(horizontal = contentPadding).searchHighlight(label),
     ) {
         SegmentedListItem(
             onClick = { wrappedOnCheckedChange(!checked) },

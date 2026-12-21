@@ -53,6 +53,12 @@ class WallpaperViewModel(application: Application) : AndroidViewModel(applicatio
         }
     }
 
+    /** The carousel owns this view model by hand, so it must detach its listener itself. */
+    public override fun onCleared() {
+        wallpaperManagerCompat.removeOnChangeListener(listener)
+        super.onCleared()
+    }
+
     suspend fun updateWallpaperRank(wallpaper: Wallpaper) {
         wallpaperManagerCompat.service.updateWallpaperRank(wallpaper)
         loadTopWallpapers()

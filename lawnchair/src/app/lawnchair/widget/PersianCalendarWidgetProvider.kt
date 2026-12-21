@@ -1,13 +1,18 @@
 package app.lawnchair.widget
 
+import android.app.AlarmManager
+import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.icu.text.DateFormat
 import android.icu.text.SimpleDateFormat
 import android.widget.RemoteViews
+import app.lawnchair.feed.JalaliDate
 import com.android.launcher3.R
+import java.util.Calendar
 import java.util.Date
 import java.util.Locale
 
@@ -18,6 +23,37 @@ import java.util.Locale
 class PersianCalendarWidgetProvider : AppWidgetProvider() {
     override fun onUpdate(context: Context, manager: AppWidgetManager, appWidgetIds: IntArray) {
         appWidgetIds.forEach { updateWidget(context, manager, it) }
+        scheduleMidnightUpdate(context)
+    }
+
+    override fun onDisabled(context: Context) {
+        context.getSystemService(AlarmManager::class.java)?.cancel(midnightIntent(context))
+    }
+
+    /** DATE_CHANGED is not delivered reliably to widgets, so wake up just after midnight. */
+    private fun scheduleMidnightUpdate(context: Context) {
+        val midnight = Calendar.getInstance().apply {
+            add(Calendar.DAY_OF_MONTH, 1)
+            set(Calendar.HOUR_OF_DAY, 0)
+            set(Calendar.MINUTE, 0)
+            set(Calendar.SECOND, 1)
+        }.timeInMillis
+        context.getSystemService(AlarmManager::class.java)
+            ?.setWindow(AlarmManager.RTC, midnight, MIDNIGHT_WINDOW_MS, midnightIntent(context))
+    }
+
+    private fun midnightIntent(context: Context): PendingIntent {
+        val ids = AppWidgetManager.getInstance(context)
+            .getAppWidgetIds(ComponentName(context, PersianCalendarWidgetProvider::class.java))
+        val update = Intent(context, PersianCalendarWidgetProvider::class.java)
+            .setAction(AppWidgetManager.ACTION_APPWIDGET_UPDATE)
+            .putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, ids)
+        return PendingIntent.getBroadcast(
+            context,
+            0,
+            update,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
     }
 
     override fun onReceive(context: Context, intent: Intent) {
@@ -34,6 +70,7 @@ class PersianCalendarWidgetProvider : AppWidgetProvider() {
                 ComponentName(context, PersianCalendarWidgetProvider::class.java),
             )
             ids.forEach { updateWidget(context, manager, it) }
+            scheduleMidnightUpdate(context)
         }
     }
 
@@ -51,12 +88,27 @@ class PersianCalendarWidgetProvider : AppWidgetProvider() {
             "مهر", "آبان", "آذر", "دی", "بهمن", "اسفند",
         )
         val weekday = SimpleDateFormat("EEEE", locale).format(now)
-        val dateText = "$weekday، $day ${monthNames[month - 1]} $year"
-            .toPersianDigits()
-        views.setTextViewText(R.id.solina_persian_calendar_date, dateText)
+        views.setTextViewText(R.id.solina_persian_calendar_day, "$day".toPersianDigits())
+        views.setTextViewText(
+            R.id.solina_persian_calendar_date,
+            "$weekday، ${monthNames[month - 1]} $year".toPersianDigits(),
+        )
+        val openCalendar = Intent.makeMainSelectorActivity(
+            Intent.ACTION_MAIN,
+            Intent.CATEGORY_APP_CALENDAR,
+        ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        views.setOnClickPendingIntent(
+            R.id.solina_persian_calendar_widget,
+            PendingIntent.getActivity(
+                context,
+                0,
+                openCalendar,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+            ),
+        )
         views.setTextViewText(
             R.id.solina_persian_calendar_caption,
-            context.getString(R.string.solina_persian_calendar_caption),
+            JalaliDate.gregorianText(Locale.getDefault(), DateFormat.LONG, now),
         )
         manager.updateAppWidget(widgetId, views)
     }
@@ -101,5 +153,9 @@ class PersianCalendarWidgetProvider : AppWidgetProvider() {
         const val TIME_CHANGED = "android.intent.action.TIME_SET"
         const val TIMEZONE_CHANGED = "android.intent.action.TIMEZONE_CHANGED"
         const val LOCALE_CHANGED = "android.intent.action.LOCALE_CHANGED"
+    }
+
+    private companion object {
+        const val MIDNIGHT_WINDOW_MS = 10 * 60 * 1000L
     }
 }

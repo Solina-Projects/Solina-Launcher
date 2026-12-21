@@ -599,7 +599,10 @@ class PreferenceManager2 @Inject constructor(
 
     val hiddenAppsInSearch = preference(
         key = stringPreferencesKey(name = "hidden_apps_in_search"),
-        defaultValue = HiddenAppsInSearch.NEVER,
+        // Solina drawer tabs (batch 5): hidden apps stay launchable from search —
+        // they only appear when their exact name is typed, so they stay hidden
+        // from casual browsing.
+        defaultValue = HiddenAppsInSearch.IF_NAME_TYPED,
         onSet = { reloadHelper.recreate() },
     )
 
@@ -929,6 +932,11 @@ class PreferenceManager2 @Inject constructor(
 
     val maxPeopleResultCount = preference(
         key = intPreferencesKey(name = "max_people_result_count"),
+        defaultValue = resourceProvider.getInt(R.dimen.config_default_people_max_result_count),
+    )
+
+    val maxSmsResultCount = preference(
+        key = intPreferencesKey(name = "max_sms_result_count"),
         defaultValue = resourceProvider.getInt(R.dimen.config_default_people_max_result_count),
     )
 

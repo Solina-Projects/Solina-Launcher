@@ -67,6 +67,7 @@ import com.android.launcher3.Flags;
 import com.android.launcher3.LauncherAppState;
 import com.android.launcher3.LauncherSettings;
 import com.android.launcher3.R;
+import com.android.launcher3.SolinaMotion;
 import com.android.launcher3.Utilities;
 import com.android.launcher3.allapps.ActivityAllAppsContainerView;
 import com.android.launcher3.celllayout.CellPosMapper;
@@ -537,13 +538,76 @@ public interface ActivityContext extends SavedStateRegistryOwner {
                 height = bounds.height();
             }
         }
-        ActivityOptions options =
-                allowBGLaunch(ActivityOptions.makeClipRevealAnimation(v, left, top, width, height));
+        ActivityOptions options = allowBGLaunch(
+                createSolinaLaunchOptions((Context) this, v, left, top, width, height));
         options.setLaunchDisplayId(
                 (v != null && v.getDisplay() != null) ? v.getDisplay().getDisplayId()
                         : Display.DEFAULT_DISPLAY);
         RunnableList callback = new RunnableList();
         return new ActivityOptionsWrapper(options, callback);
+    }
+
+    /**
+     * Solina app-open animation styles (batch 2). The Quickstep remote-animation path
+     * (QuickstepTransitionManager) carries the full per-style window morph; this is the
+     * fallback path (no Quickstep remote animation), where each style is expressed with
+     * the closest stock ActivityOptions factory. "system" is the unchanged Launcher3
+     * clip reveal from the icon rect. The custom-animation styles use our own anim
+     * resources (res/anim/solina_app_open_*) written from scratch.
+     */
+    static ActivityOptions createSolinaLaunchOptions(
+            Context context, View v, int left, int top, int width, int height) {
+        String style = SolinaMotion.getAppOpenStyle(context);
+        switch (style) {
+            case SolinaMotion.APP_OPEN_CIRCLE: {
+                // A tiny rect at the icon center: the window blooms out of a point,
+                // reading as a colored circle expanding from the icon.
+                int size = Math.max(1, Math.min(width, height) / 6);
+                int cx = left + width / 2 - size / 2;
+                int cy = top + height / 2 - size / 2;
+                return ActivityOptions.makeClipRevealAnimation(v, cx, cy, size, size);
+            }
+            case SolinaMotion.APP_OPEN_REVEAL: {
+                // Marshmallow-style reveal: the window is revealed from a centered
+                // rect half the icon size (wider than Circle, tighter than System).
+                int w = Math.max(1, width / 2);
+                int h = Math.max(1, height / 2);
+                return ActivityOptions.makeClipRevealAnimation(
+                        v, left + (width - w) / 2, top + (height - h) / 2, w, h);
+            }
+            case SolinaMotion.APP_OPEN_ZOOM: {
+                // Jelly Bean-style zoom: the window scales up from the icon rect.
+                return ActivityOptions.makeScaleUpAnimation(v, left, top, width, height);
+            }
+            case SolinaMotion.APP_OPEN_SLIDE_UP: {
+                // Lollipop-style slide up from the bottom of the screen.
+                return ActivityOptions.makeCustomAnimation(context,
+                        R.anim.solina_app_open_slide_up_enter,
+                        R.anim.solina_app_open_slide_up_exit);
+            }
+            case SolinaMotion.APP_OPEN_SLIDE_LEFT: {
+                // The window slides in from the right edge.
+                return ActivityOptions.makeCustomAnimation(context,
+                        R.anim.solina_app_open_slide_left_enter,
+                        R.anim.solina_app_open_slide_left_exit);
+            }
+            case SolinaMotion.APP_OPEN_BLINK: {
+                // ICS-style blink: the launcher blinks out while the app fades in.
+                return ActivityOptions.makeCustomAnimation(context,
+                        R.anim.solina_app_open_blink_enter,
+                        R.anim.solina_app_open_blink_exit);
+            }
+            case SolinaMotion.APP_OPEN_ADAPTIVE_ICON: {
+                // The icon lifts and fades while the window scales in from it.
+                return ActivityOptions.makeCustomAnimation(context,
+                        R.anim.solina_app_open_adaptive_enter,
+                        R.anim.solina_app_open_adaptive_exit);
+            }
+            case SolinaMotion.APP_OPEN_SYSTEM:
+            default: {
+                return ActivityOptions.makeClipRevealAnimation(v, left, top, width, height);
+            }
+        }
     }
 
     /**

@@ -24,6 +24,8 @@ import app.lawnchair.ui.preferences.components.controls.SliderPreference
 import app.lawnchair.ui.preferences.components.controls.SwitchPreference
 import app.lawnchair.ui.preferences.components.controls.TwoTargetSwitchPreference
 import app.lawnchair.ui.preferences.components.layout.PreferenceGroup
+import app.lawnchair.ui.preferences.components.layout.ResetSectionPreference
+import app.lawnchair.ui.preferences.components.layout.reset
 import app.lawnchair.ui.preferences.navigation.SearchProviderPreference
 import app.lawnchair.util.FileAccessManager
 import com.android.launcher3.R
@@ -54,6 +56,17 @@ fun DrawerSearchPreference(
             SwitchPreference(
                 adapter = prefs2.autoShowKeyboardInDrawer.getAdapter(),
                 label = stringResource(id = R.string.pref_search_auto_show_keyboard),
+            )
+            ListPreference(
+                adapter = prefs.searchScope.getAdapter(),
+                entries = listOf(
+                    ListPreferenceEntry("all") { stringResource(R.string.search_scope_all) },
+                    ListPreferenceEntry("apps") { stringResource(R.string.search_scope_apps) },
+                    ListPreferenceEntry("files") { stringResource(R.string.search_scope_files) },
+                    ListPreferenceEntry("contacts") { stringResource(R.string.search_scope_contacts) },
+                    ListPreferenceEntry("settings") { stringResource(R.string.search_scope_settings) },
+                ),
+                label = stringResource(id = R.string.search_scope_label),
             )
             SearchProvider(
                 context = context,
@@ -101,6 +114,21 @@ fun DrawerSearchPreference(
                 label = stringResource(id = R.string.search_result_animate_in_label),
                 description = stringResource(id = R.string.search_result_animate_in_summary),
             )
+        }
+
+        ResetSectionPreference {
+            prefs.searchCardStyle.reset()
+            prefs.searchCardCornerRadius.reset()
+            prefs.searchCardAlpha.reset()
+            prefs.searchResultAnimateIn.reset()
+            prefs.qsbSurfaceStyle.reset()
+            prefs.qsbShowHintText.reset()
+            prefs.qsbEndIconPillBg.reset()
+            prefs2.qsb3dEnabled.set(prefs2.qsb3dEnabled.defaultValue)
+            prefs2.qsb3dDepth.set(prefs2.qsb3dDepth.defaultValue)
+            prefs2.qsbIcons3d.set(prefs2.qsbIcons3d.defaultValue)
+            prefs2.qsbBackgroundColor.set(prefs2.qsbBackgroundColor.defaultValue)
+            prefs2.qsbIconColor.set(prefs2.qsbIconColor.defaultValue)
         }
 
         val searchAlgorithm = preferenceManager2().searchAlgorithm.getAdapter().state.value
@@ -220,6 +248,18 @@ private fun LocalSearchSettings(
         description = stringResource(id = R.string.search_pref_result_contacts_description),
         onClick = {
             navController.navigate(SearchProviderPreference(SearchProviderId.CONTACTS))
+        },
+    )
+    val smsAdapter = prefs.searchResultSms.getAdapter()
+    val smsEnabled = rememberPermissionState(android.Manifest.permission.READ_SMS).status.isGranted
+    TwoTargetSwitchPreference(
+        checked = smsEnabled && smsAdapter.state.value,
+        onCheckedChange = smsAdapter::onChange,
+        switchEnabled = smsEnabled,
+        label = stringResource(id = R.string.search_pref_result_sms_title),
+        description = stringResource(id = R.string.search_pref_result_sms_description),
+        onClick = {
+            navController.navigate(SearchProviderPreference(SearchProviderId.SMS))
         },
     )
     val filesAdapter = prefs.searchResultFilesToggle.getAdapter()

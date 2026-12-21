@@ -2,6 +2,7 @@ package app.lawnchair.ui.popup
 
 import android.animation.ValueAnimator
 import android.annotation.SuppressLint
+import android.app.AlertDialog
 import android.app.WallpaperManager
 import android.content.Context
 import android.graphics.Bitmap
@@ -14,6 +15,7 @@ import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ProgressBar
+import android.widget.Toast
 import androidx.cardview.widget.CardView
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.LifecycleOwner
@@ -105,13 +107,13 @@ class WallpaperCarouselView @JvmOverloads constructor(
                 LayoutParams.MATCH_PARENT,
             ).apply { setMargins(if (index > 0) margin else 0, 0, 0, 0) }
 
-            setOnTouchListener { _, _ ->
+            // First tap selects a card, a second tap on the selected card applies it.
+            setOnClickListener {
                 if (index != currentItemIndex) {
                     animateWidthTransition(index, firstItemWidth, itemWidth)
                 } else {
                     setWallpaper(wallpaper)
                 }
-                true
             }
         }
     }
@@ -153,29 +155,56 @@ class WallpaperCarouselView @JvmOverloads constructor(
         }
     }
 
+    /** Asks where the wallpaper goes before applying it. */
     private fun setWallpaper(wallpaper: Wallpaper) {
+        val both = WallpaperManager.FLAG_SYSTEM or WallpaperManager.FLAG_LOCK
+        val targets = intArrayOf(WallpaperManager.FLAG_SYSTEM, WallpaperManager.FLAG_LOCK, both)
+        val labels = arrayOf(
+            context.getString(R.string.solina_wallpaper_target_home),
+            context.getString(R.string.solina_wallpaper_target_lock),
+            context.getString(R.string.solina_wallpaper_target_both),
+        )
+        AlertDialog.Builder(context)
+            .setTitle(R.string.solina_wallpaper_apply_title)
+            .setItems(labels) { _, which -> applyWallpaper(wallpaper, targets[which]) }
+            .show()
+    }
+
+    private fun applyWallpaper(wallpaper: Wallpaper, flags: Int) {
         val currentCardView = getChildAt(currentItemIndex) as CardView
         val spinner = createLoadingSpinner()
 
         currentCardView.removeView(iconFrame)
         currentCardView.addView(spinner)
 
-        CoroutineScope(Dispatchers.IO).launch {
-            try {
-                WallpaperManager.getInstance(context).setBitmap(
-                    BitmapFactory.decodeFile(wallpaper.imagePath),
-                    null,
-                    true,
-                    WallpaperManager.FLAG_SYSTEM,
-                )
-                viewModel.updateWallpaperRank(wallpaper)
-            } catch (e: Exception) {
-                Log.e("WallpaperCarouselView", "Failed to set wallpaper: ${e.message}")
-            } finally {
-                withContext(Dispatchers.Main) {
-                    currentCardView.removeView(spinner)
-                    addIconFrameToCenter(currentCardView)
+        viewScope.launch {
+            val applied = withContext(Dispatchers.IO) {
+                try {
+                    // Decode at roughly screen size: full-size files can exhaust memory.
+                    val metrics = context.resources.displayMetrics
+                    val bitmap = decodeSampledBitmapFromFile(
+                        wallpaper.imagePath,
+                        metrics.widthPixels * 2,
+                        metrics.heightPixels,
+                    ) ?: return@withContext false
+                    WallpaperManager.getInstance(context).setBitmap(
+                        bitmap,
+                        null,
+                        true,
+                        flags,
+                    )
+                    viewModel.updateWallpaperRank(wallpaper)
+                    true
+                } catch (e: Exception) {
+                    Log.e("WallpaperCarouselView", "Failed to set wallpaper: ${e.message}")
+                    false
                 }
+            }
+            currentCardView.removeView(spinner)
+            if (applied) {
+                addIconFrameToCenter(currentCardView)
+            } else {
+                Toast.makeText(context, R.string.solina_wallpaper_failed, Toast.LENGTH_SHORT).show()
             }
         }
     }
@@ -199,6 +228,7 @@ class WallpaperCarouselView @JvmOverloads constructor(
 
     override fun onDetachedFromWindow() {
         super.onDetachedFromWindow()
+        viewModel.onCleared()
         viewScope.cancel()
     }
 

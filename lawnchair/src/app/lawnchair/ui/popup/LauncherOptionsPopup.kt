@@ -22,6 +22,11 @@ object LauncherOptionsPopup {
         LauncherOptionPopupItem("edit_mode", false),
         LauncherOptionPopupItem("wallpaper", true),
         LauncherOptionPopupItem("widgets", true),
+        LauncherOptionPopupItem("desktop_previews", true),
+        LauncherOptionPopupItem("arrange", false),
+        LauncherOptionPopupItem("select_icons", false),
+        LauncherOptionPopupItem("presets", false),
+        LauncherOptionPopupItem("one_handed", false),
         LauncherOptionPopupItem("all_apps", true),
         LauncherOptionPopupItem("home_settings", true),
         LauncherOptionPopupItem("sys_settings", false),
@@ -61,6 +66,11 @@ object LauncherOptionsPopup {
         onStartWallpaperPicker: (View) -> Boolean,
         onStartWidgetsMenu: (View) -> Boolean,
         onStartHomeSettings: (View) -> Boolean,
+        onShowDesktopPreviews: (View) -> Boolean,
+        onArrangeHome: (View) -> Boolean,
+        onSelectIcons: (View) -> Boolean,
+        onPresets: (View) -> Boolean,
+        onOneHanded: (View) -> Boolean,
     ): ArrayList<OptionItem> {
         val prefs2 = getInstance(launcher!!)
         val lockHomeScreen = prefs2.lockHomeScreen.firstCached()
@@ -115,6 +125,42 @@ object LauncherOptionsPopup {
                 LauncherEvent.LAUNCHER_WIDGETSTRAY_BUTTON_TAP_OR_LONGPRESS,
                 onStartWidgetsMenu,
             ),
+            // Solina (Supernova borrow batch 9): Desktop Previews overlay.
+            "desktop_previews" to OptionItem(
+                launcher,
+                R.string.solina_desktop_previews,
+                R.drawable.ic_view_carousel,
+                LauncherEvent.IGNORE,
+                onShowDesktopPreviews,
+            ),
+            "arrange" to OptionItem(
+                launcher,
+                R.string.solina_arrange_title,
+                R.drawable.ic_apps,
+                LauncherEvent.IGNORE,
+                onArrangeHome,
+            ),
+            "select_icons" to OptionItem(
+                launcher,
+                R.string.solina_select_title,
+                R.drawable.ic_apps,
+                LauncherEvent.IGNORE,
+                onSelectIcons,
+            ),
+            "presets" to OptionItem(
+                launcher,
+                R.string.solina_presets_title,
+                R.drawable.ic_palette,
+                LauncherEvent.IGNORE,
+                onPresets,
+            ),
+            "one_handed" to OptionItem(
+                launcher,
+                R.string.solina_one_handed_title,
+                R.drawable.ic_home_screen,
+                LauncherEvent.IGNORE,
+                onOneHanded,
+            ),
             "enterAllApps" to OptionItem(
                 launcher,
                 R.string.all_apps_button_label,
@@ -145,7 +191,11 @@ object LauncherOptionsPopup {
             }
             .filter {
                 if (lockHomeScreen) {
-                    it.identifier != "edit_mode" && it.identifier != "widgets"
+                    // Solina (Supernova borrow batch 9): a locked desktop hides every entry
+                    // that changes the layout, including setting the default home page.
+                    it.identifier != "edit_mode" && it.identifier != "widgets" &&
+                        it.identifier != "default_page" && it.identifier != "arrange" &&
+                        it.identifier != "select_icons" && it.identifier != "presets"
                 } else {
                     true
                 }
@@ -196,6 +246,31 @@ object LauncherOptionsPopup {
             "widgets" -> LauncherOptionMetadata(
                 label = R.string.widget_button_text,
                 icon = SystemShortcut.Widgets.getDrawableId(),
+            )
+
+            "desktop_previews" -> LauncherOptionMetadata(
+                label = R.string.solina_desktop_previews,
+                icon = R.drawable.ic_view_carousel,
+            )
+
+            "arrange" -> LauncherOptionMetadata(
+                label = R.string.solina_arrange_title,
+                icon = R.drawable.ic_apps,
+            )
+
+            "select_icons" -> LauncherOptionMetadata(
+                label = R.string.solina_select_title,
+                icon = R.drawable.ic_apps,
+            )
+
+            "presets" -> LauncherOptionMetadata(
+                label = R.string.solina_presets_title,
+                icon = R.drawable.ic_palette,
+            )
+
+            "one_handed" -> LauncherOptionMetadata(
+                label = R.string.solina_one_handed_title,
+                icon = R.drawable.ic_home_screen,
             )
 
             "all_apps" -> LauncherOptionMetadata(

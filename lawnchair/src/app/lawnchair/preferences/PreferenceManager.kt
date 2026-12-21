@@ -124,6 +124,10 @@ class PreferenceManager @Inject constructor(
     val autoLaunchRoot = BoolPref("pref_autoLaunchRoot", false)
     val wallpaperScrolling = BoolPref("pref_wallpaperScrolling", true)
     val infiniteScrolling = BoolPref("pref_infiniteScrolling", false)
+    val homeMenuTiles = BoolPref("pref_homeMenuTiles", false)
+    val pinchDesktopPreviews = BoolPref("pref_pinchDesktopPreviews", true)
+    val dropHaptics = BoolPref("pref_dropHaptics", true)
+    val dropSpring = BoolPref("pref_dropSpring", true)
     val enableDebugMenu = BoolPref("pref_enableDebugMenu", false)
     val vibrationFeedbackLevel: IntPref = IntPref(
         "pref_vibrationFeedbackLevel",
@@ -150,7 +154,8 @@ class PreferenceManager @Inject constructor(
     // TODO REMOVE
     val deviceSearch = BoolPref("device_search", false, recreate)
     val searchResultShortcuts = BoolPref("pref_searchResultShortcuts", false)
-    val searchResultPeople = BoolPref("pref_searchResultPeople", true, recreate)
+    val searchResultPeople = BoolPref("pref_searchResultPeople", false, recreate)
+    val searchResultSms = BoolPref("pref_searchResultSms", false, recreate)
     val searchResultPixelTips = BoolPref("pref_searchResultPixelTips", false)
     val searchResultSettings = BoolPref("pref_searchResultSettings", false)
     val searchResultCalculator = BoolPref("pref_searchResultCalculator", false)
@@ -160,7 +165,7 @@ class PreferenceManager @Inject constructor(
     val searchResultAllFiles = BoolPref("pref_searchResultAllFiles", false, recreate)
     val searchResultAudio = BoolPref("pref_searchResultAudio", false, recreate)
     val searchResultVisualMedia = BoolPref("pref_searchResultVisualMedia", false, recreate)
-    val searchResultStartPageSuggestion = BoolPref("pref_searchResultStartPageSuggestion", true, recreate)
+    val searchResultStartPageSuggestion = BoolPref("pref_searchResultStartPageSuggestion", false, recreate)
     val searchResultSettingsEntry = BoolPref("pref_searchResultSettingsEntry", true, recreate)
     val searchResulRecentSuggestion = BoolPref("pref_searchResultRecentSuggestion", false, recreate)
 
@@ -213,7 +218,11 @@ class PreferenceManager @Inject constructor(
     val settingsSearchBarEnabled = BoolPref("pref_settingsSearchBarEnabled", true)
     val settingsColorfulIcons = BoolPref("pref_settingsColorfulIcons", true)
     val settingsStepperSliders = BoolPref("pref_settingsStepperSliders", true)
-    val homePreferencesShowLivePreview = BoolPref("pref_homePreferencesShowLivePreview", true)
+
+    // Solina live previews (Supernova borrow batch 8): one master switch
+    // (default on) that shows/hides the live home, drawer and scroll-effect
+    // previews inside Settings. Generalizes batch 1's home-only switch.
+    val livePreviewsInSettings = BoolPref("pref_livePreviewsInSettings", true)
     val qsbSurfaceStyle = StringPref("pref_qsbSurfaceStyle", "neon_border", recreate)
     val qsbShowHintText = BoolPref("pref_qsbShowHintText", false, recreate)
     val qsbEndIconPillBg = BoolPref("pref_qsbEndIconPillBg", false, recreate)
@@ -223,6 +232,11 @@ class PreferenceManager @Inject constructor(
     val smartspaceDatePillBadge = BoolPref("pref_smartspaceDatePillBadge", false, recreate)
     val smartspaceDateTextSizeScale = IntPref("pref_smartspaceDateTextSizeScale", 100, recreate)
     val drawerShowCategoryBar = BoolPref("pref_drawerShowCategoryBar", false, recreate)
+
+    // Solina drawer tabs (Supernova borrow batch 5): All + user groups + Work as
+    // swipeable tabs at the top of the drawer. On by default; when off, the drawer
+    // behaves exactly as before (category bar only if pref_drawerShowCategoryBar).
+    val drawerTabsEnabled = BoolPref("pref_drawerTabsEnabled", true, recreate)
     val drawerCategoryBarStyle = StringPref("pref_drawerCategoryBarStyle", "floating_glass", recreate)
     val drawerCaddyShowCounts = BoolPref("pref_drawerCaddyShowCounts", true, recreate)
     val drawerCaddyDisplayMode = StringPref("pref_drawerCaddyDisplayMode", "folders", recreate)
@@ -233,9 +247,54 @@ class PreferenceManager @Inject constructor(
     val drawerAnimationSpeedFactor = FloatPref("pref_drawerAnimationSpeedFactor", 1.15f, recreate)
     val drawerOpenSpringBounce = BoolPref("pref_drawerOpenSpringBounce", true, recreate)
 
+    // Drawer redesign: which look preset was applied last ("custom" = hand-tuned), list layout,
+    // search bar that hides while scrolling down, soft entrance animations, scroller bubble pop.
+    val drawerLookPreset = StringPref("pref_drawerLookPreset", "custom")
+    val drawerListMode = BoolPref("pref_drawerListMode", false, recreate)
+    val drawerAutoHideSearch = BoolPref("pref_drawerAutoHideSearch", true)
+    val drawerEntryAnimations = BoolPref("pref_drawerEntryAnimations", true)
+    val drawerScrollerPop = BoolPref("pref_drawerScrollerPop", true)
+    val drawerRememberTab = BoolPref("pref_drawerRememberTab", false)
+    val drawerNewTab = BoolPref("pref_drawerNewTab", true, recreate)
+    val drawerUnusedTab = BoolPref("pref_drawerUnusedTab", false, recreate)
+    val searchScope = StringPref("pref_searchScope", "all")
+    val drawerSortMode = StringPref("pref_drawerSortMode", "alpha", recreate)
+    val drawerLockBadge = BoolPref("pref_drawerLockBadge", true, recreate)
+    val drawerLastTab = StringPref("pref_drawerLastTab", "")
+
     // Solina motion: master switch for the d3motion-inspired animations
     // (icon press spring, folder icon stagger, drawer icon stagger, theme switch).
     val solimaMotion = BoolPref("pref_solimaMotion", true, recreate)
+
+    // Solina folders: a folder can contain another folder (one level of nesting).
+    // On by default; turning it off only stops new nesting, existing nested
+    // folders keep working. Recreates so folder icons rebind cleanly.
+    val solinaFolderNesting = BoolPref("pref_solinaFolderNesting", true, recreate)
+
+    // Solina folders: swiping up on a folder icon opens it, same as a tap.
+    // On by default; read live on every touch, so no recreate is needed.
+    val solinaFolderSwipeOpen = BoolPref("pref_solinaFolderSwipeOpen", true)
+
+    // Solina badges: each pinned shortcut shows its own notification count
+    // (only notifications matching the shortcut's id or person keys).
+    // On by default; app badges are unaffected. Recreates so shortcut dots
+    // rebind cleanly when the switch is flipped.
+    val solimaShortcutBadges = BoolPref("pref_solimaShortcutBadges", true, recreate)
+
+    // Solina Feed: built-in card feed page on the left of the first home page.
+    // Off by default (opt-in); enabling recreates the launcher so the overlay
+    // manager switches from the Google feed to the in-process Solina feed.
+    val solinaFeedEnabled = BoolPref("pref_solinaFeedEnabled", false, recreate)
+
+    // Solina app-open animation style (batch 2): system (stock Launcher3 reveal),
+    // circle, adaptive_icon, reveal, slide_up, zoom, blink, slide_left.
+    // Default "system" preserves the current behavior.
+    val appOpenAnimationStyle = StringPref("pref_appOpenAnimationStyle", "system", recreate)
+
+    // Solina global animation speed (batch 2): "relaxed" (1.0x, default, current timing)
+    // or "fast" (0.6x). Read through SolinaMotion.scaleDuration so the factor lives in
+    // exactly one place.
+    val solinaAnimationSpeed = StringPref("pref_solinaAnimationSpeed", "relaxed", recreate)
     val drawerDockRiseFactor = FloatPref("pref_drawerDockRiseFactor", 0.56f, recreate)
     val drawerCascadeStaggerFactor = FloatPref("pref_drawerCascadeStaggerFactor", 1.0f, recreate)
     val drawerIconScaleBloom = BoolPref("pref_drawerIconScaleBloom", true, recreate)
@@ -249,7 +308,7 @@ class PreferenceManager @Inject constructor(
     val searchCardCornerRadius = IntPref("pref_searchCardCornerRadius", 22, recreate)
     val searchCardAlpha = IntPref("pref_searchCardAlpha", 88, recreate)
     val searchResultAnimateIn = BoolPref("pref_searchResultAnimateIn", true, recreate)
-    val workspacePageTransition = StringPref("pref_workspacePageTransition", "slide", recreate)
+    val workspacePageTransition = StringPref("pref_workspacePageTransition", "none", recreate)
     val workspaceTransitionIntensity = FloatPref("pref_workspaceTransitionIntensity", 1.0f, recreate)
     val folderSurfaceStyle = StringPref("pref_folderSurfaceStyle", "liquid_glass", recreate)
     val folderCornerRadiusDp = IntPref("pref_folderCornerRadiusDp", 28, recreate)

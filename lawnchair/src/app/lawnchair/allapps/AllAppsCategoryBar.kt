@@ -63,6 +63,7 @@ class AllAppsCategoryBar(context: Context) : HorizontalScrollView(context) {
         chips: List<DrawerCategoryChip>,
         selectedId: String,
         onSelect: (String) -> Unit,
+        onLongPress: ((String) -> Unit)? = null,
     ) {
         val style = prefs.drawerCategoryBarStyle.get()
         val useLiquidGlass = LiquidGlassStyleHelper.shouldUseForDrawer(context, style)
@@ -131,6 +132,12 @@ class AllAppsCategoryBar(context: Context) : HorizontalScrollView(context) {
                         chip.id
                     }
                     onSelect(targetId)
+                }
+                if (onLongPress != null) {
+                    setOnLongClickListener {
+                        onLongPress(chip.id)
+                        true
+                    }
                 }
             }
 
@@ -632,6 +639,12 @@ object AllAppsCardStyler {
             "productivity", "office" -> context.getString(R.string.smart_category_productivity)
 
             "tools", "utilities" -> context.getString(R.string.smart_category_tools)
+
+            "messengers" -> context.getString(R.string.smart_category_messengers)
+
+            "banking" -> context.getString(R.string.smart_category_banking)
+
+            "transport" -> context.getString(R.string.smart_category_transport)
 
             else -> rawTitle
         }

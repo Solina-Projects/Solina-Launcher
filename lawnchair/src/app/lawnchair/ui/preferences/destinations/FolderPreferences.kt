@@ -18,6 +18,8 @@ package app.lawnchair.ui.preferences.destinations
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Category
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -49,6 +51,10 @@ fun FolderPreferences(
         backArrowVisible = !LocalIsExpandedScreen.current,
         modifier = modifier,
     ) {
+        SectionHeader(
+            style = SectionStyle.Folders,
+            status = stringResource(R.string.header_folders_status),
+        )
         val context = LocalContext.current
         val prefs = preferenceManager()
         val prefs2 = preferenceManager2()
@@ -95,6 +101,7 @@ fun FolderPreferences(
         PreferenceGroup(heading = stringResource(id = R.string.general_label)) {
             NavigationActionPreference(
                 label = stringResource(id = R.string.folder_shape_label),
+                icon = Icons.Rounded.Category,
                 destination = GeneralIconShape(ShapeRoute.FOLDER_SHAPE),
                 subtitle = folderIconShapeSubtitle,
                 endWidget = {
@@ -127,6 +134,17 @@ fun FolderPreferences(
                 step = 0.1F,
                 valueRange = 0F..1F,
                 showAsPercentage = true,
+            )
+            // Solina: folder-in-folder (one level) and swipe up to open a folder.
+            SwitchPreference(
+                adapter = prefs.solinaFolderNesting.getAdapter(),
+                label = stringResource(id = R.string.solina_folder_nesting_label),
+                description = stringResource(id = R.string.solina_folder_nesting_summary),
+            )
+            SwitchPreference(
+                adapter = prefs.solinaFolderSwipeOpen.getAdapter(),
+                label = stringResource(id = R.string.solina_folder_swipe_open_label),
+                description = stringResource(id = R.string.solina_folder_swipe_open_summary),
             )
         }
         val glassFrameAdapter = prefs.folderGlassFrameEnabled.getAdapter()

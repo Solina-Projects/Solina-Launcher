@@ -24,10 +24,16 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Animation
+import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.VisibilityOff
+import androidx.compose.material.icons.rounded.Workspaces
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -36,24 +42,32 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import app.lawnchair.allapps.DrawerLook
 import app.lawnchair.preferences.PreferenceAdapter
 import app.lawnchair.preferences.getAdapter
 import app.lawnchair.preferences.preferenceManager
 import app.lawnchair.preferences2.preferenceManager2
 import app.lawnchair.ui.preferences.LocalIsExpandedScreen
 import app.lawnchair.ui.preferences.components.AppDrawerHapticFeedbackPreference
+import app.lawnchair.ui.preferences.components.DrawerLivePreview
 import app.lawnchair.ui.preferences.components.NavigationActionPreference
 import app.lawnchair.ui.preferences.components.colorpreference.ColorPreference
+import app.lawnchair.ui.preferences.components.controls.ClickablePreference
 import app.lawnchair.ui.preferences.components.controls.ListPreference
 import app.lawnchair.ui.preferences.components.controls.ListPreferenceEntry
 import app.lawnchair.ui.preferences.components.controls.SliderPreference
 import app.lawnchair.ui.preferences.components.controls.SwitchPreference
 import app.lawnchair.ui.preferences.components.controls.SwitchPreferenceWithPreview
 import app.lawnchair.ui.preferences.components.controls.WarningPreference
+import app.lawnchair.ui.preferences.components.layout.AdvancedSection
 import app.lawnchair.ui.preferences.components.layout.ExpandAndShrink
 import app.lawnchair.ui.preferences.components.layout.PreferenceGroup
 import app.lawnchair.ui.preferences.components.layout.PreferenceLayout
+import app.lawnchair.ui.preferences.components.layout.ResetSectionPreference
+import app.lawnchair.ui.preferences.components.layout.reset
+import app.lawnchair.ui.preferences.navigation.AppDrawerFolder
 import app.lawnchair.ui.preferences.navigation.AppDrawerHiddenApps
+import app.lawnchair.ui.preferences.navigation.Motion
 import app.lawnchair.ui.preferences.navigation.Predictions
 import com.android.launcher3.InvariantDeviceProfile
 import com.android.launcher3.R
@@ -100,20 +114,103 @@ fun AppDrawerPreferences(
         )
     }
 
-    val openAnimStyleEntries = remember {
-        listOf(
-            ListPreferenceEntry("dock_morph") { stringResource(R.string.drawer_anim_style_dock_morph) },
-            ListPreferenceEntry("cascade_wave") { stringResource(R.string.drawer_anim_style_cascade_wave) },
-            ListPreferenceEntry("instant_snap") { stringResource(R.string.drawer_anim_style_instant_snap) },
-            ListPreferenceEntry("classic") { stringResource(R.string.drawer_anim_style_classic) },
-        )
-    }
-
     PreferenceLayout(
         label = stringResource(id = R.string.app_drawer_label),
         backArrowVisible = !LocalIsExpandedScreen.current,
         modifier = modifier,
     ) {
+        SectionHeader(
+            style = SectionStyle.Drawer,
+            status = stringResource(R.string.header_drawer_status, prefs2.drawerColumns.getAdapter().state.value),
+        )
+        // Live drawer preview (batch 8): reads the same preferences the
+        // settings below write, so it updates as the user changes them.
+        val showLivePreview = prefs.livePreviewsInSettings.getAdapter().state.value
+        val drawerListValue = prefs.drawerList.getAdapter().state.value
+        val drawerColumnsValue by prefs2.drawerColumns.getAdapter()
+        val drawerIconSizeFactorValue by prefs2.drawerIconSizeFactor.getAdapter()
+        val showDrawerLabelsValue = prefs2.showIconLabelsInDrawer.getAdapter().state.value
+        val drawerTabsValue = prefs.drawerTabsEnabled.getAdapter().state.value
+        val drawerCategoryBarValue = prefs.drawerShowCategoryBar.getAdapter().state.value
+        ExpandAndShrink(visible = showLivePreview) {
+            DrawerLivePreview(
+                isClassicGrid = drawerListValue,
+                columns = drawerColumnsValue,
+                iconSizeFactor = drawerIconSizeFactorValue,
+                showLabels = showDrawerLabelsValue,
+                tabsEnabled = drawerTabsValue,
+                showCategoryBar = drawerCategoryBarValue,
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+            )
+        }
+
+        val lookPreset = prefs.drawerLookPreset.getAdapter().state.value
+        PreferenceGroup(heading = stringResource(id = R.string.drawer_look_heading)) {
+            listOf(
+                Triple(DrawerLook.PRESET_GLASS, R.string.drawer_look_glass, R.string.drawer_look_glass_summary),
+                Triple(DrawerLook.PRESET_MINIMAL, R.string.drawer_look_minimal, R.string.drawer_look_minimal_summary),
+                Triple(DrawerLook.PRESET_COLORFUL, R.string.drawer_look_colorful, R.string.drawer_look_colorful_summary),
+            ).forEach { (id, title, summary) ->
+                ClickablePreference(
+                    label = stringResource(id = title),
+                    subtitle = stringResource(id = summary) +
+                        if (lookPreset == id) " \u2713" else "",
+                    confirmationText = stringResource(id = R.string.drawer_look_confirm),
+                    onClick = { DrawerLook.applyPreset(prefs, id) },
+                )
+            }
+            SwitchPreference(
+                adapter = prefs.drawerListMode.getAdapter(),
+                label = stringResource(id = R.string.drawer_list_mode_label),
+                description = stringResource(id = R.string.drawer_list_mode_summary),
+            )
+            SwitchPreference(
+                adapter = prefs.drawerAutoHideSearch.getAdapter(),
+                label = stringResource(id = R.string.drawer_auto_hide_search_label),
+                description = stringResource(id = R.string.drawer_auto_hide_search_summary),
+            )
+            SwitchPreference(
+                adapter = prefs.drawerEntryAnimations.getAdapter(),
+                label = stringResource(id = R.string.drawer_entry_animations_label),
+                description = stringResource(id = R.string.drawer_entry_animations_summary),
+            )
+            ListPreference(
+                adapter = prefs.drawerSortMode.getAdapter(),
+                entries = listOf(
+                    ListPreferenceEntry("alpha") { stringResource(R.string.drawer_sort_alpha) },
+                    ListPreferenceEntry("newest") { stringResource(R.string.drawer_sort_newest) },
+                    ListPreferenceEntry("most_used") { stringResource(R.string.drawer_sort_most_used) },
+                    ListPreferenceEntry("color") { stringResource(R.string.drawer_sort_color) },
+                ),
+                label = stringResource(id = R.string.drawer_sort_label),
+            )
+            SwitchPreference(
+                adapter = prefs.drawerLockBadge.getAdapter(),
+                label = stringResource(id = R.string.drawer_lock_badge_label),
+                description = stringResource(id = R.string.drawer_lock_badge_summary),
+            )
+            SwitchPreference(
+                adapter = prefs.drawerUnusedTab.getAdapter(),
+                label = stringResource(id = R.string.drawer_unused_tab_label),
+                description = stringResource(id = R.string.drawer_unused_tab_summary),
+            )
+            SwitchPreference(
+                adapter = prefs.drawerNewTab.getAdapter(),
+                label = stringResource(id = R.string.drawer_new_tab_label),
+                description = stringResource(id = R.string.drawer_new_tab_summary),
+            )
+            SwitchPreference(
+                adapter = prefs.drawerRememberTab.getAdapter(),
+                label = stringResource(id = R.string.drawer_remember_tab_label),
+                description = stringResource(id = R.string.drawer_remember_tab_summary),
+            )
+            SwitchPreference(
+                adapter = prefs.drawerScrollerPop.getAdapter(),
+                label = stringResource(id = R.string.drawer_scroller_pop_label),
+                description = stringResource(id = R.string.drawer_scroller_pop_summary),
+            )
+        }
+
         val drawerListAdapter = prefs.drawerList.getAdapter()
         Column {
             DrawerLayoutPreference(drawerListAdapter)
@@ -174,65 +271,43 @@ fun AppDrawerPreferences(
             }
         }
 
-        val openAnimStyleAdapter = prefs.drawerOpenAnimationStyle.getAdapter()
-        PreferenceGroup(heading = stringResource(id = R.string.drawer_open_animation_heading)) {
-            ListPreference(
-                adapter = openAnimStyleAdapter,
-                entries = openAnimStyleEntries,
-                label = stringResource(id = R.string.drawer_open_animation_style_label),
+        val drawerTabsAdapter = prefs.drawerTabsEnabled.getAdapter()
+        PreferenceGroup(heading = stringResource(id = R.string.drawer_tabs_heading)) {
+            SwitchPreference(
+                adapter = drawerTabsAdapter,
+                label = stringResource(id = R.string.drawer_tabs_label),
+                description = stringResource(id = R.string.drawer_tabs_summary),
             )
-            SliderPreference(
-                label = stringResource(id = R.string.drawer_animation_speed_label),
-                adapter = prefs.drawerAnimationSpeedFactor.getAdapter(),
-                step = 0.05f,
-                valueRange = 0.7f..1.5f,
-                showAsPercentage = true,
-            )
-            ExpandAndShrink(visible = openAnimStyleAdapter.state.value != "classic") {
-                Column {
-                    SliderPreference(
-                        label = stringResource(id = R.string.drawer_dock_rise_factor_label),
-                        adapter = prefs.drawerDockRiseFactor.getAdapter(),
-                        step = 0.05f,
-                        valueRange = 0.30f..0.85f,
-                        showAsPercentage = true,
-                    )
-                    SliderPreference(
-                        label = stringResource(id = R.string.drawer_cascade_stagger_label),
-                        adapter = prefs.drawerCascadeStaggerFactor.getAdapter(),
-                        step = 0.1f,
-                        valueRange = 0.0f..2.0f,
-                        showAsPercentage = true,
-                    )
-                    SwitchPreference(
-                        adapter = prefs.drawerOpenSpringBounce.getAdapter(),
-                        label = stringResource(id = R.string.drawer_open_spring_bounce_label),
-                        description = stringResource(id = R.string.drawer_open_spring_bounce_summary),
-                    )
-                    SwitchPreference(
-                        adapter = prefs.drawerIconScaleBloom.getAdapter(),
-                        label = stringResource(id = R.string.drawer_icon_scale_bloom_label),
-                        description = stringResource(id = R.string.drawer_icon_scale_bloom_summary),
-                    )
-                    SwitchPreference(
-                        adapter = prefs.solimaMotion.getAdapter(),
-                        label = stringResource(id = R.string.solima_motion_label),
-                        description = stringResource(id = R.string.solima_motion_summary),
-                    )
-                }
+            ExpandAndShrink(visible = drawerTabsAdapter.state.value) {
+                NavigationActionPreference(
+                    label = stringResource(id = R.string.drawer_tab_manage_groups),
+                    icon = Icons.Rounded.Workspaces,
+                    destination = AppDrawerFolder,
+                )
             }
+        }
+
+        PreferenceGroup {
+            NavigationActionPreference(
+                label = stringResource(id = R.string.drawer_open_animation_heading),
+                icon = Icons.Rounded.Animation,
+                subtitle = stringResource(id = R.string.settings_motion_label),
+                destination = Motion,
+            )
         }
 
         val hiddenApps = prefs2.hiddenApps.getAdapter().state.value
         PreferenceGroup(heading = stringResource(id = R.string.general_label)) {
             NavigationActionPreference(
                 label = stringResource(id = R.string.hidden_apps_label),
+                icon = Icons.Rounded.VisibilityOff,
                 destination = AppDrawerHiddenApps,
                 subtitle = resources.getQuantityString(R.plurals.apps_count, hiddenApps.size, hiddenApps.size),
             )
             SearchBarPreference(SearchRoute.DRAWER_SEARCH, showLabel = false)
             NavigationActionPreference(
                 label = stringResource(R.string.suggestion_pref_screen_title),
+                icon = Icons.Rounded.AutoAwesome,
                 destination = Predictions,
             )
             AppDrawerHapticFeedbackPreference()
@@ -364,6 +439,31 @@ fun AppDrawerPreferences(
                 label = stringResource(id = R.string.pref_all_apps_show_scrollbar_title),
                 adapter = prefs2.showScrollbar.getAdapter(),
             )
+        }
+        ResetSectionPreference {
+            prefs.drawerOpacity.reset()
+            prefs.drawerCaddyCardRadius.reset()
+            prefs.drawerCaddyCardStyle.reset()
+            prefs.drawerCaddyDisplayMode.reset()
+            prefs.drawerCaddyShowCounts.reset()
+            prefs.drawerCategoryBarStyle.reset()
+            prefs.drawerShowCategoryBar.reset()
+            prefs.drawerApplyCardToApps.reset()
+            prefs2.drawerIconSizeFactor.set(prefs2.drawerIconSizeFactor.defaultValue)
+            prefs2.showIconLabelsInDrawer.set(prefs2.showIconLabelsInDrawer.defaultValue)
+            prefs2.drawerIconLabelSizeFactor.set(prefs2.drawerIconLabelSizeFactor.defaultValue)
+            prefs2.drawerIconLabelVerticalOffset.set(prefs2.drawerIconLabelVerticalOffset.defaultValue)
+            prefs2.drawerIconLabelColor.set(prefs2.drawerIconLabelColor.defaultValue)
+            prefs2.drawerCellHeightFactor.set(prefs2.drawerCellHeightFactor.defaultValue)
+            prefs2.drawerLeftRightMarginFactor.set(prefs2.drawerLeftRightMarginFactor.defaultValue)
+            prefs2.drawerPaddingTopFactor.set(prefs2.drawerPaddingTopFactor.defaultValue)
+            prefs2.twoLineAllApps.set(prefs2.twoLineAllApps.defaultValue)
+            prefs2.showScrollbar.set(prefs2.showScrollbar.defaultValue)
+            prefs2.rememberPosition.set(prefs2.rememberPosition.defaultValue)
+            prefs2.appDrawerBackgroundColor.set(prefs2.appDrawerBackgroundColor.defaultValue)
+            prefs2.appDrawerSearchBarBackground.set(prefs2.appDrawerSearchBarBackground.defaultValue)
+            prefs2.workProfileTabBackgroundColor.set(prefs2.workProfileTabBackgroundColor.defaultValue)
+            prefs2.workProfileTabContainerBackground.set(prefs2.workProfileTabContainerBackground.defaultValue)
         }
     }
 }

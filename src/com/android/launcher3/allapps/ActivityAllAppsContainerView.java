@@ -116,6 +116,7 @@ import java.util.stream.Stream;
 import app.lawnchair.preferences2.PreferenceCacheExtensionsKt;
 import static com.topjohnwu.superuser.internal.Utils.context;
 import app.lawnchair.allapps.LawnchairAlphabeticalAppsList;
+import app.lawnchair.allapps.SolinaDrawerTabs;
 import app.lawnchair.font.FontManager;
 import app.lawnchair.preferences.PreferenceManager;
 import app.lawnchair.preferences2.PreferenceManager2;
@@ -172,6 +173,8 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
                 @Override
                 public void onScrolled(@NonNull RecyclerView recyclerView, int dx, int dy) {
                     updateHeaderScroll(recyclerView.computeVerticalScrollOffset());
+                    app.lawnchair.allapps.DrawerLook.onListScrolled(mSearchContainer, dy,
+                            recyclerView.computeVerticalScrollOffset(), isSearching());
                 }
             };
     private final Paint mNavBarScrimPaint;
@@ -585,6 +588,7 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
         updateBackgroundVisibility(mActivityContext.getDeviceProfile());
         // Reset the base recycler view after transitioning home.
         updateHeaderScroll(0);
+        app.lawnchair.allapps.DrawerLook.restore(mSearchContainer);
         if (exitSearch) {
             // Reset the search bar and search RV after transitioning home.
             MAIN_EXECUTOR.getHandler().post(mSearchUiManager::resetSearch);
@@ -680,6 +684,9 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
         reset(true /* animate */, !isSearching() && !keepSearchFocus /* exitSearch */);
 
         mWorkManager.onActivePageChanged(currentActivePage);
+        // Solina drawer tabs: keep the tab bar selection in sync when the pager
+        // page changes via the header buttons or a pager swipe.
+        SolinaDrawerTabs.syncSelectedTabWithPage(this, currentActivePage);
     }
 
     protected void rebindAdapters() {
@@ -755,6 +762,9 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
                 workRecyclerView,
                 mAllAppsStore.getRecyclerViewPool());
         setupHeader();
+        // Solina drawer tabs: horizontal swipe between All / group / Work tabs.
+        SolinaDrawerTabs.attachTabSwipe(
+                mainRecyclerView, mAH.get(AdapterHolder.MAIN).mAppsList);
 
         if (isSearchBarFloating()) {
             // Keep the scroller above the search bar.

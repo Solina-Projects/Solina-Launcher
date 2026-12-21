@@ -511,7 +511,15 @@ public class RecyclerViewFastScroller extends View {
                         .setDuration(visible ? 200 : 150).start();
             } else {
                 mPopupView.animate().cancel();
+                boolean pop = app.lawnchair.preferences.PreferenceManager
+                        .getInstance(getContext()).getDrawerScrollerPop().get();
+                if (pop && visible) {
+                    mPopupView.setScaleX(0.6f);
+                    mPopupView.setScaleY(0.6f);
+                }
                 mPopupView.animate().alpha(visible ? 1f : 0f)
+                        .scaleX(pop && visible ? 1.15f : 1f)
+                        .scaleY(pop && visible ? 1.15f : 1f)
                         .setDuration(visible ? 200 : 150).start();
             }
         }

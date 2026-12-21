@@ -50,6 +50,7 @@ enum class SearchProviderId(val id: String) {
     FILES("files"),
     HISTORY("history"),
     SETTINGS("settings"),
+    SMS("sms"),
     WEB("web"),
 }
 
@@ -61,6 +62,7 @@ fun getProviderName(provider: SearchProviderId): Int {
         SearchProviderId.FILES -> R.string.search_pref_result_files_title
         SearchProviderId.HISTORY -> R.string.search_pref_result_history_title
         SearchProviderId.SETTINGS -> R.string.search_pref_result_settings_title
+        SearchProviderId.SMS -> R.string.search_pref_result_sms_title
         SearchProviderId.WEB -> R.string.search_pref_result_web_title
     }
 }
@@ -76,6 +78,7 @@ fun SearchProviderPreferenceScreen(
     ) {
         when (provider) {
             SearchProviderId.CONTACTS -> ContactsSearchProvider()
+            SearchProviderId.SMS -> SmsSearchProvider()
             SearchProviderId.FILES -> FileSearchProvider()
             else -> GenericSearchProviderPreference(provider)
         }
@@ -127,6 +130,60 @@ fun ContactsSearchProvider(
             text = stringResource(id = R.string.warn_contact_permission_content, stringResource(id = R.string.derived_app_name)),
             isPermanentlyDenied = contactsPermissionState.status.shouldShowRationale,
             onConfirm = { contactsPermissionState.launchPermissionRequest() },
+            onDismiss = {
+                backDispatcher?.onBackPressed()
+                showPermissionDialog = false
+            },
+            onGoToSettings = { context.openAppPermissionSettings() },
+        )
+    }
+}
+
+@OptIn(ExperimentalPermissionsApi::class)
+@Composable
+fun SmsSearchProvider(
+    modifier: Modifier = Modifier,
+) {
+    val prefs = preferenceManager()
+    val prefs2 = preferenceManager2()
+
+    val context = LocalContext.current
+    val smsPermissionState = rememberPermissionState(Manifest.permission.READ_SMS)
+
+    var showPermissionDialog by remember { mutableStateOf(false) }
+
+    LaunchedEffect(smsPermissionState.status) {
+        if (!smsPermissionState.status.isGranted) {
+            showPermissionDialog = true
+        }
+    }
+
+    val adapter = prefs.searchResultSms.getAdapter()
+    MainSwitchPreference(
+        checked = adapter.state.value && smsPermissionState.status.isGranted,
+        onCheckedChange = adapter::onChange,
+        label = stringResource(R.string.search_pref_result_sms_title),
+        modifier = modifier,
+        enabled = smsPermissionState.status.isGranted,
+    ) {
+        PreferenceGroup {
+            SliderPreference(
+                label = stringResource(R.string.max_sms_result_count_title),
+                adapter = prefs2.maxSmsResultCount.getAdapter(),
+                valueRange = 2..10,
+                step = 1,
+            )
+        }
+    }
+
+    if (showPermissionDialog) {
+        val backDispatcher = LocalOnBackPressedDispatcherOwner.current?.onBackPressedDispatcher
+
+        PermissionDialog(
+            title = stringResource(R.string.warn_sms_permission_title),
+            text = stringResource(id = R.string.warn_sms_permission_content, stringResource(id = R.string.derived_app_name)),
+            isPermanentlyDenied = smsPermissionState.status.shouldShowRationale,
+            onConfirm = { smsPermissionState.launchPermissionRequest() },
             onDismiss = {
                 backDispatcher?.onBackPressed()
                 showPermissionDialog = false

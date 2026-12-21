@@ -56,6 +56,7 @@ import com.android.launcher3.widget.LauncherAppWidgetProviderInfo;
 import com.android.launcher3.widget.WidgetManagerHelper;
 
 import app.lawnchair.preferences2.PreferenceCacheExtensionsKt;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
@@ -347,9 +348,43 @@ public class GridSizeMigrationDBController {
                 || entry.itemType == LauncherSettings.Favorites.ITEM_TYPE_APP_PAIR) {
             for (Set<Integer> itemIds : entry.mFolderItems.values()) {
                 for (int itemId : itemIds) {
-                    copyEntryAndUpdate(helper, itemId, id, srcTableName, destTableName, idsInUse);
+                    int newChildId = copyEntryAndUpdate(
+                            helper, itemId, id, srcTableName, destTableName, idsInUse);
+                    // Solina: a nested folder's children live under the nested folder's
+                    // id — copy them too, re-pointed at the copied folder, or they
+                    // would be orphaned by the grid migration.
+                    copyNestedFolderContents(helper, itemId, newChildId,
+                            srcTableName, destTableName, idsInUse);
                 }
             }
+        }
+    }
+
+    /**
+     * Solina: copies the children of a (possibly nested) folder row from the source
+     * table to the destination table, re-pointing them at the folder's new id, and
+     * recurses into any nested folders. Nesting is at most one level deep, so this
+     * terminates after one extra level.
+     */
+    private static void copyNestedFolderContents(DatabaseHelper helper, int oldFolderId,
+            int newFolderId, String srcTableName, String destTableName, List<Integer> idsInUse) {
+        Cursor c = helper.getWritableDatabase().query(srcTableName,
+                new String[]{LauncherSettings.Favorites._ID, LauncherSettings.Favorites.ITEM_TYPE},
+                LauncherSettings.Favorites.CONTAINER + " = " + oldFolderId,
+                null, null, null, null);
+        try {
+            while (c.moveToNext()) {
+                int childId = c.getInt(0);
+                int childType = c.getInt(1);
+                int newChildId = copyEntryAndUpdate(
+                        helper, childId, newFolderId, srcTableName, destTableName, idsInUse);
+                if (childType == LauncherSettings.Favorites.ITEM_TYPE_FOLDER) {
+                    copyNestedFolderContents(helper, childId, newChildId,
+                            srcTableName, destTableName, idsInUse);
+                }
+            }
+        } finally {
+            c.close();
         }
     }
 
@@ -390,8 +425,41 @@ public class GridSizeMigrationDBController {
     }
 
     static void removeEntryFromDb(SQLiteDatabase db, String tableName, IntArray entryIds) {
+        // Solina: also remove descendants of removed folders — a nested folder's
+        // children live under the nested folder's id, so deleting only the folder
+        // row would orphan them in the table.
+        HashSet<Integer> allIds = new HashSet<>();
+        ArrayDeque<Integer> pending = new ArrayDeque<>();
+        for (int i = 0; i < entryIds.size(); i++) {
+            if (allIds.add(entryIds.get(i))) {
+                pending.add(entryIds.get(i));
+            }
+        }
+        while (!pending.isEmpty()) {
+            int parentId = pending.remove();
+            Cursor c = db.query(tableName,
+                    new String[]{LauncherSettings.Favorites._ID},
+                    LauncherSettings.Favorites.CONTAINER + " = " + parentId,
+                    null, null, null, null);
+            try {
+                while (c.moveToNext()) {
+                    int childId = c.getInt(0);
+                    if (allIds.add(childId)) {
+                        pending.add(childId);
+                    }
+                }
+            } finally {
+                c.close();
+            }
+        }
+        int[] ids = new int[allIds.size()];
+        int index = 0;
+        for (int id : allIds) {
+            ids[index++] = id;
+        }
         db.delete(tableName,
-                Utilities.createDbSelectionQuery(LauncherSettings.Favorites._ID, entryIds), null);
+                Utilities.createDbSelectionQuery(LauncherSettings.Favorites._ID,
+                        IntArray.wrap(ids)), null);
     }
 
     private static void solveGridPlacement(@NonNull final DatabaseHelper helper,

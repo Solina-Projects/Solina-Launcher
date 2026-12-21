@@ -218,7 +218,12 @@ public class OptionsPopupView<T extends Context & ActivityContext> extends Arrow
             OptionsPopupView::enterAllApps,
             OptionsPopupView::startWallpaperPicker,
             OptionsPopupView::onWidgetsClicked,
-            OptionsPopupView::startSettings
+            OptionsPopupView::startSettings,
+            OptionsPopupView::showDesktopPreviews,
+            OptionsPopupView::arrangeHome,
+            OptionsPopupView::selectIcons,
+            OptionsPopupView::showPresets,
+            OptionsPopupView::toggleOneHanded
         );
     }
 
@@ -240,6 +245,44 @@ public class OptionsPopupView<T extends Context & ActivityContext> extends Arrow
 
     private static boolean onWidgetsClicked(View view) {
         return Launcher.getLauncher(view.getContext()).openWidgetPicker();
+    }
+
+    /**
+     * Solina (Supernova borrow batch 9): opens the Desktop Previews overlay, showing a
+     * thumbnail of every home page; tapping one jumps to that page.
+     */
+    private static boolean showDesktopPreviews(View view) {
+        Launcher launcher = Launcher.getLauncher(view.getContext());
+        app.lawnchair.previews.SolinaDesktopPreviews.show(launcher);
+        return true;
+    }
+
+    /** Solina: opens the dialog that tidies the icons of the current home page. */
+    private static boolean arrangeHome(View view) {
+        Launcher launcher = Launcher.getLauncher(view.getContext());
+        app.lawnchair.previews.HomeArrange.show(launcher);
+        return true;
+    }
+
+    /** Solina: pick several icons of the current page to move or remove together. */
+    private static boolean selectIcons(View view) {
+        Launcher launcher = Launcher.getLauncher(view.getContext());
+        app.lawnchair.previews.HomeSelect.show(launcher);
+        return true;
+    }
+
+    /** Solina: one-tap looks for the home screen. */
+    private static boolean showPresets(View view) {
+        Launcher launcher = Launcher.getLauncher(view.getContext());
+        app.lawnchair.previews.HomePresets.show(launcher);
+        return true;
+    }
+
+    /** Solina: shrinks the home pages towards the thumb for one-handed use. */
+    private static boolean toggleOneHanded(View view) {
+        Launcher launcher = Launcher.getLauncher(view.getContext());
+        app.lawnchair.previews.SolinaOneHanded.toggle(launcher);
+        return true;
     }
 
     public static boolean startSettings(View view) {

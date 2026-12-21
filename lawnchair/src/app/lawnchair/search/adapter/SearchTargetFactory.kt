@@ -28,6 +28,7 @@ import app.lawnchair.search.algorithms.data.FolderInfo
 import app.lawnchair.search.algorithms.data.IFileInfo
 import app.lawnchair.search.algorithms.data.RecentKeyword
 import app.lawnchair.search.algorithms.data.SettingInfo
+import app.lawnchair.search.algorithms.data.SmsInfo
 import app.lawnchair.search.algorithms.engine.provider.web.WebSearchProvider
 import app.lawnchair.theme.color.tokens.ColorTokens
 import app.lawnchair.util.calculateInSampleSize
@@ -283,6 +284,38 @@ class SearchTargetFactory(
             LayoutType.PEOPLE_TILE,
             SearchTargetCompat.RESULT_TYPE_CONTACT_TILE,
             CONTACT,
+        )
+    }
+
+    fun createSmsTarget(info: SmsInfo): SearchTargetCompat {
+        val id = "sms:${info.threadId}"
+        val title = info.senderName?.takeIf { it.isNotBlank() } ?: info.address
+
+        // Open the conversation in the default messaging app; fall back to
+        // composing a message to the sender when no app handles the thread.
+        val conversationIntent = Intent(
+            Intent.ACTION_VIEW,
+            Uri.parse("content://mms-sms/conversations/${info.threadId}"),
+        )
+        val intent = if (conversationIntent.resolveActivity(context.packageManager) != null) {
+            conversationIntent
+        } else {
+            Intent(Intent.ACTION_VIEW, Uri.parse("smsto:${Uri.encode(info.address)}"))
+        }
+
+        val bitmap = createSmallSearchResultBitmap(context, R.drawable.ic_message)
+        val action = SearchActionCompat.Builder(id, title)
+            .setIcon(Icon.createWithAdaptiveBitmap(bitmap))
+            .setSubtitle(info.snippet)
+            .setIntent(intent)
+            .build()
+
+        return createSearchTarget(
+            id,
+            action,
+            LayoutType.PEOPLE_TILE,
+            SearchTargetCompat.RESULT_TYPE_SMS_TILE,
+            SMS,
         )
     }
 
@@ -552,6 +585,7 @@ const val MARKET_STORE = "marketstore"
 const val WEB_SUGGESTION = "suggestion"
 const val HEADER = "header"
 const val CONTACT = "contact"
+const val SMS = "sms"
 const val FILES = "files"
 const val SPACE = "space"
 const val SPACE_MINI = "space_mini"
