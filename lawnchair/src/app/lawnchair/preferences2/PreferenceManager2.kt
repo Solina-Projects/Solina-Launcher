@@ -227,32 +227,6 @@ class PreferenceManager2 @Inject constructor(
         },
     )
 
-    val suggestionOutlineEnabled = preference(
-        key = booleanPreferencesKey(name = "suggestion_outline_enabled"),
-        defaultValue = true,
-        onSet = { reloadHelper.recreate() },
-    )
-
-    val suggestionOutlineStyle = preference(
-        key = stringPreferencesKey(name = "suggestion_outline_style"),
-        defaultValue = "dashed",
-        onSet = { reloadHelper.recreate() },
-    )
-
-    val suggestionOutlineWidthDp = preference(
-        key = floatPreferencesKey(name = "suggestion_outline_width_dp"),
-        defaultValue = 2f,
-        onSet = { reloadHelper.recreate() },
-    )
-
-    val suggestionOutlineColor = preference(
-        key = stringPreferencesKey(name = "suggestion_outline_color"),
-        parse = ColorOption::fromString,
-        save = ColorOption::toString,
-        defaultValue = ColorOption.Default,
-        onSet = { reloadHelper.recreate() },
-    )
-
     private fun popupColorPref(name: String) = preference(
         key = stringPreferencesKey(name = name),
         parse = ColorOption::fromString,
@@ -273,50 +247,6 @@ class PreferenceManager2 @Inject constructor(
     val popupAppHomeTextColor = popupColorPref("popup_app_home_text_color")
     val popupAppDockBackgroundColor = popupColorPref("popup_app_dock_background_color")
     val popupAppDockTextColor = popupColorPref("popup_app_dock_text_color")
-
-    val suggestionAppCellOutlineEnabled = preference(
-        key = booleanPreferencesKey(name = "suggestion_app_cell_outline_enabled"),
-        defaultValue = false,
-        onSet = { reloadHelper.recreate() },
-    )
-
-    val drawerAppsOutlineEnabled = preference(
-        key = booleanPreferencesKey(name = "drawer_apps_outline_enabled"),
-        defaultValue = false,
-        onSet = { reloadHelper.recreate() },
-    )
-
-    val drawerAppsOutlineTarget = preference(
-        key = stringPreferencesKey(name = "drawer_apps_outline_target"),
-        defaultValue = "both",
-        onSet = { reloadHelper.recreate() },
-    )
-
-    val drawerAppsOutlineStyle = preference(
-        key = stringPreferencesKey(name = "drawer_apps_outline_style"),
-        defaultValue = "solid",
-        onSet = { reloadHelper.recreate() },
-    )
-
-    val drawerAppsOutlineWidthDp = preference(
-        key = floatPreferencesKey(name = "drawer_apps_outline_width_dp"),
-        defaultValue = 1.5f,
-        onSet = { reloadHelper.recreate() },
-    )
-
-    val drawerAppsOutlineRadiusDp = preference(
-        key = floatPreferencesKey(name = "drawer_apps_outline_radius_dp"),
-        defaultValue = 18f,
-        onSet = { reloadHelper.recreate() },
-    )
-
-    val drawerAppsOutlineColor = preference(
-        key = stringPreferencesKey(name = "drawer_apps_outline_color"),
-        parse = ColorOption::fromString,
-        save = ColorOption::toString,
-        defaultValue = ColorOption.Default,
-        onSet = { reloadHelper.recreate() },
-    )
 
     val alwaysReloadIcons = preference(
         key = booleanPreferencesKey(name = "always_reload_icons"),

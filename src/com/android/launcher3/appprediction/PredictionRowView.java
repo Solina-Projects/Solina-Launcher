@@ -21,17 +21,9 @@ import static android.os.Build.VERSION_CODES.UPSIDE_DOWN_CAKE;
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Color;
-import android.graphics.Paint;
-import android.graphics.LinearGradient;
-import android.graphics.Path;
-import android.graphics.RectF;
-import android.graphics.Shader;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.LayerDrawable;
-import android.view.Gravity;
-import android.util.TypedValue;
-import android.widget.TextView;
 import android.os.Build;
 import android.util.AttributeSet;
 import android.view.LayoutInflater;
@@ -52,7 +44,6 @@ import app.lawnchair.preferences2.PreferenceManager2;
 import app.lawnchair.theme.color.ColorOption;
 import app.lawnchair.theme.color.GoogleRainbowTheme;
 import app.lawnchair.theme.color.tokens.ColorTokens;
-import app.lawnchair.util.OutlineStyleRenderer;
 import com.android.launcher3.BubbleTextView;
 import com.android.launcher3.DeviceProfile;
 import com.android.launcher3.DeviceProfile.OnDeviceProfileChangeListener;
@@ -106,16 +97,12 @@ public class PredictionRowView<T extends Context & ActivityContext>
     // The raised card holding the suggestion rows, and the marker that separates it from the
     // regular app list (below the card at the top position, above the card at the bottom).
     private final LinearLayout mCard;
-    private final SectionDivider mHeader;
-    private final SectionDivider mMarker;
     private final int mDividerHeight;
-    private final boolean mAtBottom;
 
     /** Permanently hides this row so it never duplicates the independent suggestion strip. */
     public void setHeaderRowDisabled(boolean disabled) {
         mHeaderRowDisabled = disabled;
         if (disabled) {
-            setDividersVisible(false);
             mCard.removeAllViews();
             mPredictionRows.clear();
             mPredictionIcons.clear();
@@ -124,11 +111,6 @@ public class PredictionRowView<T extends Context & ActivityContext>
         }
         updateVisibility();
         notifyExpectedHeightChanged();
-    }
-
-    private void setDividersVisible(boolean visible) {
-        mHeader.setVisibility(visible ? VISIBLE : GONE);
-        mMarker.setVisibility(visible && !mAtBottom ? VISIBLE : GONE);
     }
 
     /** Receives size changes when this row is hosted outside the floating header. */
@@ -163,58 +145,25 @@ public class PredictionRowView<T extends Context & ActivityContext>
         mVerticalPadding = getResources().getDimensionPixelSize(
                 R.dimen.all_apps_predicted_icon_vertical_padding);
         float density = getResources().getDisplayMetrics().density;
-        // Keep the suggestion header compact so it does not create a large fixed gap
-        // between the floating search bar and the first suggestion row.
-        mDividerHeight = Math.round(18 * density);
+        mCard = new LinearLayout(context);
+        mCard.setOrientation(LinearLayout.VERTICAL);
+        addView(mCard, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
+        // The entire row collapses when predictions are empty, including this separator.
+        View divider = new View(context);
+        divider.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
+        divider.setBackgroundColor(ColorUtils.setAlphaComponent(
+                ColorTokens.TextColorPrimary.resolveColor(context), 64));
+        LinearLayout.LayoutParams line = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, Math.max(1, Math.round(density)));
+        int inset = Math.round(16 * density);
+        int gap = Math.round(7 * density);
+        line.setMargins(inset, gap, inset, gap);
+        mDividerHeight = line.height + line.topMargin + line.bottomMargin;
         boolean atBottom = "bottom".equals(
                 PreferenceCacheExtensionsKt.firstCached(prefs2.getSuggestionPosition()));
-        mAtBottom = atBottom;
-        mCard = new LinearLayout(context) {
-            private final RectF mOutlineRect = new RectF();
-
-            @Override
-            protected void dispatchDraw(Canvas canvas) {
-                super.dispatchDraw(canvas);
-                if (PreferenceCacheExtensionsKt.firstCached(prefs2.getSuggestionOutlineEnabled())) {
-                    float d = getResources().getDisplayMetrics().density;
-                    float strokeWidthDp = PreferenceCacheExtensionsKt.firstCached(
-                            prefs2.getSuggestionOutlineWidthDp());
-                    float radiusPx = PreferenceCacheExtensionsKt.firstCached(
-                            prefs2.getSuggestionCornerRadius()) * d;
-                    String outlineStyle = PreferenceCacheExtensionsKt.firstCached(
-                            prefs2.getSuggestionOutlineStyle());
-                    ColorOption outlineColorOpt = PreferenceCacheExtensionsKt.firstCached(
-                            prefs2.getSuggestionOutlineColor());
-                    int outlineColor = OutlineStyleRenderer.resolveOutlineColor(
-                            getContext(), outlineColorOpt);
-                    mOutlineRect.set(0f, 0f, getWidth(), getHeight());
-                    OutlineStyleRenderer.drawOutline(
-                            canvas,
-                            mOutlineRect,
-                            radiusPx,
-                            outlineStyle,
-                            strokeWidthDp,
-                            outlineColor,
-                            d,
-                            1f
-                    );
-                }
-            }
-        };
-        mCard.setOrientation(LinearLayout.VERTICAL);
-        mHeader = new SectionDivider(context,
-                context.getString(R.string.suggestion_frequently_used), SectionDivider.NO_ARROW);
-        mMarker = new SectionDivider(context,
-                context.getString(R.string.all_apps_label), SectionDivider.ARROW_DOWN);
-        mHeader.setVisibility(GONE);
-        mMarker.setVisibility(GONE);
-        LinearLayout.LayoutParams cardParams = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        addView(mHeader, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, mDividerHeight));
-        addView(mCard, cardParams);
-        addView(mMarker, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, mDividerHeight));
+        addView(divider, atBottom ? 0 : 1, line);
         updateVisibility();
     }
 
@@ -419,7 +368,7 @@ public class PredictionRowView<T extends Context & ActivityContext>
         int rows = mPredictionRows.size();
         return mHeaderRowDisabled || getVisibility() == GONE || rows == 0 ? 0
                 : getSingleRowHeight() * rows + mCard.getPaddingTop() + mCard.getPaddingBottom()
-                        + mDividerHeight * (mAtBottom ? 1 : 2);
+                        + mDividerHeight;
     }
 
     @Override
@@ -496,7 +445,6 @@ public class PredictionRowView<T extends Context & ActivityContext>
         int predictionCount = mPredictedApps.size();
         int rows = Math.min(configuredRows, (predictionCount + columns - 1) / columns);
         if (rows == 0) {
-            setDividersVisible(false);
             mCard.removeAllViews();
             mPredictionRows.clear();
             mPredictionIcons.clear();
@@ -555,19 +503,6 @@ public class PredictionRowView<T extends Context & ActivityContext>
         }
         IconShape dedicatedSuggestionShape = PreferenceCacheExtensionsKt.firstCached(
                 prefs2.getSuggestionIconShape());
-        boolean cellOutlineEnabled = PreferenceCacheExtensionsKt.firstCached(
-                prefs2.getSuggestionAppCellOutlineEnabled());
-        float density = getResources().getDisplayMetrics().density;
-        String outlineStyle = PreferenceCacheExtensionsKt.firstCached(
-                prefs2.getSuggestionOutlineStyle());
-        float outlineWidthDp = PreferenceCacheExtensionsKt.firstCached(
-                prefs2.getSuggestionOutlineWidthDp());
-        ColorOption outlineColorOpt = PreferenceCacheExtensionsKt.firstCached(
-                prefs2.getSuggestionOutlineColor());
-        int outlineColor = OutlineStyleRenderer.resolveOutlineColor(getContext(), outlineColorOpt);
-        float cellRadiusPx = Math.max(8f * density, PreferenceCacheExtensionsKt.firstCached(
-                prefs2.getSuggestionCornerRadius()) * density * 0.65f);
-        int cellInsetPx = Math.round(3f * density);
         int iconSizePx = getSuggestionIconSizePx();
 
         for (int rowIndex = 0; rowIndex < rows; rowIndex++) {
@@ -577,6 +512,7 @@ public class PredictionRowView<T extends Context & ActivityContext>
                 int predictionIndex = rowIndex * columns + column;
                 BubbleTextView icon = mPredictionIcons.get(iconIndex);
                 icon.reset();
+                icon.setBackground(null);
                 if (predictionCount > predictionIndex) {
                     icon.setVisibility(View.VISIBLE);
                     WorkspaceItemInfo predictedItem = mPredictedApps.get(predictionIndex);
@@ -595,27 +531,12 @@ public class PredictionRowView<T extends Context & ActivityContext>
                         icon.setTextColor(labelColor.getColorPreferenceEntry()
                                 .getLightColor().invoke(getContext()));
                     }
-                    if (cellOutlineEnabled) {
-                        icon.setBackground(OutlineStyleRenderer.createOutlineDrawable(
-                                cellRadiusPx,
-                                outlineStyle,
-                                outlineWidthDp,
-                                outlineColor,
-                                density,
-                                cellInsetPx,
-                                null
-                        ));
-                    } else {
-                        icon.setBackground(null);
-                    }
                 } else {
-                    icon.setBackground(null);
                     icon.setVisibility(predictionCount == 0 ? GONE : INVISIBLE);
                 }
             }
         }
 
-        setDividersVisible(true);
         boolean predictionsEnabled = predictionCount > 0;
         if (predictionsEnabled != mPredictionsEnabled) {
             mPredictionsEnabled = predictionsEnabled;
@@ -660,125 +581,6 @@ public class PredictionRowView<T extends Context & ActivityContext>
         writer.println(prefix + "\tmPredictedApps: " + mPredictedApps.size());
         for (WorkspaceItemInfo info : mPredictedApps) {
             writer.println(prefix + "\t\t" + info);
-        }
-    }
-
-    /**
-     * One shared separator design used for every section break of the drawer: fading lines, a
-     * small diamond at each end and a rounded, tinted label pill (with an optional chevron).
-     */
-    private static final class SectionDivider extends View {
-        static final int NO_ARROW = 0;
-        static final int ARROW_DOWN = 1;
-        static final int ARROW_UP = 2;
-
-        private final Paint mPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-        private final Path mPath = new Path();
-        private final RectF mRect = new RectF();
-        private final String mText;
-        private final int mArrow;
-        private final float mDensity;
-        private final int mAccent;
-        private final int mTextColor;
-
-        SectionDivider(Context context, String text, int arrow) {
-            super(context);
-            mText = text;
-            mArrow = arrow;
-            mDensity = context.getResources().getDisplayMetrics().density;
-            mAccent = context.getColor(R.color.materialColorPrimary);
-            mTextColor = context.getColor(R.color.materialColorOnSurface);
-            setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
-            mPaint.setTextSize(12 * context.getResources().getDisplayMetrics().scaledDensity);
-            mPaint.setFakeBoldText(true);
-        }
-
-        @Override
-        protected void onDraw(Canvas canvas) {
-            float w = getWidth();
-            float h = getHeight();
-            float cy = h / 2f;
-            float d = mDensity;
-            float textW = mPaint.measureText(mText);
-            float arrowW = mArrow == NO_ARROW ? 0 : 14 * d;
-            float padH = 14 * d;
-            float pillW = textW + arrowW + padH * 2;
-            float pillH = 22 * d;
-            float left = (w - pillW) / 2f;
-            float right = left + pillW;
-            float gap = 8 * d;
-            float margin = 16 * d;
-
-            // Fading lines on both sides of the pill.
-            mPaint.setStyle(Paint.Style.STROKE);
-            mPaint.setStrokeWidth(Math.max(1f, 1.5f * d));
-            mPaint.setStrokeCap(Paint.Cap.ROUND);
-            mPaint.setShader(new LinearGradient(margin, 0, left - gap, 0,
-                    Color.TRANSPARENT, mAccent, Shader.TileMode.CLAMP));
-            canvas.drawLine(margin + 10 * d, cy, left - gap, cy, mPaint);
-            mPaint.setShader(new LinearGradient(right + gap, 0, w - margin, 0,
-                    mAccent, Color.TRANSPARENT, Shader.TileMode.CLAMP));
-            canvas.drawLine(right + gap, cy, w - margin - 10 * d, cy, mPaint);
-            mPaint.setShader(null);
-
-            // Diamonds beside the pill.
-            mPaint.setStyle(Paint.Style.FILL);
-            mPaint.setColor(mAccent);
-            drawDiamond(canvas, left - gap, cy, 3 * d);
-            drawDiamond(canvas, right + gap, cy, 3 * d);
-
-            // Pill with a soft tint and a thin accent outline.
-            mRect.set(left, cy - pillH / 2f, right, cy + pillH / 2f);
-            mPaint.setColor(mAccent);
-            mPaint.setAlpha(36);
-            canvas.drawRoundRect(mRect, pillH / 2f, pillH / 2f, mPaint);
-            mPaint.setStyle(Paint.Style.STROKE);
-            mPaint.setStrokeWidth(d);
-            mPaint.setColor(mAccent);
-            mPaint.setAlpha(150);
-            canvas.drawRoundRect(mRect, pillH / 2f, pillH / 2f, mPaint);
-
-            // Label.
-            mPaint.setStyle(Paint.Style.FILL);
-            mPaint.setColor(mTextColor);
-            mPaint.setAlpha(230);
-            float textX = left + padH;
-            Paint.FontMetrics fm = mPaint.getFontMetrics();
-            canvas.drawText(mText, textX, cy - (fm.ascent + fm.descent) / 2f, mPaint);
-
-            // Chevron pointing toward the app list.
-            if (mArrow != NO_ARROW) {
-                float ax = textX + textW + 7 * d;
-                float s = 3.5f * d;
-                mPaint.setStyle(Paint.Style.STROKE);
-                mPaint.setStrokeWidth(1.6f * d);
-                mPaint.setStrokeCap(Paint.Cap.ROUND);
-                mPaint.setStrokeJoin(Paint.Join.ROUND);
-                mPaint.setColor(mAccent);
-                mPaint.setAlpha(255);
-                mPath.reset();
-                if (mArrow == ARROW_UP) {
-                    mPath.moveTo(ax - s, cy + s / 2f);
-                    mPath.lineTo(ax, cy - s / 2f);
-                    mPath.lineTo(ax + s, cy + s / 2f);
-                } else {
-                    mPath.moveTo(ax - s, cy - s / 2f);
-                    mPath.lineTo(ax, cy + s / 2f);
-                    mPath.lineTo(ax + s, cy - s / 2f);
-                }
-                canvas.drawPath(mPath, mPaint);
-            }
-            mPaint.setAlpha(255);
-        }
-
-        private void drawDiamond(Canvas canvas, float cx, float cy, float r) {
-            mPath.reset();
-            mPath.moveTo(cx, cy - r);
-            mPath.lineTo(cx + r, cy);
-            mPath.lineTo(cx, cy + r);
-            mPath.lineTo(cx - r, cy);
-            mPath.close();
-            canvas.drawPath(mPath, mPaint);
         }
     }
 }
