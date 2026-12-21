@@ -102,6 +102,12 @@ public class ItemClickHandler {
         Launcher launcher = Launcher.getLauncher(v.getContext());
         if (!launcher.getWorkspace().isFinishedSwitchingState()) return;
 
+        // Multi-select in edit mode consumes workspace taps to toggle selection.
+        if (launcher.getMultiSelectController() != null
+                && launcher.getMultiSelectController().handleItemClick(v)) {
+            return;
+        }
+
         Object tag = v.getTag();
         if (tag instanceof WorkspaceItemInfo) {
             onClickAppShortcut(v, (WorkspaceItemInfo) tag, launcher);
@@ -138,7 +144,14 @@ public class ItemClickHandler {
      * @param v The view that was clicked. Must be an instance of {@link FolderIcon}.
      */
     private static void onClickFolderIcon(View v) {
-        Folder folder = ((FolderIcon) v).getFolder();
+        FolderIcon folderIcon = (FolderIcon) v;
+        // Large folder: tapping a preview mini icon launches that app directly.
+        WorkspaceItemInfo directLaunchItem = folderIcon.consumeDirectLaunchItem();
+        if (directLaunchItem != null) {
+            onClickAppShortcut(v, directLaunchItem, Launcher.getLauncher(v.getContext()));
+            return;
+        }
+        Folder folder = folderIcon.getFolder();
         if (!folder.isOpen() && !folder.isDestroyed()) {
             // Open the requested folder
             folder.animateOpen();

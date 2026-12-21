@@ -8,7 +8,7 @@ public class ClippedFolderIconLayoutRule {
     private static final int MIN_NUM_ITEMS_IN_PREVIEW = 2;
 
     public static final float MIN_SCALE = 0.44f;
-    public static final float MAX_SCALE = 0.51f;
+    public static final float MAX_SCALE = 0.45f;
 
     private static final float MAX_RADIUS_DILATION = 0.25f;
     // The max amount of overlap the preview items can go outside of the background bounds.
@@ -28,6 +28,14 @@ public class ClippedFolderIconLayoutRule {
     private float mBaselineIconScale;
     private int mNumFolderColumns;
 
+    // Large-folder grid preview: span 1x1 keeps the circular layout above; a larger
+    // span lays preview items out in a (spanX+1) x (spanY+1) grid of mini icons.
+    private int mSpanX = 1;
+    private int mSpanY = 1;
+    private float mPreviewWidth;
+    private float mPreviewHeight;
+    private float mMiniIconFillFactor = 0.9f;
+
     /**
      * initialize the layout rule
      */
@@ -42,6 +50,95 @@ public class ClippedFolderIconLayoutRule {
         mIsRtl = rtl;
         mBaselineIconScale = availableSpace / intrinsicIconSize;
         mNumFolderColumns = numFolderColumns;
+        mSpanX = 1;
+        mSpanY = 1;
+        mPreviewWidth = availableSpace;
+        mPreviewHeight = availableSpace;
+    }
+
+    /**
+     * Span-aware init for large folders. {@code miniIconFillFactor} (0..1) controls how
+     * much of its grid cell each mini icon fills (preview icon size setting).
+     */
+    public void init(int previewWidth, int previewHeight, float intrinsicIconSize, boolean rtl,
+            int numFolderColumns, int spanX, int spanY, float miniIconFillFactor) {
+        init(Math.min(previewWidth, previewHeight), intrinsicIconSize, rtl, numFolderColumns);
+        mSpanX = Math.max(1, spanX);
+        mSpanY = Math.max(1, spanY);
+        mPreviewWidth = previewWidth;
+        mPreviewHeight = previewHeight;
+        mMiniIconFillFactor = Math.max(0.5f, Math.min(1f, miniIconFillFactor));
+    }
+
+    public boolean isLargeFolderGrid() {
+        return mSpanX > 1 || mSpanY > 1;
+    }
+
+    public int getPreviewColumns() {
+        return isLargeFolderGrid() ? mSpanX + 1 : 2;
+    }
+
+    public int getPreviewRows() {
+        return isLargeFolderGrid() ? mSpanY + 1 : 2;
+    }
+
+    public int getMaxItemsInPreview() {
+        return isLargeFolderGrid() ? getPreviewColumns() * getPreviewRows()
+                : MAX_NUM_ITEMS_IN_PREVIEW;
+    }
+
+    /** Size (px) of one mini icon in the large-folder grid. */
+    public float getMiniIconSize() {
+        float cellWidth = mPreviewWidth / getPreviewColumns();
+        float cellHeight = mPreviewHeight / getPreviewRows();
+        return Math.min(cellWidth, cellHeight) * mMiniIconFillFactor;
+    }
+
+    /**
+     * Grid position (row, col) for a preview index in a large folder, honouring RTL
+     * (first item at the top-end corner). Returns false for the 1x1 circular layout.
+     */
+    public boolean getGridCellForIndex(int index, int[] rowCol) {
+        if (!isLargeFolderGrid() || index < 0 || index >= getMaxItemsInPreview()) {
+            return false;
+        }
+        int cols = getPreviewColumns();
+        rowCol[0] = index / cols;
+        int col = index % cols;
+        rowCol[1] = mIsRtl ? (cols - 1 - col) : col;
+        return true;
+    }
+
+    /**
+     * Preview index for a point inside the preview background (large folder only), or
+     * -1 when the point is outside the grid / this is a 1x1 folder.
+     */
+    public int getPreviewIndexForPoint(float x, float y) {
+        if (!isLargeFolderGrid() || x < 0 || y < 0
+                || x >= mPreviewWidth || y >= mPreviewHeight) {
+            return -1;
+        }
+        int cols = getPreviewColumns();
+        int rows = getPreviewRows();
+        int col = Math.min(cols - 1, (int) (x / (mPreviewWidth / cols)));
+        int row = Math.min(rows - 1, (int) (y / (mPreviewHeight / rows)));
+        if (mIsRtl) {
+            col = cols - 1 - col;
+        }
+        return row * cols + col;
+    }
+
+    private void getLargeGridPosition(int index, float[] result) {
+        int[] rowCol = new int[2];
+        if (!getGridCellForIndex(index, rowCol)) {
+            // Enter/exit/beyond-preview items animate from the last grid cell.
+            getGridCellForIndex(getMaxItemsInPreview() - 1, rowCol);
+        }
+        float cellWidth = mPreviewWidth / getPreviewColumns();
+        float cellHeight = mPreviewHeight / getPreviewRows();
+        float miniSize = getMiniIconSize();
+        result[0] = rowCol[1] * cellWidth + (cellWidth - miniSize) / 2f;
+        result[1] = rowCol[0] * cellHeight + (cellHeight - miniSize) / 2f;
     }
 
     /**
@@ -53,6 +150,16 @@ public class ClippedFolderIconLayoutRule {
      */
     public PreviewItemDrawingParams computePreviewItemDrawingParams(int index, int curNumItems,
             PreviewItemDrawingParams params) {
+        if (isLargeFolderGrid()) {
+            float totalScale = getMiniIconSize() / mIconSize;
+            getLargeGridPosition(index, mTmpPoint);
+            if (params == null) {
+                params = new PreviewItemDrawingParams(mTmpPoint[0], mTmpPoint[1], totalScale);
+            } else {
+                params.update(mTmpPoint[0], mTmpPoint[1], totalScale);
+            }
+            return params;
+        }
         float totalScale = scaleForItem(curNumItems, 0);
         float transX;
         float transY;
@@ -176,6 +283,9 @@ public class ClippedFolderIconLayoutRule {
     }
 
     private float getRadius(int numItems) {
+        // Keep small previews inset while preserving space between adjacent icons.
+        if (!isLargeFolderGrid() && numItems == 2) return mAvailableSpace * 0.48f;
+        if (!isLargeFolderGrid() && numItems == 3) return mAvailableSpace * 0.53f;
         float radiusDilation = Flags.enableLauncherIconShapes() ? radiusDilationForItems(numItems)
                 : MAX_RADIUS_DILATION;
         if (Flags.enableLauncherIconShapes()) {
@@ -195,6 +305,9 @@ public class ClippedFolderIconLayoutRule {
      * @return scale for icons in Folder
      */
     public float scaleForItem(int numItems, int page) {
+        if (isLargeFolderGrid() && page == 0) {
+            return getMiniIconSize() / mIconSize;
+        }
         float scale;
         if (page > 0) {
             scale = MIN_SCALE;

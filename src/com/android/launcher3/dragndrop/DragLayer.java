@@ -227,6 +227,14 @@ public class DragLayer extends BaseDragLayer<Launcher> implements LauncherOverla
     }
 
     @Override
+    public boolean dispatchDragEvent(android.view.DragEvent event) {
+        if (event.getLocalState() instanceof com.android.launcher3.SelectionDrag selection) {
+            return selection.dispatch(event);
+        }
+        return super.dispatchDragEvent(event);
+    }
+
+    @Override
     public boolean dispatchTouchEvent(MotionEvent ev) {
         ev.offsetLocation(getTranslationX(), 0);
         try {

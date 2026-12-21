@@ -398,6 +398,7 @@ public abstract class DragController<T extends ActivityContext>
 
     @Override
     public void onDriverDragEnd(float x, float y) {
+        if (mIsInPreDrag && mOptions != null) mOptions.releasedBeforeDrag = true;
         if (!endWithFlingAnimation()) {
             drop(findDropTarget((int) x, (int) y), null);
         }
@@ -467,7 +468,9 @@ public abstract class DragController<T extends ActivityContext>
         mDistanceSinceScroll += Math.hypot(mLastTouch.x - x, mLastTouch.y - y);
         mLastTouch.set(x, y);
 
-        int distanceDragged = mDistanceSinceScroll;
+        int distanceDragged = mIsInPreDrag && mOptions.homeIconDrag
+                ? (int) Math.hypot(x - mMotionDown.x, y - mMotionDown.y)
+                : mDistanceSinceScroll;
         if (mLastTouchClassification == MotionEvent.CLASSIFICATION_DEEP_PRESS) {
             distanceDragged /= DEEP_PRESS_DISTANCE_FACTOR;
         }

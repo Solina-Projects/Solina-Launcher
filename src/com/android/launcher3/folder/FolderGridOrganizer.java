@@ -35,8 +35,9 @@ public class FolderGridOrganizer {
 
     private final Point mPoint = new Point();
     private final int mMaxCountX;
-    private final int mMaxCountY;
-    private final int mMaxItemsPerPage;
+    private final int mDefaultMaxCountY;
+    private int mMaxCountY;
+    private int mMaxItemsPerPage;
 
     private int mNumItemsInFolder;
     private int mCountX;
@@ -50,8 +51,27 @@ public class FolderGridOrganizer {
      */
     public FolderGridOrganizer(int maxCountX, int maxCountY) {
         mMaxCountX = maxCountX;
+        mDefaultMaxCountY = maxCountY;
         mMaxCountY = maxCountY;
         mMaxItemsPerPage = mMaxCountX * mMaxCountY;
+    }
+
+    /**
+     * Overrides the maximum rows per page (expandable folder in place); 0 or
+     * negative restores the device-profile value. Forces the next content-size
+     * update to recalculate the grid from scratch, so shrinking the cap cannot
+     * leave a stale taller grid behind.
+     */
+    public void setMaxRowsOverride(int maxRows) {
+        int effective = maxRows > 0 ? maxRows : mDefaultMaxCountY;
+        if (effective == mMaxCountY) {
+            return;
+        }
+        mMaxCountY = effective;
+        mMaxItemsPerPage = mMaxCountX * mMaxCountY;
+        mCountX = 0;
+        mCountY = 0;
+        mNumItemsInFolder = -1;
     }
 
     /**

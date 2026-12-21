@@ -253,6 +253,58 @@ class PreferenceManager @Inject constructor(
     val workspaceTransitionIntensity = FloatPref("pref_workspaceTransitionIntensity", 1.0f, recreate)
     val folderSurfaceStyle = StringPref("pref_folderSurfaceStyle", "liquid_glass", recreate)
     val folderCornerRadiusDp = IntPref("pref_folderCornerRadiusDp", 28, recreate)
+
+    // Large folders (POCO borrow): per-folder 2x2 / 3x3 size chosen from the folder
+    // long-press menu. Default on, but existing folders stay 1x1 until resized, so the
+    // current layout is untouched.
+    val largeFoldersEnabled = BoolPref("pref_largeFoldersEnabled", true, recreate)
+    val largeFolderDirectLaunch = BoolPref("pref_largeFolderDirectLaunch", true, recreate)
+    val largeFolderPreviewIconSize =
+        StringPref("pref_largeFolderPreviewIconSize", "standard", recreate)
+
+    // Corner-drag resize (POCO borrow): long-press menu entry opens a frame whose
+    // corners drag the folder to free sizes up to 4 wide x 2 tall. Default on; nothing
+    // changes until the menu entry is used. No recreate: read when the menu opens.
+    val folderCornerResizeEnabled = BoolPref("pref_folderCornerResizeEnabled", true)
+    val folderCornerResizeMaxSpan = IntPref("pref_folderCornerResizeMaxSpan", 4)
+
+    // Multi-select (POCO borrow): tap apps in edit mode to select, then group/move/
+    // add to folder/remove. Default on; normal-mode behavior is untouched and edit
+    // mode single-item drag still works while nothing is selected.
+    val multiSelectEnabled = BoolPref("pref_multiSelectEnabled", true, recreate)
+    val multiSelectEntryPoint = StringPref("pref_multiSelectEntryPoint", "both", recreate)
+    val multiSelectConfirmRemove = BoolPref("pref_multiSelectConfirmRemove", true, recreate)
+    val multiSelectBadgeStyle = StringPref("pref_multiSelectBadgeStyle", "check", recreate)
+
+    // Super icons (POCO borrow): a single desktop app can span 2x1 / 1x2 / 2x2 via
+    // the long-press "Icon size" entry. Default on; existing icons stay 1x1 until
+    // resized, so the current layout is untouched.
+    val superIconEnabled = BoolPref("pref_superIconEnabled", true, recreate)
+    val superIconMaxSize = StringPref("pref_superIconMaxSize", "2x2", recreate)
+    val superIconShowLabel = BoolPref("pref_superIconShowLabel", true, recreate)
+
+    // Glass folder frame (POCO borrow): liquid-glass frame around the closed-folder
+    // preview, with an optional forced light/dark variant (dark = dark folder).
+    // Default off so the current closed-folder look is unchanged until enabled.
+    val folderGlassFrameEnabled = BoolPref("pref_folderGlassFrameEnabled", false, recreate)
+    val folderGlassFrameTheme = StringPref("pref_folderGlassFrameTheme", "auto", recreate)
+    val folderGlassFrameWidthDp = IntPref("pref_folderGlassFrameWidthDp", 3, recreate)
+    val folderGlassFrameOpacity = IntPref("pref_folderGlassFrameOpacity", 85, recreate)
+
+    // Per-folder color/shape (POCO borrow): long-press a folder to give it its own
+    // color, shape or glass frame. Default on; nothing changes until used, and
+    // turning it off falls back to the global folder style without erasing values.
+    val perFolderCustomizationEnabled =
+        BoolPref("pref_perFolderCustomizationEnabled", true, recreate)
+
+    // Expandable folder in place (POCO borrow): a folder whose long-press menu has
+    // "Expand in place" on (itemStyle bit 5) opens anchored at its icon over the
+    // live home screen, without dimming or scaling it. Default on, but no folder
+    // expands until the per-folder toggle is used, so opening is unchanged. No
+    // recreate: read when a folder opens and when its menu is built.
+    val expandableFolderEnabled = BoolPref("pref_expandableFolderEnabled", true)
+    val expandableFolderMaxRows = IntPref("pref_expandableFolderMaxRows", 4)
+
     val popupSurfaceStyle = StringPref("pref_popupSurfaceStyle", "glass_card", recreate)
     val popupCornerRadiusDp = IntPref("pref_popupCornerRadiusDp", 24, recreate)
     val popupBgOpacity = IntPref("pref_popupBgOpacity", 100, recreate)

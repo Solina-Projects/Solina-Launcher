@@ -22,7 +22,6 @@ import app.lawnchair.preferences2.PreferenceManager2
 import app.lawnchair.preferences2.firstCached
 import app.lawnchair.theme.color.tokens.AllAppsTabColors
 import app.lawnchair.theme.color.tokens.ColorTokens
-import app.lawnchair.util.OutlineStyleRenderer
 import com.android.launcher3.R
 import java.util.Locale
 
@@ -461,7 +460,6 @@ object AllAppsCardStyler {
     @JvmStatic
     fun styleFolderContainer(container: ViewGroup, context: Context) {
         val prefs = PreferenceManager.getInstance(context)
-        val prefs2 = PreferenceManager2.getInstance(context)
         val style = prefs.drawerCaddyCardStyle.get()
         val density = context.resources.displayMetrics.density
         val radiusPx = prefs.drawerCaddyCardRadius.get().coerceIn(8, 32) * density
@@ -486,19 +484,12 @@ object AllAppsCardStyler {
         } else {
             null
         }
-        container.background = wrapWithAllAppsCellOutlineIfEnabled(
-            baseDrawable = baseDrawable,
-            context = context,
-            prefs2 = prefs2,
-            density = density,
-            insetHorizontalPx = inset,
-        )
+        container.background = baseDrawable
     }
 
     @JvmStatic
     fun styleAppIconView(iconView: View, context: Context) {
         val prefs = PreferenceManager.getInstance(context)
-        val prefs2 = PreferenceManager2.getInstance(context)
         val density = context.resources.displayMetrics.density
         val accentColor = ColorTokens.AllAppsTabBackgroundSelected.resolveColor(context)
         val inset = (4f * density).toInt()
@@ -525,83 +516,7 @@ object AllAppsCardStyler {
         } else {
             null
         }
-        iconView.background = wrapWithAllAppsCellOutlineIfEnabled(
-            baseDrawable = baseDrawable,
-            context = context,
-            prefs2 = prefs2,
-            density = density,
-            insetHorizontalPx = inset,
-        )
-    }
-
-    private fun wrapWithAllAppsCellOutlineIfEnabled(
-        baseDrawable: android.graphics.drawable.Drawable?,
-        context: Context,
-        prefs2: PreferenceManager2,
-        density: Float,
-        insetHorizontalPx: Int,
-    ): android.graphics.drawable.Drawable? {
-        val outlineEnabled = prefs2.drawerAppsOutlineEnabled.firstCached()
-        val target = prefs2.drawerAppsOutlineTarget.firstCached()
-        if (!outlineEnabled || (target != "cells" && target != "both")) {
-            return baseDrawable
-        }
-        val outlineStyle = prefs2.drawerAppsOutlineStyle.firstCached()
-        val strokeWidthDp = prefs2.drawerAppsOutlineWidthDp.firstCached().coerceAtLeast(1f)
-        val cornerRadiusPx = (prefs2.drawerAppsOutlineRadiusDp.firstCached() * density).coerceAtLeast(4f)
-        val colorOpt = prefs2.drawerAppsOutlineColor.firstCached()
-        val outlineColor = OutlineStyleRenderer.resolveOutlineColor(context, colorOpt)
-        return OutlineStyleRenderer.createOutlineDrawable(
-            cornerRadiusPx = cornerRadiusPx,
-            style = outlineStyle,
-            strokeWidthDp = strokeWidthDp,
-            color = outlineColor,
-            density = density,
-            insetPx = insetHorizontalPx,
-            baseDrawable = baseDrawable,
-        )
-    }
-
-    @JvmStatic
-    fun drawAllAppsContainerOutline(
-        canvas: android.graphics.Canvas,
-        view: View,
-        context: Context,
-    ) {
-        val prefs2 = PreferenceManager2.getInstance(context)
-        val outlineEnabled = prefs2.drawerAppsOutlineEnabled.firstCached()
-        val target = prefs2.drawerAppsOutlineTarget.firstCached()
-        if (!outlineEnabled || (target != "container" && target != "both")) {
-            return
-        }
-        val density = context.resources.displayMetrics.density
-        val outlineStyle = prefs2.drawerAppsOutlineStyle.firstCached()
-        val strokeWidthDp = prefs2.drawerAppsOutlineWidthDp.firstCached().coerceAtLeast(1f)
-        val strokeWidthPx = (strokeWidthDp * density).coerceAtLeast(1f)
-        val cornerRadiusPx = (prefs2.drawerAppsOutlineRadiusDp.firstCached() * density).coerceAtLeast(8f)
-        val colorOpt = prefs2.drawerAppsOutlineColor.firstCached()
-        val outlineColor = OutlineStyleRenderer.resolveOutlineColor(context, colorOpt)
-        val scrollY = view.scrollY
-        val sideInset = (8f * density) + strokeWidthPx
-        val topInset = scrollY + view.paddingTop.toFloat() + strokeWidthPx
-        val bottomInset = scrollY + view.height.toFloat() - maxOf(view.paddingBottom.toFloat(), 8f * density) - strokeWidthPx
-        if (bottomInset <= topInset + cornerRadiusPx) return
-        val rect = android.graphics.RectF(
-            sideInset,
-            topInset,
-            view.width.toFloat() - sideInset,
-            bottomInset,
-        )
-        OutlineStyleRenderer.drawOutline(
-            canvas = canvas,
-            bounds = rect,
-            cornerRadiusPx = cornerRadiusPx,
-            style = outlineStyle,
-            strokeWidthDp = strokeWidthDp,
-            color = outlineColor,
-            density = density,
-            alphaMultiplier = 0.96f,
-        )
+        iconView.background = baseDrawable
     }
 
     private fun buildPodDrawable(

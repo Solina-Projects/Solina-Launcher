@@ -51,7 +51,7 @@ import com.android.launcher3.R;
 import com.android.launcher3.celllayout.DelegatedCellDrawing;
 import com.android.launcher3.graphics.PathWrapper;
 import com.android.launcher3.graphics.ShapeDelegate;
-import com.android.launcher3.graphics.ThemeManager;
+import com.android.launcher3.model.data.FolderInfo;
 import com.android.launcher3.util.Themes;
 import com.android.launcher3.views.ActivityContext;
 import app.lawnchair.preferences2.PreferenceCacheExtensionsKt;
@@ -59,7 +59,10 @@ import app.lawnchair.preferences2.PreferenceCacheExtensionsKt;
 import app.lawnchair.preferences2.PreferenceManager2;
 import app.lawnchair.theme.color.ColorOption;
 import app.lawnchair.theme.color.tokens.ColorTokens;
-import app.lawnchair.util.LawnchairUtilsKt;
+import app.lawnchair.glass.LiquidGlassDrawable;
+import app.lawnchair.glass.LiquidGlassStyleHelper;
+import app.lawnchair.preferences.PreferenceManager;
+import app.lawnchair.util.FolderStyleResolver;
 
 /**
  * This object represents a FolderIcon preview background. It stores drawing /
@@ -98,11 +101,26 @@ public class PreviewBackground extends DelegatedCellDrawing {
     private int mShadowAlpha = 255;
     private View mInvalidateDelegate;
 
+    private float mRectCornerPx;
     int previewSize;
+    // Large folders: preview background can span multiple cells, so width/height are
+    // tracked separately. For a regular 1x1 folder both equal previewSize.
+    int previewWidth;
+    int previewHeight;
     int basePreviewOffsetX;
     int basePreviewOffsetY;
 
     private CellLayout mDrawingDelegate;
+
+    // Glass folder frame (POCO borrow): liquid-glass ring around the closed-folder
+    // preview. Cached drawable rebuilt in setup(); null while the feature is off,
+    // in which case drawing is exactly the historical path.
+    private LiquidGlassDrawable mGlassFrameDrawable;
+    // Per-folder color/shape (POCO borrow): null for temporary previews (folder
+    // creation, leave-behind), which always use the global style.
+    private FolderInfo mFolderInfo;
+    private float mGlassFrameWidthPx;
+    private final Rect mGlassFrameBounds = new Rect();
 
     // When the PreviewBackground is drawn under an icon (for creating a folder) the
     // border
@@ -185,7 +203,20 @@ public class PreviewBackground extends DelegatedCellDrawing {
 
     public void setup(Context context, ActivityContext activity, View invalidateDelegate,
             int availableSpaceX, int topPadding) {
+        setup(context, activity, invalidateDelegate, availableSpaceX, 0, topPadding, 1, 1);
+    }
+
+    /**
+     * Span-aware setup for large folders. With span 1x1 this is exactly the historical
+     * behaviour; with a larger span the background fills the spanned cells (minus the
+     * same per-cell inset a 1x1 folder has), leaving {@code availableSpaceY} for the
+     * preview area above the label.
+     */
+    public void setup(Context context, ActivityContext activity, View invalidateDelegate,
+            int availableSpaceX, int availableSpaceY, int topPadding, int spanX, int spanY) {
         mInvalidateDelegate = invalidateDelegate;
+        mFolderInfo = invalidateDelegate instanceof FolderIcon
+                ? ((FolderIcon) invalidateDelegate).mInfo : null;
 
         PreferenceManager2 preferenceManager2 = PreferenceManager2.INSTANCE.get(context);
 
@@ -193,7 +224,7 @@ public class PreviewBackground extends DelegatedCellDrawing {
         ColorOption dotColorOption = PreferenceCacheExtensionsKt.firstCached(preferenceManager2.getNotificationDotColor());
         mDotColor = dotColorOption.getColorPreferenceEntry().getLightColor().invoke(context);
         mStrokeColor = ColorTokens.FolderIconBorderColor.resolveColor(context);
-        mBgColor = LawnchairUtilsKt.resolveFolderPreviewColor(context);
+        mBgColor = FolderStyleResolver.resolvePreviewColor(context, mFolderInfo);
         ta.recycle();
 
         DeviceProfile grid = activity.getDeviceProfile();
@@ -201,10 +232,29 @@ public class PreviewBackground extends DelegatedCellDrawing {
         if (invalidateDelegate instanceof FolderIcon && ((FolderIcon) invalidateDelegate).isInAppDrawer()) {
             int allAppsIconSize = grid.getAllAppsProfile().getIconSizePx();
             previewSize = Math.round(allAppsIconSize * ICON_VISIBLE_AREA_FACTOR);
+            previewWidth = previewSize;
+            previewHeight = previewSize;
             basePreviewOffsetX = (availableSpaceX - previewSize) / 2;
             basePreviewOffsetY = topPadding + (allAppsIconSize - previewSize) / 2;
+        } else if (spanX > 1 || spanY > 1) {
+            // Large folder: keep the same inset a 1x1 folder has inside its cell, on
+            // every side of the spanned area.
+            int cellWidth = availableSpaceX / Math.max(1, spanX);
+            int insetX = Math.max(0, (cellWidth - grid.folderIconSizePx) / 2);
+            previewWidth = Math.max(grid.folderIconSizePx, availableSpaceX - 2 * insetX);
+            basePreviewOffsetX = (availableSpaceX - previewWidth) / 2;
+
+            int previewAreaY = availableSpaceY > 0 ? availableSpaceY : previewWidth;
+            int cellHeight = previewAreaY / Math.max(1, spanY);
+            int insetY = Math.max(0, (cellHeight - grid.folderIconSizePx) / 2);
+            previewHeight = Math.max(grid.folderIconSizePx, previewAreaY - 2 * insetY);
+            basePreviewOffsetY = topPadding + (previewAreaY - previewHeight) / 2;
+
+            previewSize = previewWidth;
         } else {
             previewSize = grid.folderIconSizePx;
+            previewWidth = previewSize;
+            previewHeight = previewSize;
 
             basePreviewOffsetX = (availableSpaceX - previewSize) / 2;
             basePreviewOffsetY = topPadding + grid.folderIconOffsetYPx;
@@ -212,6 +262,8 @@ public class PreviewBackground extends DelegatedCellDrawing {
 
         // Stroke width is 1dp
         mStrokeWidth = context.getResources().getDisplayMetrics().density;
+
+        rebuildGlassFrame(context);
 
         if (DRAW_SHADOW) {
             float radius = getScaledRadius();
@@ -226,16 +278,71 @@ public class PreviewBackground extends DelegatedCellDrawing {
         invalidate();
     }
 
+    /**
+     * Glass frame: read prefs and cache the drawable (frosted alpha, no real blur,
+     * same as the open-folder liquid glass). Corner radius is set per draw because
+     * the accept/hover scale animation changes the preview size. The frame shows
+     * when enabled globally or for this folder alone (itemStyle glass bit); theme,
+     * width and opacity always come from the global glass-frame prefs.
+     */
+    private void rebuildGlassFrame(Context context) {
+        PreferenceManager glassPrefs = PreferenceManager.getInstance(context);
+        mRectCornerPx = glassPrefs.getFolderCornerRadiusDp().get()
+                * context.getResources().getDisplayMetrics().density;
+        if (glassPrefs.getFolderGlassFrameEnabled().get()
+                || FolderStyleResolver.hasGlassFrame(context, mFolderInfo)) {
+            float density = context.getResources().getDisplayMetrics().density;
+            mGlassFrameWidthPx = Math.max(1f,
+                    Math.min(8, Math.max(1, glassPrefs.getFolderGlassFrameWidthDp().get()))
+                            * density);
+            float opacity = Math.min(100,
+                    Math.max(20, glassPrefs.getFolderGlassFrameOpacity().get())) / 100f;
+            mGlassFrameDrawable = LiquidGlassStyleHelper.createDrawableWithTheme(
+                    context, getRadius(), mBgColor, opacity,
+                    glassPrefs.getFolderGlassFrameTheme().get());
+        } else {
+            mGlassFrameDrawable = null;
+            mGlassFrameWidthPx = 0f;
+        }
+    }
+
+    /**
+     * Re-resolves per-folder color/shape/glass after the user edits them from the
+     * long-press menu, without waiting for a size change to re-run setup().
+     */
+    public void applyFolderStyle(FolderInfo info) {
+        mFolderInfo = info;
+        mBgColor = FolderStyleResolver.resolvePreviewColor(mContext, mFolderInfo);
+        rebuildGlassFrame(mContext);
+        invalidate();
+    }
+
     void getBounds(Rect outBounds) {
         int top = basePreviewOffsetY;
         int left = basePreviewOffsetX;
-        int right = left + previewSize;
-        int bottom = top + previewSize;
+        int right = left + previewWidth;
+        int bottom = top + previewHeight;
         outBounds.set(left, top, right, bottom);
     }
 
     public int getRadius() {
-        return previewSize / 2;
+        return Math.min(previewWidth, previewHeight) / 2;
+    }
+
+    private float rectCorner() {
+        return Math.min(getScaledRadius(), mRectCornerPx * mScale);
+    }
+
+    boolean isRectangular() {
+        return previewWidth != previewHeight;
+    }
+
+    private float scaledWidth() {
+        return previewWidth * mScale;
+    }
+
+    private float scaledHeight() {
+        return previewHeight * mScale;
     }
 
     int getScaledRadius() {
@@ -243,10 +350,16 @@ public class PreviewBackground extends DelegatedCellDrawing {
     }
 
     int getOffsetX() {
+        if (isRectangular()) {
+            return Math.round(basePreviewOffsetX - (scaledWidth() - previewWidth) / 2f);
+        }
         return basePreviewOffsetX - (getScaledRadius() - getRadius());
     }
 
     int getOffsetY() {
+        if (isRectangular()) {
+            return Math.round(basePreviewOffsetY - (scaledHeight() - previewHeight) / 2f);
+        }
         return basePreviewOffsetY - (getScaledRadius() - getRadius());
     }
 
@@ -287,12 +400,49 @@ public class PreviewBackground extends DelegatedCellDrawing {
         mPaint.setStyle(Paint.Style.FILL);
         mPaint.setColor(getBgColor());
 
-        getShape().drawShape(canvas, getOffsetX(), getOffsetY(), getScaledRadius(), mPaint);
+        if (mGlassFrameDrawable != null) {
+            drawGlassFrame(canvas);
+        } else if (isRectangular()) {
+            float corner = rectCorner();
+            canvas.drawRoundRect(getOffsetX(), getOffsetY(),
+                    getOffsetX() + scaledWidth(), getOffsetY() + scaledHeight(),
+                    corner, corner, mPaint);
+        } else {
+            getShape().drawShape(canvas, getOffsetX(), getOffsetY(), getScaledRadius(), mPaint);
+        }
         drawShadow(canvas);
     }
 
+    /**
+     * Glass frame: liquid-glass surface over the whole preview bounds, then the
+     * normal folder fill inset by the frame width, leaving a glass ring visible
+     * around the mini icons. The frame stays inside the preview bounds so large
+     * folders never overlap neighbouring cells.
+     */
+    private void drawGlassFrame(Canvas canvas) {
+        float frame = Math.min(mGlassFrameWidthPx, getScaledRadius() * 0.45f);
+        float corner = isRectangular() ? rectCorner() : getScaledRadius();
+        mGlassFrameBounds.set(getOffsetX(), getOffsetY(),
+                getOffsetX() + Math.round(scaledWidth()),
+                getOffsetY() + Math.round(scaledHeight()));
+        mGlassFrameDrawable.setCornerRadius(corner);
+        mGlassFrameDrawable.setBounds(mGlassFrameBounds);
+        mGlassFrameDrawable.draw(canvas);
+
+        if (isRectangular()) {
+            float innerCorner = Math.max(0f, corner - frame);
+            canvas.drawRoundRect(getOffsetX() + frame, getOffsetY() + frame,
+                    getOffsetX() + scaledWidth() - frame,
+                    getOffsetY() + scaledHeight() - frame,
+                    innerCorner, innerCorner, mPaint);
+        } else {
+            getShape().drawShape(canvas, getOffsetX() + frame, getOffsetY() + frame,
+                    Math.max(1f, getScaledRadius() - frame), mPaint);
+        }
+    }
+
     private ShapeDelegate getShape() {
-        return ThemeManager.INSTANCE.get(mContext).getFolderShape();
+        return FolderStyleResolver.resolveShapeDelegate(mContext, mFolderInfo);
     }
 
     public void drawShadow(Canvas canvas) {
@@ -384,8 +534,15 @@ public class PreviewBackground extends DelegatedCellDrawing {
         mPaint.setStrokeWidth(mStrokeWidth);
 
         float inset = 1f;
-        getShape().drawShape(canvas,
-                getOffsetX() + inset, getOffsetY() + inset, getScaledRadius() - inset, mPaint);
+        if (isRectangular()) {
+            float corner = Math.max(0, rectCorner() - inset);
+            canvas.drawRoundRect(getOffsetX() + inset, getOffsetY() + inset,
+                    getOffsetX() + scaledWidth() - inset,
+                    getOffsetY() + scaledHeight() - inset, corner, corner, mPaint);
+        } else {
+            getShape().drawShape(canvas,
+                    getOffsetX() + inset, getOffsetY() + inset, getScaledRadius() - inset, mPaint);
+        }
     }
 
     /**
@@ -397,13 +554,30 @@ public class PreviewBackground extends DelegatedCellDrawing {
 
         mPaint.setStyle(Paint.Style.FILL);
         mPaint.setColor(color);
-        getShape().drawShape(canvas, getOffsetX(), getOffsetY(), getScaledRadius(), mPaint);
+        if (isRectangular()) {
+            float corner = rectCorner();
+            canvas.drawRoundRect(getOffsetX(), getOffsetY(),
+                    getOffsetX() + scaledWidth(), getOffsetY() + scaledHeight(),
+                    corner, corner, mPaint);
+        } else {
+            getShape().drawShape(canvas, getOffsetX(), getOffsetY(), getScaledRadius(), mPaint);
+        }
 
         mScale = originalScale;
     }
 
     public PathWrapper getClipPath() {
         mPath.reset();
+        if (isRectangular()) {
+            float corner = rectCorner();
+            mPath.getPath().addRoundRect(getOffsetX(), getOffsetY(),
+                    getOffsetX() + scaledWidth(), getOffsetY() + scaledHeight(),
+                    corner, corner, android.graphics.Path.Direction.CW);
+            mPath.setBounds(getOffsetX(), getOffsetY(),
+                    getOffsetX() + scaledWidth(), getOffsetY() + scaledHeight());
+            mPath.setCornerRadius(corner);
+            return mPath;
+        }
         float radius = getScaledRadius();
         if (!Flags.enableLauncherIconShapes()) {
             radius = radius * ICON_OVERLAP_FACTOR;

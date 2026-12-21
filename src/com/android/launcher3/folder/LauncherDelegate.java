@@ -79,6 +79,12 @@ public class LauncherDelegate {
                         CellLayout cellLayout = mLauncher.getCellLayout(info.container,
                                 mLauncher.getCellPosMapper().mapModelToPresenter(info).screenId);
                         finalItem =  info.getContents().remove(0);
+                        // The final item takes the folder's cell as a regular 1x1 icon,
+                        // even if the folder was enlarged.
+                        finalItem.spanX = 1;
+                        finalItem.spanY = 1;
+                        info.spanX = 1;
+                        info.spanY = 1;
                         newIcon = mLauncher.getItemInflater().inflateItem(finalItem, cellLayout);
                         mLauncher.getModelWriter().addOrMoveItemInDatabase(finalItem,
                                 info.container, info.screenId, info.cellX, info.cellY);

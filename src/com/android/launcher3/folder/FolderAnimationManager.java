@@ -49,12 +49,11 @@ import com.android.launcher3.anim.PropertyResetListener;
 import com.android.launcher3.apppairs.AppPairIcon;
 import com.android.launcher3.celllayout.CellLayoutLayoutParams;
 import com.android.launcher3.graphics.ShapeDelegate;
-import com.android.launcher3.graphics.ThemeManager;
 import com.android.launcher3.views.BaseDragLayer;
 
 import java.util.List;
 
-import app.lawnchair.util.LawnchairUtilsKt;
+import app.lawnchair.util.FolderStyleResolver;
 
 /**
  * Manages the opening and closing animations for a {@link Folder}.
@@ -123,6 +122,11 @@ public class FolderAnimationManager implements FolderAnimationCreator {
                 R.interpolator.standard_accelerate_interpolator);
     }
 
+    /** Matches the preview paging to an expand-in-place rows cap; 0 = default. */
+    public void setMaxRowsOverride(int maxRows) {
+        mPreviewVerifier.setMaxRowsOverride(maxRows);
+    }
+
     /**
      * Returns the animator that changes the background color.
      */
@@ -148,7 +152,9 @@ public class FolderAnimationManager implements FolderAnimationCreator {
         float scaleRelativeToDragLayer = mFolder.mActivityContext.getDragLayer()
                 .getDescendantRectRelativeToSelf(mFolderIcon, folderIconPos);
         int scaledRadius = mPreviewBackground.getScaledRadius();
-        float initialSize = (scaledRadius * 2) * scaleRelativeToDragLayer;
+        // Large folders: preview background may span multiple cells.
+        float initialWidth = mPreviewBackground.previewWidth * scaleRelativeToDragLayer;
+        float initialHeight = mPreviewBackground.previewHeight * scaleRelativeToDragLayer;
 
         // Match size/scale of icons in the preview
         float previewScale = rule.scaleForItem(itemsInPreview.size(), 0);
@@ -172,7 +178,7 @@ public class FolderAnimationManager implements FolderAnimationCreator {
 
         int previewItemOffsetX = 0;
         if (Utilities.isRtl(mContext.getResources())) {
-            previewItemOffsetX = (int) (lp.width * initialScale - initialSize);
+            previewItemOffsetX = (int) (lp.width * initialScale - initialWidth);
         }
 
         final int paddingOffsetX = (int) (mContent.getPaddingLeft() * initialScale);
@@ -188,8 +194,8 @@ public class FolderAnimationManager implements FolderAnimationCreator {
         final float yDistance = initialY - lp.y;
 
         // Set up the Folder background (respects Lawnchair folder color pref).
-        int initialColor = LawnchairUtilsKt.resolveFolderPreviewColor(mContext);
-        int finalColor = LawnchairUtilsKt.resolveFolderBackgroundColor(mContext);
+        int initialColor = FolderStyleResolver.resolvePreviewColor(mContext, mFolder.mInfo);
+        int finalColor = FolderStyleResolver.resolveBackgroundColor(mContext, mFolder.mInfo);
 
         mFolderBackground.mutate();
         mFolderBackground.setColor(mIsOpening ? initialColor : finalColor);
@@ -198,8 +204,8 @@ public class FolderAnimationManager implements FolderAnimationCreator {
         int totalOffsetX = paddingOffsetX + previewItemOffsetX;
         Rect startRect = new Rect(totalOffsetX,
                 paddingOffsetY,
-                Math.round((totalOffsetX + initialSize)),
-                Math.round((paddingOffsetY + initialSize)));
+                Math.round((totalOffsetX + initialWidth)),
+                Math.round((paddingOffsetY + initialHeight)));
         Rect endRect = new Rect(0, 0, lp.width, lp.height);
         float finalRadius = mFolderBackground.getCornerRadius();
 
@@ -243,7 +249,8 @@ public class FolderAnimationManager implements FolderAnimationCreator {
         }
         play(a, getAnimator(mFolder.mFooter, ALPHA, 0, 1f), footerStartDelay, footerAlphaDuration);
 
-        ShapeDelegate shapeDelegate = ThemeManager.INSTANCE.get(mContext).getFolderShape();
+        ShapeDelegate shapeDelegate =
+                FolderStyleResolver.resolveShapeDelegate(mContext, mFolder.mInfo);
         // Create reveal animator for the folder background
         play(a, shapeDelegate.createRevealAnimator(
                 mFolder, startRect, endRect, finalRadius, !mIsOpening));

@@ -306,6 +306,20 @@ public class LauncherSettings {
          */
         public static final String APPWIDGET_SOURCE = "appWidgetSource";
 
+        /**
+         * Per-item custom color as ARGB; 0 means inherit the global folder color.
+         * Currently only used by folders (per-folder customization).
+         * <p>Type: INTEGER</p>
+         */
+        public static final String ITEM_COLOR = "itemColor";
+
+        /**
+         * Packed per-item style: bits 0-3 shape index (0 = inherit global shape),
+         * bit 4 glass frame, bit 5 expandable in place. 0 = inherit everything.
+         * <p>Type: INTEGER</p>
+         */
+        public static final String ITEM_STYLE = "itemStyle";
+
         public static void addTableToDb(SQLiteDatabase db, long myProfileId, boolean optional) {
             addTableToDb(db, myProfileId, optional, TABLE_NAME);
         }
@@ -339,6 +353,8 @@ public class LauncherSettings {
             columnsToTypes.put(RANK, "INTEGER NOT NULL DEFAULT 0");
             columnsToTypes.put(OPTIONS, "INTEGER NOT NULL DEFAULT 0");
             columnsToTypes.put(APPWIDGET_SOURCE, "INTEGER NOT NULL DEFAULT -1");
+            columnsToTypes.put(ITEM_COLOR, "INTEGER NOT NULL DEFAULT 0");
+            columnsToTypes.put(ITEM_STYLE, "INTEGER NOT NULL DEFAULT 0");
             return columnsToTypes;
         }
 

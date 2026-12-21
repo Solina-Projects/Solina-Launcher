@@ -90,6 +90,7 @@ import com.android.launcher3.DropTarget;
 import com.android.launcher3.ExtendedEditText;
 import com.android.launcher3.Flags;
 import com.android.launcher3.Launcher;
+import com.android.launcher3.LauncherSettings;
 import com.android.launcher3.OnAlarmListener;
 import com.android.launcher3.R;
 import com.android.launcher3.ShortcutAndWidgetContainer;
@@ -104,7 +105,6 @@ import com.android.launcher3.dragndrop.DragController.DragListener;
 import com.android.launcher3.dragndrop.DragOptions;
 import com.android.launcher3.graphics.PathWrapper;
 import com.android.launcher3.graphics.ShapeDelegate;
-import com.android.launcher3.graphics.ThemeManager;
 import com.android.launcher3.logger.LauncherAtom.FromState;
 import com.android.launcher3.logger.LauncherAtom.ToState;
 import com.android.launcher3.logging.StatsLogManager;
@@ -139,12 +139,14 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import com.patrykmichalik.opto.core.PreferenceExtensionsKt;
+import app.lawnchair.preferences.PreferenceManager;
 import app.lawnchair.preferences2.PreferenceManager2;
 import app.lawnchair.theme.color.ColorOption;
 import app.lawnchair.theme.color.tokens.ColorTokens;
 import app.lawnchair.theme.drawable.DrawableTokens;
 import app.lawnchair.util.EditTextExtensions;
 import app.lawnchair.util.FolderPopupStyleHelper;
+import app.lawnchair.util.FolderStyleResolver;
 import app.lawnchair.util.LawnchairUtilsKt;
 
 /**
@@ -270,6 +272,14 @@ public class Folder extends AbstractFloatingView implements ClipPathView, DragSo
 
     private boolean mItemAddedBackToSelfViaIcon = false;
     private boolean mIsEditingName = false;
+
+    // Expandable in place (POCO borrow): true only for the current open session
+    // when this desktop folder has the per-folder expand toggle on. The folder
+    // then grows from its icon over the live workspace (no scrim dim, workspace
+    // scale or wallpaper zoom), anchored at the icon and clamped to the
+    // workspace page area, with rows capped by the max-rows preference.
+    private boolean mExpandInPlace = false;
+    private int mExpandMaxRows = 0;
 
     // Outside-touch deferred close state. Close the folder on ACTION_UP of a
     // confirmed single-finger tap rather than on ACTION_DOWN, so multi-finger
@@ -684,6 +694,7 @@ public class Folder extends AbstractFloatingView implements ClipPathView, DragSo
 
     void bind(FolderInfo info) {
         mInfo = info;
+        applyFolderStyle();
         mFromTitle = info.title;
         mFromLabelState = info.getFromLabelState();
         updateItemLocationsInDatabaseBatch(true);
@@ -701,6 +712,22 @@ public class Folder extends AbstractFloatingView implements ClipPathView, DragSo
                 replaceFolderWithFinalItem();
             }
         });
+    }
+
+    /**
+     * Re-applies the open-folder background for this folder. mInfo is not set at
+     * inflate time, so this runs on bind and again on animateOpen to honour the
+     * per-folder color/glass override (0 = global style, as before).
+     */
+    void applyFolderStyle() {
+        if (mBackground == null) {
+            return;
+        }
+        mBackground.setColor(
+                FolderStyleResolver.resolveBackgroundColor(getContext(), mInfo));
+        mBackground.setAlpha(LawnchairUtilsKt.getFolderBackgroundAlpha(getContext()));
+        FolderPopupStyleHelper.applyOpenFolderBackground(getContext(), mBackground, mInfo);
+        invalidate();
     }
 
     public void reapplyItemInfo() {
@@ -823,6 +850,9 @@ public class Folder extends AbstractFloatingView implements ClipPathView, DragSo
         mEmptyCellRank = items.size();
         items.add(null);    // Add an empty spot at the end
 
+        // External drags always use the normal opening, so clear any rows cap
+        // left over from an expand-in-place session before paging math.
+        mContent.setMaxRowsOverride(0);
         animateOpen(items, mEmptyCellRank / mContent.itemsPerPage());
     }
 
@@ -846,6 +876,18 @@ public class Folder extends AbstractFloatingView implements ClipPathView, DragSo
         }
         Folder openFolder = getOpen(mActivityContext);
         closeOpenFolder(openFolder);
+
+        mExpandInPlace = shouldExpandInPlace();
+        // Cap rows by the preference and by the folder grid itself, so the
+        // expanded folder (footer included) always fits the workspace area.
+        mExpandMaxRows = mExpandInPlace
+                ? Math.min(
+                        Utilities.boundToRange(
+                                PreferenceManager.getInstance(getContext())
+                                        .getExpandableFolderMaxRows().get(), 2, 5),
+                        Math.max(2, mActivityContext.getDeviceProfile().numFolderRows))
+                : 0;
+        mContent.setMaxRowsOverride(mExpandMaxRows);
 
         mContent.bindItems(items);
         mContent.setCanAnnouncePageDescriptionForFolder(true);
@@ -882,6 +924,7 @@ public class Folder extends AbstractFloatingView implements ClipPathView, DragSo
         // dropping. One resulting issue is that replaceFolderWithFinalItem() can be called twice.
         mDeleteFolderOnDropCompleted = false;
 
+        applyFolderStyle();
         cancelRunningAnimations();
         Log.d("b/383526431", "animateOpen: content child count after cancelling"
                 + " animation: " + mContent.getTotalChildCount());
@@ -973,12 +1016,35 @@ public class Folder extends AbstractFloatingView implements ClipPathView, DragSo
         return true;
     }
 
+    /**
+     * Expand in place applies only to desktop folders with the per-folder
+     * toggle on while the global preference allows it. Hotseat and app-drawer
+     * folders, and folders opened by an external drag, keep the normal
+     * opening exactly as before.
+     */
+    private boolean shouldExpandInPlace() {
+        return mInfo != null
+                && mInfo.hasExpandableStyle()
+                && mInfo.container == LauncherSettings.Favorites.CONTAINER_DESKTOP
+                && !mIsExternalDrag
+                && PreferenceManager.getInstance(getContext())
+                        .getExpandableFolderEnabled().get();
+    }
+
     private FolderAnimationCreator getFolderAnimationManager() {
+        if (mExpandInPlace) {
+            // Classic morph from the icon rect to the content size: no scrim
+            // dim, workspace/hotseat scale or wallpaper zoom, so the home
+            // screen stays live around the expanded folder.
+            FolderAnimationManager manager = new FolderAnimationManager(this);
+            manager.setMaxRowsOverride(mExpandMaxRows);
+            return manager;
+        }
         boolean shouldUseSpringMotion = Flags.enableLauncherIconShapes()
                 && Flags.enableExpressiveFolderExpansion();
         if (shouldUseSpringMotion) {
-            ShapeDelegate shapeDelegate =
-                    ThemeManager.INSTANCE.get(mActivityContext.asContext()).getFolderShape();
+            ShapeDelegate shapeDelegate = FolderStyleResolver.resolveShapeDelegate(
+                    mActivityContext.asContext(), mInfo);
             return new FolderAnimationSpringBuilderManager(
                     this, shapeDelegate, mLauncherDelegate
             );
@@ -1099,6 +1165,9 @@ public class Folder extends AbstractFloatingView implements ClipPathView, DragSo
 
     private void closeComplete(boolean wasAnimated) {
         mIsOpen = false;
+        mExpandInPlace = false;
+        mExpandMaxRows = 0;
+        mContent.setMaxRowsOverride(0);
 
         // TODO: Clear all active animations.
         BaseDragLayer parent = (BaseDragLayer) getParent();
@@ -1152,7 +1221,10 @@ public class Folder extends AbstractFloatingView implements ClipPathView, DragSo
     public boolean acceptDrop(DragObject d) {
         // LC: App drawer folders are not backed by the launcher model, so dropping
         // into them would write through ModelWriter and crash (#7127).
-        return !isInAppDrawer() && willAcceptItemType(d.dragInfo.itemType);
+        // Large items (large folders / super icons) reorder instead of being
+        // absorbed, mirroring the workspace drop guards.
+        return !isInAppDrawer() && willAcceptItemType(d.dragInfo.itemType)
+                && d.dragInfo.spanX <= 1 && d.dragInfo.spanY <= 1;
     }
 
     public void onDragEnter(DragObject d) {
@@ -1403,10 +1475,22 @@ public class Folder extends AbstractFloatingView implements ClipPathView, DragSo
         sTempRect.set(mActivityContext.getFolderBoundingBox());
         int left = Utilities.boundToRange(centeredLeft, sTempRect.left, sTempRect.right - width);
         int top = Utilities.boundToRange(centeredTop, sTempRect.top, sTempRect.bottom - height);
-        int[] inOutPosition = new int[]{left, top};
-        mActivityContext.updateOpenFolderPosition(inOutPosition, sTempRect, width, height);
-        left = inOutPosition[0];
-        top = inOutPosition[1];
+        if (mExpandInPlace) {
+            // Stay anchored at the icon, clamped to the workspace page area
+            // only; skip the normal opening's recentering toward the screen
+            // centre. A folder larger than the page area is centred on it.
+            if (width >= sTempRect.width()) {
+                left = sTempRect.left + (sTempRect.width() - width) / 2;
+            }
+            if (height >= sTempRect.height()) {
+                top = sTempRect.top + (sTempRect.height() - height) / 2;
+            }
+        } else {
+            int[] inOutPosition = new int[]{left, top};
+            mActivityContext.updateOpenFolderPosition(inOutPosition, sTempRect, width, height);
+            left = inOutPosition[0];
+            top = inOutPosition[1];
+        }
 
         int folderPivotX = width / 2 + (centeredLeft - left);
         int folderPivotY = height / 2 + (centeredTop - top);
@@ -1692,15 +1776,27 @@ public class Folder extends AbstractFloatingView implements ClipPathView, DragSo
         }
 
         rank = Utilities.boundToRange(rank, 0, mInfo.getContents().size());
+        // In-folder items are always 1x1: a super icon grouped/added into a folder
+        // loses its span (persisted below, not just in memory).
+        boolean wasLarge = item.spanX > 1 || item.spanY > 1;
+        item.spanX = 1;
+        item.spanY = 1;
         mInfo.getContents().add(rank, item);
 
         if (!mSuppressContentUpdate) {
             FolderGridOrganizer verifier = createFolderGridOrganizer(
                     mActivityContext.getDeviceProfile()).setFolderInfo(mInfo);
             verifier.updateRankAndPos(item, rank);
-            mActivityContext.getModelWriter().addOrMoveItemInDatabase(item, mInfo.id, 0,
-                    item.cellX,
-                    item.cellY);
+            if (wasLarge && item.id != ItemInfo.NO_ID) {
+                // addOrMoveItemInDatabase does not write the span; persist the 1x1
+                // clamp explicitly so the size does not resurrect on reload/drag-out.
+                mActivityContext.getModelWriter().modifyItemInDatabase(item, mInfo.id, 0,
+                        item.cellX, item.cellY, 1, 1);
+            } else {
+                mActivityContext.getModelWriter().addOrMoveItemInDatabase(item, mInfo.id, 0,
+                        item.cellX,
+                        item.cellY);
+            }
             updateItemLocationsInDatabaseBatch(false);
 
             if (mContent.areViewsBound()) {
@@ -2030,7 +2126,8 @@ public class Folder extends AbstractFloatingView implements ClipPathView, DragSo
             int count = canvas.save();
             canvas.clipPath(mClipPath.getPath());
             mBackground.draw(canvas);
-            FolderPopupStyleHelper.drawOpenFolderOverlay(getContext(), canvas, mBackground.getBounds());
+            FolderPopupStyleHelper.drawOpenFolderOverlay(getContext(), canvas,
+                    mBackground.getBounds(), mInfo);
             if (!mIsAnimatingClosed) {
                 // If animating open, clip the content to the clip path to keep in bounds.
                 super.dispatchDraw(canvas);
@@ -2042,7 +2139,8 @@ public class Folder extends AbstractFloatingView implements ClipPathView, DragSo
             }
         } else {
             mBackground.draw(canvas);
-            FolderPopupStyleHelper.drawOpenFolderOverlay(getContext(), canvas, mBackground.getBounds());
+            FolderPopupStyleHelper.drawOpenFolderOverlay(getContext(), canvas,
+                    mBackground.getBounds(), mInfo);
             super.dispatchDraw(canvas);
         }
     }

@@ -143,6 +143,7 @@ public class CellLayout extends ViewGroup {
     private static final int[] BACKGROUND_STATE_ACTIVE = new int[] { android.R.attr.state_active };
     private static final int[] BACKGROUND_STATE_DEFAULT = EMPTY_STATE_SET;
     protected final Drawable mBackground;
+    private Drawable mEditGlass;
 
     // These values allow a fixed measurement to be set on the CellLayout.
     private int mFixedWidth = -1;
@@ -543,7 +544,19 @@ public class CellLayout extends ViewGroup {
         // a drag). However, we also drag the mini hover background *over* one of those two
         // backgrounds
         if (mBackground.getAlpha() > 0) {
-            mBackground.draw(canvas);
+            if (mContainerType == WORKSPACE && mActivity instanceof Launcher launcher
+                    && launcher.isInState(LauncherState.EDIT_MODE)) {
+                if (mEditGlass == null) {
+                    mEditGlass = app.lawnchair.glass.LiquidGlassStyleHelper.createDrawableWithTheme(
+                            getContext(), 26f * getResources().getDisplayMetrics().density,
+                            0xFFE6FAFF, .86f, "auto");
+                }
+                mEditGlass.setAlpha(mBackground.getAlpha());
+                mEditGlass.setBounds(0, 0, getWidth(), getHeight());
+                mEditGlass.draw(canvas);
+            } else {
+                mBackground.draw(canvas);
+            }
         }
 
         if (DEBUG_VISUALIZE_OCCUPIED) {
@@ -699,13 +712,22 @@ public class CellLayout extends ViewGroup {
                 mVisualizeGridRect.set(mTempOnDrawCellToRect);
                 mVisualizeGridRect.inset(paddingX, paddingY);
 
-                mVisualizeGridPaint.setAlpha(255);
-                mVisualizeGridPaint.setStyle(Paint.Style.STROKE);
-                mVisualizeGridPaint.setColor(Color.argb((int) (alpha),
-                        Color.red(mGridColor), Color.green(mGridColor), Color.blue(mGridColor)));
-
                 canvas.save();
                 canvas.translate(getMarginForGivenCellParams(params), 0);
+                float density = getResources().getDisplayMetrics().density;
+                mVisualizeGridPaint.setAntiAlias(true);
+                mVisualizeGridPaint.setStyle(Paint.Style.FILL);
+                mVisualizeGridPaint.setColor(mDragOutlinePaint.getColor());
+                mVisualizeGridPaint.setAlpha((int) (alpha * 0.38f));
+                canvas.drawRoundRect(mVisualizeGridRect, mGridVisualizationRoundingRadius,
+                        mGridVisualizationRoundingRadius, mVisualizeGridPaint);
+                mVisualizeGridPaint.setStyle(Paint.Style.STROKE);
+                mVisualizeGridPaint.setStrokeWidth(3 * density);
+                mVisualizeGridPaint.setColor(Color.argb((int) (alpha * .55f), 0, 0, 0));
+                canvas.drawRoundRect(mVisualizeGridRect, mGridVisualizationRoundingRadius,
+                        mGridVisualizationRoundingRadius, mVisualizeGridPaint);
+                mVisualizeGridPaint.setStrokeWidth(1.7f * density);
+                mVisualizeGridPaint.setColor(Color.argb((int) alpha, 255, 255, 255));
                 canvas.drawRoundRect(mVisualizeGridRect, mGridVisualizationRoundingRadius,
                         mGridVisualizationRoundingRadius, mVisualizeGridPaint);
                 canvas.restore();
@@ -828,6 +850,9 @@ public class CellLayout extends ViewGroup {
                     ? PreferenceCacheExtensionsKt.firstCached(pref.getEnableLabelInDock())
                     : true;
             bubbleChild.setTextVisibility(enableLabel);
+            // Super icons (POCO borrow): enlarge desktop spans, clear when the item
+            // lands in the hotseat. Runs before the hotseat sizing below.
+            bubbleChild.applySuperIconSizing();
             if (mContainerType == HOTSEAT) {
                 bubbleChild.setLabelVerticalOffsetDp(PreferenceCacheExtensionsKt.firstCached(
                         pref.getHotseatIconLabelVerticalOffset(), pref));
@@ -1630,6 +1655,67 @@ public class CellLayout extends ViewGroup {
         }
     }
 
+    public void cancelFolderPreview() {
+        revertTempState();
+        setUseTempCoords(false);
+        mShortcutsAndWidgets.requestLayout();
+    }
+
+    /** Preview and release use the same positions, always based on committed coordinates. */
+    public boolean layoutFolder(View folder, int width, int height, boolean commit) {
+        int count = mShortcutsAndWidgets.getChildCount();
+        int index = mShortcutsAndWidgets.indexOfChild(folder);
+        if (index < 0 || mContainerType != WORKSPACE) return false;
+        FolderReflow.Block[] source = new FolderReflow.Block[count];
+        for (int i = 0; i < count; i++) {
+            View v = mShortcutsAndWidgets.getChildAt(i);
+            CellLayoutLayoutParams lp = (CellLayoutLayoutParams) v.getLayoutParams();
+            boolean movable = lp.canReorder && v.getTag() instanceof ItemInfo item
+                    && item.id != ItemInfo.NO_ID && item.container == Favorites.CONTAINER_DESKTOP
+                    && (v instanceof BubbleTextView || v instanceof com.android.launcher3.folder.FolderIcon);
+            source[i] = new FolderReflow.Block(lp.getCellX(), lp.getCellY(),
+                    lp.cellHSpan, lp.cellVSpan, movable);
+        }
+        FolderReflow.Block[] plan = FolderReflow.plan(mCountX, mCountY, source, index,
+                width, height, mShortcutsAndWidgets.invertLayoutHorizontally());
+        if (plan == null) {
+            cancelFolderPreview();
+            return false;
+        }
+        if (!isItemPlacementDirty()) {
+            for (int i = 0; i < count; i++) {
+                CellLayoutLayoutParams lp = (CellLayoutLayoutParams)
+                        mShortcutsAndWidgets.getChildAt(i).getLayoutParams();
+                lp.setTmpCellX(lp.getCellX());
+                lp.setTmpCellY(lp.getCellY());
+            }
+        }
+        setUseTempCoords(true);
+        setItemPlacementDirty(true);
+        mTmpOccupied.clear();
+        for (int i = 0; i < count; i++) {
+            View v = mShortcutsAndWidgets.getChildAt(i);
+            FolderReflow.Block b = plan[i];
+            CellLayoutLayoutParams lp = (CellLayoutLayoutParams) v.getLayoutParams();
+            if (i != index && (lp.getTmpCellX() != b.x || lp.getTmpCellY() != b.y)) {
+                animateChildToPosition(v, b.x, b.y, REORDER_ANIMATION_DURATION, 0, false, false);
+            }
+            lp.setTmpCellX(i == index && !commit ? source[i].x : b.x);
+            lp.setTmpCellY(i == index && !commit ? source[i].y : b.y);
+            mTmpOccupied.markCells(b.x, b.y, b.w, b.h, true);
+        }
+        if (commit) {
+            CellLayoutLayoutParams lp = (CellLayoutLayoutParams) folder.getLayoutParams();
+            lp.cellHSpan = width;
+            lp.cellVSpan = height;
+            commitTempPlacement(null);
+            setUseTempCoords(false);
+            setItemPlacementDirty(false);
+        }
+        mShortcutsAndWidgets.requestLayout();
+        return true;
+    }
+
     boolean createAreaForResize(int cellX, int cellY, int spanX, int spanY,
                                 View dragView, int[] direction, boolean commit) {
         int[] pixelXY = new int[2];
@@ -1659,6 +1745,78 @@ public class CellLayout extends ViewGroup {
             mShortcutsAndWidgets.requestLayout();
         }
         return swapSolution.isSolution;
+    }
+
+    /**
+     * Resizes an item already placed in this layout to the given span, reordering
+     * neighbours out of the way (used by large folders). Tries the current anchor and
+     * anchors that preserve the right/bottom edge, each with several reorder
+     * directions. On success the new placement (including displaced neighbours) is
+     * committed to the database; on failure nothing is changed.
+     *
+     * @return true if the resize was applied
+     */
+    public boolean resizeItemInPlace(View view, int spanX, int spanY) {
+        if (spanX < 1 || spanY < 1 || spanX > mCountX || spanY > mCountY) {
+            return false;
+        }
+        CellLayoutLayoutParams lp = (CellLayoutLayoutParams) view.getLayoutParams();
+        int oldCellX = lp.getCellX();
+        int oldCellY = lp.getCellY();
+        int oldSpanX = lp.cellHSpan;
+        int oldSpanY = lp.cellVSpan;
+        if (oldSpanX == spanX && oldSpanY == spanY) {
+            return true;
+        }
+
+        int[][] anchors = {
+                {oldCellX, oldCellY},
+                {oldCellX + oldSpanX - spanX, oldCellY},
+                {oldCellX, oldCellY + oldSpanY - spanY},
+                {oldCellX + oldSpanX - spanX, oldCellY + oldSpanY - spanY},
+        };
+        int[][] directions = {
+                {1, 1}, {-1, 1}, {1, -1}, {-1, -1},
+                {1, 0}, {0, 1}, {-1, 0}, {0, -1}, {0, 0},
+        };
+
+        for (int[] anchor : anchors) {
+            int cellX = Math.max(0, Math.min(anchor[0], mCountX - spanX));
+            int cellY = Math.max(0, Math.min(anchor[1], mCountY - spanY));
+            for (int[] direction : directions) {
+                if (!createAreaForResize(cellX, cellY, spanX, spanY, view, direction,
+                        false /* commit */)) {
+                    continue;
+                }
+                // Solution found and copied to temp state for the neighbours; now place
+                // the resized item itself and commit everything, mirroring the commit
+                // branch of createAreaForResize.
+                lp.setTmpCellX(cellX);
+                lp.setTmpCellY(cellY);
+                lp.cellHSpan = spanX;
+                lp.cellVSpan = spanY;
+                mTmpOccupied.markCells(cellX, cellY, spanX, spanY, true);
+                commitTempPlacement(null);
+                completeAndClearReorderPreviewAnimations();
+                setItemPlacementDirty(false);
+                setUseTempCoords(false);
+                mShortcutsAndWidgets.requestLayout();
+                return true;
+            }
+        }
+
+        // No solution: restore temp state so nothing is left half-moved.
+        revertTempState();
+        int childCount = mShortcutsAndWidgets.getChildCount();
+        for (int i = 0; i < childCount; i++) {
+            CellLayoutLayoutParams childLp =
+                    (CellLayoutLayoutParams) mShortcutsAndWidgets.getChildAt(i).getLayoutParams();
+            childLp.setTmpCellX(childLp.getCellX());
+            childLp.setTmpCellY(childLp.getCellY());
+        }
+        setUseTempCoords(false);
+        mShortcutsAndWidgets.requestLayout();
+        return false;
     }
 
     public ReorderAlgorithm createReorderAlgorithm() {

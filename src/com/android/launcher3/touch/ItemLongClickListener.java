@@ -75,6 +75,12 @@ public class ItemLongClickListener {
         }
         if (!(v.getTag() instanceof ItemInfo)) return false;
 
+        // Let desktop selection own holds before starting the normal launcher drag.
+        if (launcher.getMultiSelectController() != null
+                && launcher.getMultiSelectController().handleItemLongClick(v)) {
+            return true;
+        }
+
         launcher.setWaitingForResult(null);
         beginDrag(v, launcher, (ItemInfo) v.getTag(), new DragOptions());
         return true;

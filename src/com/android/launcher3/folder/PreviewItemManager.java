@@ -20,7 +20,6 @@ import static com.android.launcher3.BubbleTextView.DISPLAY_FOLDER;
 import static com.android.launcher3.LauncherSettings.Favorites.DESKTOP_ICON_FLAG;
 import static com.android.launcher3.folder.ClippedFolderIconLayoutRule.ENTER_INDEX;
 import static com.android.launcher3.folder.ClippedFolderIconLayoutRule.EXIT_INDEX;
-import static com.android.launcher3.folder.ClippedFolderIconLayoutRule.MAX_NUM_ITEMS_IN_PREVIEW;
 import static com.android.launcher3.folder.FolderIcon.DROP_IN_ANIMATION_DURATION;
 import static com.android.launcher3.graphics.PreloadIconDrawable.newPendingIcon;
 import static com.android.launcher3.icons.BitmapInfo.FLAG_THEMED;
@@ -74,6 +73,9 @@ public class PreviewItemManager {
     // as member variables for shared usage and to avoid computation on each frame
     private float mIntrinsicIconSize = -1;
     private int mTotalWidth = -1;
+    private int mTotalHeight = -1;
+    private int mPrevSpanX = -1;
+    private int mPrevSpanY = -1;
     private int mPrevTopPadding = -1;
     private Drawable mReferenceDrawable = null;
 
@@ -124,21 +126,43 @@ public class PreviewItemManager {
     }
 
     private void computePreviewDrawingParams(int drawableSize, int totalSize) {
-        if (mIntrinsicIconSize != drawableSize || mTotalWidth != totalSize ||
-                mPrevTopPadding != mIcon.getPaddingTop()) {
+        int totalWidth = mIcon.getMeasuredWidth() > 0 ? mIcon.getMeasuredWidth() : totalSize;
+        int totalHeight = mIcon.getMeasuredHeight() > 0 ? mIcon.getMeasuredHeight() : totalWidth;
+        int spanX = mIcon.getFolderSpanX();
+        int spanY = mIcon.getFolderSpanY();
+        if (mIntrinsicIconSize != drawableSize || mTotalWidth != totalWidth
+                || mTotalHeight != totalHeight || mPrevSpanX != spanX || mPrevSpanY != spanY
+                || mPrevTopPadding != mIcon.getPaddingTop()) {
             mIntrinsicIconSize = drawableSize;
-            mTotalWidth = totalSize;
+            mTotalWidth = totalWidth;
+            mTotalHeight = totalHeight;
+            mPrevSpanX = spanX;
+            mPrevSpanY = spanY;
             mPrevTopPadding = mIcon.getPaddingTop();
 
+            int previewAreaY = Math.max(0, mTotalHeight - mIcon.getLabelReservePx());
             mIcon.mBackground.setup(mIcon.getContext(), mIcon.mActivity, mIcon, mTotalWidth,
-                    mIcon.getPaddingTop());
+                    previewAreaY, mIcon.getPaddingTop(), spanX, spanY);
             mIcon.mPreviewLayoutRule.init(
-                    mIcon.mBackground.previewSize, mIntrinsicIconSize,
+                    mIcon.mBackground.previewWidth, mIcon.mBackground.previewHeight,
+                    mIntrinsicIconSize,
                     Utilities.isRtl(mIcon.getResources()),
-                    mIcon.mActivity.getDeviceProfile().numFolderColumns
+                    mIcon.mActivity.getDeviceProfile().numFolderColumns,
+                    spanX, spanY, getMiniIconFillFactor()
             );
             updatePreviewItems(false);
         }
+    }
+
+    private float getMiniIconFillFactor() {
+        String size = PreferenceManager.getInstance(mContext)
+                .getLargeFolderPreviewIconSize().get();
+        if ("compact".equals(size)) {
+            return 0.78f;
+        } else if ("roomy".equals(size)) {
+            return 0.98f;
+        }
+        return 0.9f;
     }
 
     PreviewItemDrawingParams computePreviewItemDrawingParams(int index, int curNumItems,
@@ -156,9 +180,10 @@ public class PreviewItemManager {
         float iconSize = mIcon.mActivity.getDeviceProfile().iconSizePx;
 
         final float scale = iconSize / mReferenceDrawable.getIntrinsicWidth();
-        final float trans = (mIcon.mBackground.previewSize - iconSize) / 2;
+        final float transX = (mIcon.mBackground.previewWidth - iconSize) / 2f;
+        final float transY = (mIcon.mBackground.previewHeight - iconSize) / 2f;
 
-        params.update(trans, trans, scale);
+        params.update(transX, transY, scale);
         return params;
     }
 
@@ -225,7 +250,7 @@ public class PreviewItemManager {
         // enter/exit
         // animation purposes and they were added to the front of the list.
         // To index the params properly, we need to skip these params.
-        index = index + Math.max(mFirstPageParams.size() - MAX_NUM_ITEMS_IN_PREVIEW, 0);
+        index = index + Math.max(mFirstPageParams.size() - mIcon.getMaxPreviewItems(), 0);
 
         PreviewItemDrawingParams params = index < mFirstPageParams.size() ? mFirstPageParams.get(index) : null;
         if (params != null) {
@@ -244,7 +269,7 @@ public class PreviewItemManager {
             params.add(new PreviewItemDrawingParams(0, 0, 0));
         }
 
-        int numItemsInFirstPagePreview = page == 0 ? items.size() : MAX_NUM_ITEMS_IN_PREVIEW;
+        int numItemsInFirstPagePreview = page == 0 ? items.size() : mIcon.getMaxPreviewItems();
         for (int i = 0; i < params.size(); i++) {
             PreviewItemDrawingParams p = params.get(i);
             setDrawable(p, items.get(i));

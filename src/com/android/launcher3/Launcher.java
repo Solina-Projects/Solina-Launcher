@@ -370,6 +370,7 @@ public class Launcher extends StatefulActivity<LauncherState>
     // UI and state for the overview panel
     private View mOverviewPanel;
     private EditModePageStrip mEditModePageStrip;
+    private MultiSelectController mMultiSelectController;
 
     // Used to notify when an activity launch has been deferred because launcher is not yet resumed
     // TODO: See if we can remove this later
@@ -1336,6 +1337,18 @@ public class Launcher extends StatefulActivity<LauncherState>
                 }
             });
         }
+        // Multi-select in edit mode (POCO borrow): selection state follows edit mode.
+        mMultiSelectController = new MultiSelectController(this);
+        mStateManager.addStateListener(new StateManager.StateListener<LauncherState>() {
+            @Override
+            public void onStateTransitionStart(LauncherState toState) {
+                if (toState == EDIT_MODE) {
+                    mMultiSelectController.onEnterEditMode();
+                } else if (mStateManager.getCurrentStableState() == EDIT_MODE) {
+                    mMultiSelectController.onExitEditMode();
+                }
+            }
+        });
         mWorkspace.initParentViews(mDragLayer);
         mOverviewPanel = findViewById(R.id.overview_panel);
         mHotseat = findViewById(R.id.hotseat);
@@ -2351,6 +2364,9 @@ public class Launcher extends StatefulActivity<LauncherState>
      */
     public void finishBindingItems(IntSet pagesBoundFirst) {
         TestEventEmitter.sendEvent(TestEvent.WORKSPACE_FINISH_LOADING);
+        if (mMultiSelectController != null) {
+            mMultiSelectController.refreshBadges();
+        }
     }
 
     private boolean canAnimatePageChange() {
@@ -2919,6 +2935,11 @@ public class Launcher extends StatefulActivity<LauncherState>
 
     public Workspace<?> getWorkspace() {
         return mWorkspace;
+    }
+
+    @Nullable
+    public MultiSelectController getMultiSelectController() {
+        return mMultiSelectController;
     }
 
     public Hotseat getHotseat() {

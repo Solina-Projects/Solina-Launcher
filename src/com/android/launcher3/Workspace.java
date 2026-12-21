@@ -557,7 +557,8 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
         if (mAccessibilityDragListener != null) {
             mAccessibilityDragListener.onDragStart(dragObject, options);
         }
-        if (!mLauncher.isInState(EDIT_MODE)) {
+        mInlineDrag = options.homeIconDrag;
+        if (!options.homeIconDrag && !mLauncher.isInState(EDIT_MODE)) {
             mLauncher.getStateManager().goToState(SPRING_LOADED);
         }
         mStatsLogManager.logger().withItemInfo(dragObject.dragInfo)
@@ -575,13 +576,23 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
 
     @Override
     public void onDragEnd() {
+        setHomeDragEdge(0);
         if (ENFORCE_DRAG_EVENT_ORDER) {
             enforceDragParity("onDragEnd", 0, 0);
         }
 
         updateChildrenLayersEnabled();
         StateManager<LauncherState, Launcher> stateManager = mLauncher.getStateManager();
-        stateManager.addStateListener(new StateManager.StateListener<LauncherState>() {
+        if (mLauncher.isInState(NORMAL)) {
+            // Inline drags never transition out of NORMAL, so there is no state callback.
+            if (mInlineDrag && !mDeferRemoveExtraEmptyScreen) {
+                postDelayed(() -> {
+                    if (!mDragController.isDragging() && mLauncher.isInState(NORMAL)) {
+                        removeExtraEmptyScreen(true);
+                    }
+                }, 350);
+            }
+        } else stateManager.addStateListener(new StateManager.StateListener<LauncherState>() {
             @Override
             public void onStateTransitionComplete(LauncherState finalState) {
                 if (finalState == NORMAL) {
@@ -593,6 +604,7 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
             }
         });
 
+        mInlineDrag = false;
         if (mAccessibilityDragListener != null) {
             mAccessibilityDragListener.onDragEnd();
         }
@@ -1442,7 +1454,7 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
         updateChildrenLayersEnabled();
 
         if (mDragController.isDragging()) {
-            if (workspaceInModalState()) {
+            if (workspaceInModalState() || mInlineDrag) {
                 // If we are in springloaded mode, then force an event to check if the current touch
                 // is under a new page (to scroll to)
                 mDragController.forceTouchMove();
@@ -1969,6 +1981,59 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
         page.setAccessibilityDelegate(null);
     }
 
+    /** Give a moving finger a head start. A stationary hold or release reveals shortcuts. */
+    private DragOptions.PreDragCondition desktopIconHold(View icon, DragOptions options) {
+        Object original = icon.getTag();
+        int threshold = android.view.ViewConfiguration.get(getContext()).getScaledTouchSlop();
+        return new DragOptions.PreDragCondition() {
+            private boolean opened;
+            private com.android.launcher3.views.OptionsPopupView<Launcher> folderMenu;
+            private final Runnable reveal = () -> {
+                AbstractFloatingView top = AbstractFloatingView.getTopOpenView(mLauncher);
+                if (icon.isAttachedToWindow() && icon.hasWindowFocus() && icon.getTag() == original
+                        && mLauncher.isInState(NORMAL) && (top == null || top instanceof Folder)) {
+                    if (icon instanceof FolderIcon folder) {
+                        folderMenu = folder.showFolderOptions();
+                        opened = folderMenu != null;
+                    } else if (icon instanceof BubbleTextView app) {
+                        opened = com.android.launcher3.popup.PopupContainerWithArrow.showForIcon(app) != null;
+                    }
+                }
+            };
+            private final Runnable dwell = () -> {
+                if (mLauncher.isTouchInProgress() && mLauncher.getDragController().isDragging()) {
+                    reveal.run();
+                }
+            };
+
+            @Override
+            public boolean shouldStartDrag(double distance) {
+                return distance > threshold;
+            }
+
+            @Override
+            public void onPreDragStart(DropTarget.DragObject item) {
+                icon.setVisibility(INVISIBLE);
+                icon.postDelayed(dwell, 240);
+            }
+
+            @Override
+            public void onPreDragEnd(DropTarget.DragObject item, boolean started) {
+                icon.removeCallbacks(dwell);
+                if (started || !options.releasedBeforeDrag) {
+                    if (folderMenu != null) folderMenu.close(false);
+                }
+                if (started) return;
+                icon.setVisibility(VISIBLE);
+                if (!opened && options.releasedBeforeDrag) {
+                    icon.post(() -> {
+                        if (icon.isShown() && !mLauncher.getDragController().isDragging()) reveal.run();
+                    });
+                }
+            }
+        };
+    }
+
     public void startDrag(CellInfo cellInfo, DragOptions options) {
         View child = cellInfo.cell;
 
@@ -2066,17 +2131,29 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
             mDragSourceInternal = (ShortcutAndWidgetContainer) child.getParent();
         }
 
+        boolean lockHomeScreen = PreferenceCacheExtensionsKt.firstCached(mPreferenceManager2.getLockHomeScreen());
         if (child instanceof BubbleTextView) {
             BubbleTextView btv = (BubbleTextView) child;
             if (!dragOptions.isAccessibleDrag) {
-                dragOptions.preDragCondition = btv.startLongPressAction();
+                dragOptions.homeIconDrag = !lockHomeScreen && mLauncher.isInState(NORMAL)
+                        && (source == this || source instanceof Folder)
+                        && !dragOptions.isKeyboardDrag && dragOptions.simulatedDndStartPoint == null;
+                boolean deferMenu = dragOptions.homeIconDrag && btv.canShowLongPressPopup();
+                dragOptions.preDragCondition = deferMenu
+                        ? desktopIconHold(btv, dragOptions) : btv.startLongPressAction();
             }
             if (btv.isDisplaySearchResult()) {
                 dragOptions.preDragEndScale = (float) mAllAppsIconSize / btv.getIconSize();
             }
+        } else if (child instanceof FolderIcon) {
+            if (!lockHomeScreen && source == this && mLauncher.isInState(NORMAL)
+                    && !dragOptions.isAccessibleDrag && !dragOptions.isKeyboardDrag
+                    && dragOptions.simulatedDndStartPoint == null) {
+                dragOptions.homeIconDrag = true;
+                dragOptions.preDragCondition = desktopIconHold(child, dragOptions);
+            }
         }
 
-        boolean lockHomeScreen = PreferenceCacheExtensionsKt.firstCached(mPreferenceManager2.getLockHomeScreen());
         if (lockHomeScreen) {
             child.setVisibility(View.VISIBLE);
 
@@ -2230,8 +2307,20 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
             return false;
         }
 
+        // A large item (span > 1) dropped on an icon reorders instead of creating a
+        // folder, and a large target cannot become a folder member.
+        if (info.spanX > 1 || info.spanY > 1) {
+            return false;
+        }
+        if (!(dropOverView.getTag() instanceof ItemInfo dropOverInfo)) {
+            return false;
+        }
+        if (dropOverInfo.spanX > 1 || dropOverInfo.spanY > 1) {
+            return false;
+        }
+
         boolean aboveShortcut = Folder.willAccept(dropOverView.getTag())
-                && ((ItemInfo) dropOverView.getTag()).container != CONTAINER_HOTSEAT_PREDICTION;
+                && dropOverInfo.container != CONTAINER_HOTSEAT_PREDICTION;
         boolean willBecomeShortcut = FolderInfo.willAcceptItemType(info.itemType);
 
         return (aboveShortcut && willBecomeShortcut);
@@ -2254,6 +2343,10 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
             }
         }
 
+        if (dragInfo.spanX > 1 || dragInfo.spanY > 1) {
+            // Large items reorder instead of being absorbed into a folder.
+            return false;
+        }
         if (dropOverView instanceof FolderIcon) {
             FolderIcon fi = (FolderIcon) dropOverView;
             if (fi.acceptDrop(dragInfo)) {
@@ -2380,6 +2473,19 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
                         mDragInfo.screenId : getCellLayoutId(dropTargetLayout);
                 int spanX = mDragInfo != null ? mDragInfo.spanX : 1;
                 int spanY = mDragInfo != null ? mDragInfo.spanY : 1;
+                if (hasMovedIntoHotseat
+                        && !(d.dragInfo instanceof LauncherAppWidgetInfo)
+                        && (spanX > 1 || spanY > 1)) {
+                    // Large folders/shortcuts are clamped to 1x1 in the hotseat.
+                    spanX = 1;
+                    spanY = 1;
+                    d.dragInfo.spanX = 1;
+                    d.dragInfo.spanY = 1;
+                    if (mDragInfo != null) {
+                        mDragInfo.spanX = 1;
+                        mDragInfo.spanY = 1;
+                    }
+                }
                 // First we find the cell nearest to point at which the item is
                 // dropped, without any consideration to whether there is an item there.
 
@@ -2669,6 +2775,7 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
 
     @Override
     public void onDragExit(DragObject d) {
+        setHomeDragEdge(0);
         if (ENFORCE_DRAG_EVENT_ORDER) {
             enforceDragParity("onDragExit", -1, 0);
         }
@@ -2844,6 +2951,12 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
             }
         }
 
+        if (mInlineDrag) {
+            int edge = Math.round(24 * getResources().getDisplayMetrics().density);
+            int x = d.x - getScrollX();
+            setHomeDragEdge(shouldUseHotseatAsDropLayout(d) ? 0
+                    : x < edge ? -1 : x > getWidth() - edge ? 1 : 0);
+        }
         // Handle the drag over
         if (mDragTargetLayout != null) {
             // We want the point to be mapped to the dragTarget.
@@ -3156,6 +3269,27 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
 
             mDragTargetLayout.visualizeDropLocation(mTargetCell[0], mTargetCell[1],
                     resultSpan[0], resultSpan[1], dragObject);
+        }
+    }
+
+    private boolean mInlineDrag;
+    private int mHomeDragEdge;
+    private final Runnable mTurnHomePage = this::turnHomePage;
+
+    private void setHomeDragEdge(int edge) {
+        if (edge == mHomeDragEdge) return;
+        removeCallbacks(mTurnHomePage);
+        mHomeDragEdge = edge;
+        if (edge != 0) postDelayed(mTurnHomePage, 480);
+    }
+
+    private void turnHomePage() {
+        if (mHomeDragEdge == 0 || !mLauncher.isInState(NORMAL) || !mDragController.isDragging()) return;
+        int direction = mIsRtl ? -mHomeDragEdge : mHomeDragEdge;
+        int next = getNextPage() + direction * getPanelCount();
+        if (next >= 0 && next < getChildCount()) {
+            snapToPage(next);
+            postDelayed(mTurnHomePage, 900);
         }
     }
 

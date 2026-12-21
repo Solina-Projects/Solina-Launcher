@@ -31,12 +31,20 @@ import static com.android.launcher3.model.data.FolderInfo.willAcceptItemType;
 import android.animation.Animator;
 import android.animation.AnimatorListenerAdapter;
 import android.animation.ObjectAnimator;
+import android.app.AlertDialog;
 import android.content.Context;
 import android.graphics.Canvas;
+import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.Rect;
+import android.graphics.RectF;
 import android.graphics.drawable.Drawable;
 import android.os.Looper;
+import android.os.SystemClock;
+import android.text.InputType;
+import android.text.SpannableString;
+import android.text.Spanned;
+import android.text.style.ForegroundColorSpan;
 import android.util.AttributeSet;
 import android.util.Log;
 import android.util.Property;
@@ -45,10 +53,18 @@ import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewDebug;
 import android.view.ViewGroup;
+import android.widget.EditText;
 import android.widget.FrameLayout;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.content.ContextCompat;
+
+import app.lawnchair.preferences.PreferenceManager;
+import app.lawnchair.preferences2.PreferenceCacheExtensionsKt;
+import app.lawnchair.preferences2.PreferenceManager2;
+import app.lawnchair.util.FolderStyleResolver;
 
 import com.android.app.animation.Interpolators;
 import com.android.launcher3.Alarm;
@@ -57,6 +73,7 @@ import com.android.launcher3.CellLayout;
 import com.android.launcher3.CheckLongPressHelper;
 import com.android.launcher3.DeviceProfile;
 import com.android.launcher3.DropTarget.DragObject;
+import com.android.launcher3.LauncherState;
 import com.android.launcher3.Launcher;
 import com.android.launcher3.LauncherSettings;
 import com.android.launcher3.OnAlarmListener;
@@ -86,10 +103,12 @@ import com.android.launcher3.util.MultiTranslateDelegate;
 import com.android.launcher3.util.Thunk;
 import com.android.launcher3.views.ActivityContext;
 import com.android.launcher3.views.FloatingIconViewCompanion;
+import com.android.launcher3.views.OptionsPopupView;
 import com.android.launcher3.widget.PendingAddShortcutInfo;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.function.Predicate;
 
 /**
@@ -138,6 +157,14 @@ public class FolderIcon extends FrameLayout implements FloatingIconViewCompanion
     private Animator mDotScaleAnim;
 
     private Rect mTouchArea = new Rect();
+
+    // Large folders (POCO borrow): last touch-down, for direct-launch preview taps.
+    private float mLastTouchDownX;
+    private float mLastTouchDownY;
+    private long mLastTouchDownTime;
+    private int mLabelReservePx;
+    private Paint mOverflowPaint;
+    private Paint mOverflowTextPaint;
 
     private float mScaleForReorderBounce = 1f;
 
@@ -214,6 +241,9 @@ public class FolderIcon extends FrameLayout implements FloatingIconViewCompanion
         if (folderInfo.container == ItemInfo.NO_ID) {
             lp.topMargin = grid.getAllAppsProfile().getIconSizePx() + grid.getAllAppsProfile().getIconDrawablePaddingPx();
             icon.mBackground = new PreviewBackground(activity.getDragLayer().getContext());
+        } else if (folderInfo.spanX > 1 || folderInfo.spanY > 1) {
+            // Large folder: label is pinned to the bottom in onMeasure.
+            lp.topMargin = 0;
         } else {
             lp.topMargin = grid.iconSizePx + grid.iconDrawablePaddingPx;
         }
@@ -248,8 +278,48 @@ public class FolderIcon extends FrameLayout implements FloatingIconViewCompanion
     public void getPreviewBounds(Rect outBounds) {
         mPreviewItemManager.recomputePreviewDrawingParams();
         mBackground.getBounds(outBounds);
-        // The preview items go outside of the bounds of the background.
-        Utilities.scaleRectAboutCenter(outBounds, ICON_OVERLAP_FACTOR);
+        if (!isLargeFolder()) {
+            // The preview items go outside of the bounds of the background.
+            Utilities.scaleRectAboutCenter(outBounds, ICON_OVERLAP_FACTOR);
+        }
+    }
+
+    /** True when this folder occupies more than one workspace cell. */
+    public boolean isLargeFolder() {
+        return mInfo != null && mInfo.container == LauncherSettings.Favorites.CONTAINER_DESKTOP
+                && (mInfo.spanX > 1 || mInfo.spanY > 1);
+    }
+
+    public int getFolderSpanX() {
+        if (mInfo == null
+                || mInfo.container != LauncherSettings.Favorites.CONTAINER_DESKTOP) {
+            return 1;
+        }
+        return Math.max(1, Math.min(4, mInfo.spanX));
+    }
+
+    public int getFolderSpanY() {
+        if (mInfo == null
+                || mInfo.container != LauncherSettings.Favorites.CONTAINER_DESKTOP) {
+            return 1;
+        }
+        return Math.max(1, Math.min(3, mInfo.spanY));
+    }
+
+    /** Preview slots: 4 for 1x1, (spanX+1)x(spanY+1) for a large folder. */
+    public int getMaxPreviewItems() {
+        if (!isLargeFolder()) {
+            return MAX_NUM_ITEMS_IN_PREVIEW;
+        }
+        return (getFolderSpanX() + 1) * (getFolderSpanY() + 1);
+    }
+
+    private boolean hasPreviewOverflow() {
+        return isLargeFolder() && mInfo.getContents().size() > getMaxPreviewItems();
+    }
+
+    int getLabelReservePx() {
+        return isLargeFolder() ? mLabelReservePx : 0;
     }
 
     public float getBackgroundStrokeWidth() {
@@ -351,9 +421,9 @@ public class FolderIcon extends FrameLayout implements FloatingIconViewCompanion
                 workspace.resetTransitionTransform();
             }
 
-            int numItemsInPreview = Math.min(MAX_NUM_ITEMS_IN_PREVIEW, index + 1);
+            int numItemsInPreview = Math.min(getMaxPreviewItems(), index + 1);
             boolean itemAdded = false;
-            if (itemReturnedOnFailedDrop || index >= MAX_NUM_ITEMS_IN_PREVIEW) {
+            if (itemReturnedOnFailedDrop || index >= getMaxPreviewItems()) {
                 List<ItemInfo> oldPreviewItems = new ArrayList<>(mCurrentPreviewItems);
                 getFolder().addFolderContent(item, index, false);
                 mCurrentPreviewItems.clear();
@@ -389,7 +459,7 @@ public class FolderIcon extends FrameLayout implements FloatingIconViewCompanion
                 to.offset(center[0] - animateView.getMeasuredWidth() / 2,
                         center[1] - animateView.getMeasuredHeight() / 2);
 
-                float finalAlpha = index < MAX_NUM_ITEMS_IN_PREVIEW ? 1f : 0f;
+                float finalAlpha = index < getMaxPreviewItems() ? 1f : 0f;
 
                 float finalScale = scale * scaleRelativeToDragLayer;
 
@@ -556,7 +626,7 @@ public class FolderIcon extends FrameLayout implements FloatingIconViewCompanion
 
     private float getLocalCenterForIndex(int index, int curNumItems, int[] center) {
         mTmpParams = mPreviewItemManager.computePreviewItemDrawingParams(
-                Math.min(MAX_NUM_ITEMS_IN_PREVIEW, index), curNumItems, mTmpParams);
+                Math.min(getMaxPreviewItems(), index), curNumItems, mTmpParams);
 
         mTmpParams.transX += mBackground.basePreviewOffsetX;
         mTmpParams.transY += mBackground.basePreviewOffsetY;
@@ -613,21 +683,28 @@ public class FolderIcon extends FrameLayout implements FloatingIconViewCompanion
             mBackground.drawBackgroundStroke(canvas);
         }
 
+        drawOverflowBadge(canvas);
         drawDot(canvas);
+        if (canResizeHere()) drawGrip(canvas);
     }
 
     public void drawDot(Canvas canvas) {
         if (!mForceHideDot && ((mDotInfo != null && mDotInfo.hasDot()) || mDotScale > 0)) {
             Rect iconBounds = mDotParams.iconBounds;
-            // FolderIcon draws the icon to be top-aligned (with padding) & horizontally-centered
-            int iconSize = mActivity.getDeviceProfile().iconSizePx;
-            iconBounds.left = (getWidth() - iconSize) / 2;
-            iconBounds.right = iconBounds.left + iconSize;
-            iconBounds.top = getPaddingTop();
-            iconBounds.bottom = iconBounds.top + iconSize;
+            if (isLargeFolder()) {
+                // Dot sits on the top-end corner of the whole preview background.
+                mBackground.getBounds(iconBounds);
+            } else {
+                // Icon is top-aligned (with padding) & horizontally centered
+                int iconSize = mActivity.getDeviceProfile().iconSizePx;
+                iconBounds.left = (getWidth() - iconSize) / 2;
+                iconBounds.right = iconBounds.left + iconSize;
+                iconBounds.top = getPaddingTop();
+                iconBounds.bottom = iconBounds.top + iconSize;
 
-            float iconScale = (float) mBackground.previewSize / iconSize;
-            Utilities.scaleRectAboutCenter(iconBounds, iconScale);
+                float iconScale = (float) mBackground.previewSize / iconSize;
+                Utilities.scaleRectAboutCenter(iconBounds, iconScale);
+            }
 
             // If we are animating to the accepting state, animate the dot out.
             mDotParams.scale = Math.max(0, mDotScale - mBackground.getAcceptScaleProgress());
@@ -638,6 +715,34 @@ public class FolderIcon extends FrameLayout implements FloatingIconViewCompanion
 
     @Override
     protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
+        if (isLargeFolder()) {
+            // Preview fills the spanned cells; the label is pinned to the bottom.
+            int cellHeight = MeasureSpec.getSize(heightMeasureSpec);
+            boolean hasVisibleLabel = mFolderName != null
+                    && mFolderName.getVisibility() == VISIBLE
+                    && mFolderName.getText() != null
+                    && mFolderName.getText().length() > 0;
+            if (hasVisibleLabel) {
+                Paint.FontMetrics fm = mFolderName.getPaint().getFontMetrics();
+                mLabelReservePx = (int) Math.ceil(fm.bottom - fm.top)
+                        + mActivity.getDeviceProfile().iconDrawablePaddingPx;
+            } else {
+                mLabelReservePx = 0;
+            }
+            if (getPaddingTop() != 0) {
+                setPadding(getPaddingLeft(), 0, getPaddingRight(), getPaddingBottom());
+            }
+            if (mFolderName != null) {
+                FrameLayout.LayoutParams lp =
+                        (FrameLayout.LayoutParams) mFolderName.getLayoutParams();
+                int topMargin = Math.max(0, cellHeight - mLabelReservePx);
+                if (lp.topMargin != topMargin) {
+                    lp.topMargin = topMargin;
+                }
+            }
+            super.onMeasure(widthMeasureSpec, heightMeasureSpec);
+            return;
+        }
         boolean shouldCenterIcon = mActivity.getDeviceProfile().iconCenterVertically;
         int iconSize = isInAppDrawer()
                 ? mActivity.getDeviceProfile().getAllAppsProfile().getIconSizePx()
@@ -680,6 +785,12 @@ public class FolderIcon extends FrameLayout implements FloatingIconViewCompanion
      * Returns the list of items which should be visible in the preview
      */
     public List<ItemInfo> getPreviewItemsOnPage(int page) {
+        if (isLargeFolder() && page == 0) {
+            // Large folder preview shows the first (spanX+1)x(spanY+1) contents in order.
+            List<ItemInfo> contents = mInfo.getContents();
+            int count = Math.min(getMaxPreviewItems(), contents.size());
+            return new ArrayList<>(contents.subList(0, count));
+        }
         return mPreviewVerifier.setFolderInfo(mInfo).previewItemsForPage(page, mInfo.getContents());
     }
 
@@ -721,9 +832,14 @@ public class FolderIcon extends FrameLayout implements FloatingIconViewCompanion
 
     @Override
     public boolean onTouchEvent(MotionEvent event) {
-        if (event.getAction() == MotionEvent.ACTION_DOWN
-                && shouldIgnoreTouchDown(event.getX(), event.getY())) {
-            return false;
+        if (handleGrip(event)) return true;
+        if (event.getAction() == MotionEvent.ACTION_DOWN) {
+            mLastTouchDownX = event.getX();
+            mLastTouchDownY = event.getY();
+            mLastTouchDownTime = SystemClock.uptimeMillis();
+            if (shouldIgnoreTouchDown(event.getX(), event.getY())) {
+                return false;
+            }
         }
 
         // Call the superclass onTouchEvent first, because sometimes it changes the state to
@@ -807,11 +923,11 @@ public class FolderIcon extends FrameLayout implements FloatingIconViewCompanion
             title = getContext().getString(R.string.unnamed_folder);
         }
         int size = mInfo.getContents().size();
-        if (size < MAX_NUM_ITEMS_IN_PREVIEW) {
+        if (size < getMaxPreviewItems()) {
             return getContext().getString(R.string.folder_name_format_exact, title, size);
         } else {
             return getContext().getString(R.string.folder_name_format_overflow, title,
-                    MAX_NUM_ITEMS_IN_PREVIEW);
+                    getMaxPreviewItems());
         }
     }
 
@@ -821,6 +937,497 @@ public class FolderIcon extends FrameLayout implements FloatingIconViewCompanion
         if (enableCursorHoverStates()) {
             mBackground.setHovered(hovered);
         }
+    }
+
+
+    /**
+     * Overflow badge ("+N") over the last preview cell of a large folder whose contents
+     * do not all fit in the preview. Tapping that cell opens the folder.
+     */
+    private void drawOverflowBadge(Canvas canvas) {
+        if (!hasPreviewOverflow() || mBackground.previewWidth <= 0) {
+            return;
+        }
+        int[] rowCol = new int[2];
+        if (!mPreviewLayoutRule.getGridCellForIndex(getMaxPreviewItems() - 1, rowCol)) {
+            return;
+        }
+        float cellWidth = (float) mBackground.previewWidth / mPreviewLayoutRule.getPreviewColumns();
+        float cellHeight = (float) mBackground.previewHeight / mPreviewLayoutRule.getPreviewRows();
+        float miniSize = mPreviewLayoutRule.getMiniIconSize();
+        float left = mBackground.basePreviewOffsetX + rowCol[1] * cellWidth
+                + (cellWidth - miniSize) / 2f;
+        float top = mBackground.basePreviewOffsetY + rowCol[0] * cellHeight
+                + (cellHeight - miniSize) / 2f;
+        RectF badge = new RectF(left, top, left + miniSize, top + miniSize);
+
+        if (mOverflowPaint == null) {
+            mOverflowPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+            mOverflowPaint.setColor(Color.argb(140, 0, 0, 0));
+            mOverflowTextPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+            mOverflowTextPaint.setColor(Color.WHITE);
+            mOverflowTextPaint.setTextAlign(Paint.Align.CENTER);
+        }
+        float corner = miniSize * 0.28f;
+        canvas.drawRoundRect(badge, corner, corner, mOverflowPaint);
+        int hiddenCount = mInfo.getContents().size() - (getMaxPreviewItems() - 1);
+        mOverflowTextPaint.setTextSize(miniSize * 0.36f);
+        Paint.FontMetrics fm = mOverflowTextPaint.getFontMetrics();
+        canvas.drawText("+" + hiddenCount, badge.centerX(),
+                badge.centerY() - (fm.ascent + fm.descent) / 2f, mOverflowTextPaint);
+    }
+
+    /**
+     * Direct launch (POCO large folders): if the last tap landed on a preview mini icon
+     * of a large folder, returns that content item to launch instead of opening the
+     * folder. The overflow corner, empty slots and anywhere else return null (open the
+     * folder). Consumes the recorded touch so accessibility clicks open the folder.
+     */
+    @Nullable
+    public WorkspaceItemInfo consumeDirectLaunchItem() {
+        long touchTime = mLastTouchDownTime;
+        mLastTouchDownTime = 0;
+        if (!isLargeFolder() || touchTime == 0
+                || SystemClock.uptimeMillis() - touchTime > 1500) {
+            return null;
+        }
+        PreferenceManager prefs = PreferenceManager.getInstance(getContext());
+        if (!prefs.getLargeFoldersEnabled().get()
+                || !prefs.getLargeFolderDirectLaunch().get()) {
+            return null;
+        }
+        mPreviewItemManager.recomputePreviewDrawingParams();
+        float x = mLastTouchDownX - mBackground.basePreviewOffsetX;
+        float y = mLastTouchDownY - mBackground.basePreviewOffsetY;
+        int index = mPreviewLayoutRule.getPreviewIndexForPoint(x, y);
+        List<ItemInfo> contents = mInfo.getContents();
+        if (index < 0 || index >= contents.size()) {
+            return null;
+        }
+        if (hasPreviewOverflow() && index == getMaxPreviewItems() - 1) {
+            return null;
+        }
+        ItemInfo item = contents.get(index);
+        return item instanceof WorkspaceItemInfo ? (WorkspaceItemInfo) item : null;
+    }
+
+    private void renameFolder() {
+        EditText name = new EditText(getContext());
+        name.setSingleLine();
+        name.setText(mInfo.title);
+        name.selectAll();
+        new AlertDialog.Builder(getContext())
+                .setTitle(R.string.solina_rename_folder)
+                .setView(name)
+                .setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton(android.R.string.ok, (dialog, which) -> {
+                    if (!isAttachedToWindow() || getTag() != mInfo) return;
+                    mInfo.setTitle(name.getText().toString().trim(), mActivity.getModelWriter());
+                    onTitleChanged(mInfo.title);
+                    mFolder.getFolderName().setText(mInfo.title);
+                }).show();
+    }
+
+    @Nullable
+    public OptionsPopupView<Launcher> showFolderOptions() {
+        if (!isAttachedToWindow() || mInfo == null || PreferenceCacheExtensionsKt.firstCached(
+                PreferenceManager2.getInstance(getContext()).getLockHomeScreen())) return null;
+        PreferenceManager prefs = PreferenceManager.getInstance(getContext());
+        boolean showSizeMenu = !isInHotseat() && (prefs.getLargeFoldersEnabled().get() || isLargeFolder());
+        boolean showCustomMenu = prefs.getPerFolderCustomizationEnabled().get();
+        boolean showExpandMenu = prefs.getExpandableFolderEnabled().get();
+        Rect bounds = new Rect();
+        mActivity.getDragLayer().getDescendantRectRelativeToSelf(this, bounds);
+        List<OptionsPopupView.OptionItem> items = new ArrayList<>();
+        items.add(new OptionsPopupView.OptionItem(
+                getContext().getString(R.string.solina_rename_folder),
+                ContextCompat.getDrawable(getContext(), R.drawable.ic_edit),
+                StatsLogManager.LauncherEvent.IGNORE,
+                view -> {
+                    post(this::renameFolder);
+                    return true;
+                }));
+        if (showSizeMenu) {
+            items.add(new OptionsPopupView.OptionItem(
+                    getContext().getString(R.string.folder_preset_size),
+                    ContextCompat.getDrawable(getContext(), R.drawable.ic_aspect_ratio),
+                    StatsLogManager.LauncherEvent.IGNORE,
+                    view -> {
+                        post(this::showSizePresets);
+                        return true;
+                    }));
+        }
+        if (showCustomMenu) {
+            items.add(new OptionsPopupView.OptionItem(
+                    getContext().getString(R.string.folder_custom_color),
+                    ContextCompat.getDrawable(getContext(), R.drawable.ic_palette),
+                    StatsLogManager.LauncherEvent.IGNORE,
+                    view -> {
+                        post(this::showFolderColorDialog);
+                        return true;
+                    }));
+            items.add(new OptionsPopupView.OptionItem(
+                    getContext().getString(R.string.folder_custom_shape),
+                    ContextCompat.getDrawable(getContext(), R.drawable.ic_edit),
+                    StatsLogManager.LauncherEvent.IGNORE,
+                    view -> {
+                        post(this::showFolderShapeDialog);
+                        return true;
+                    }));
+            String glassLabel = (mInfo.hasGlassFrameStyle() ? "\u2713 " : "")
+                    + getContext().getString(R.string.folder_custom_glass_frame);
+            items.add(new OptionsPopupView.OptionItem(
+                    glassLabel,
+                    ContextCompat.getDrawable(getContext(), R.drawable.ic_aspect_ratio),
+                    StatsLogManager.LauncherEvent.IGNORE,
+                    view -> {
+                        mInfo.itemStyle ^= FolderInfo.STYLE_GLASS_FRAME;
+                        persistFolderStyle();
+                        return true;
+                    }));
+        }
+        if (showExpandMenu) {
+            String expandLabel = (mInfo.hasExpandableStyle() ? "\u2713 " : "")
+                    + getContext().getString(R.string.folder_expand_in_place);
+            items.add(new OptionsPopupView.OptionItem(
+                    expandLabel,
+                    ContextCompat.getDrawable(getContext(), R.drawable.ic_folder),
+                    StatsLogManager.LauncherEvent.IGNORE,
+                    view -> {
+                        mInfo.itemStyle ^= FolderInfo.STYLE_EXPANDABLE;
+                        persistFolderStyle();
+                        return true;
+                    }));
+        }
+        OptionsPopupView<Launcher> popup = OptionsPopupView.<Launcher>show(
+                mActivity, new RectF(bounds), items, true /* shouldAddArrow */);
+        return popup;
+    }
+
+    private void showSizePresets() {
+        if (!isAttachedToWindow()) return;
+        int[][] sizes = {{1, 1}, {2, 2}, {3, 3}, {2, 1}, {1, 2}};
+        int[] labelRes = {
+                R.string.folder_size_regular,
+                R.string.folder_size_enlarged,
+                R.string.folder_size_xxl,
+                R.string.folder_size_wide,
+                R.string.folder_size_tall,
+        };
+        String[] labels = new String[sizes.length];
+        int current = -1;
+        for (int i = 0; i < sizes.length; i++) {
+            labels[i] = getContext().getString(labelRes[i]);
+            if (getFolderSpanX() == sizes[i][0] && getFolderSpanY() == sizes[i][1]) current = i;
+        }
+        new AlertDialog.Builder(getContext())
+                .setTitle(R.string.folder_preset_size)
+                .setSingleChoiceItems(labels, current, (dialog, index) -> {
+                    dialog.dismiss();
+                    resizeFolder(sizes[index][0], sizes[index][1]);
+                }).setNegativeButton(android.R.string.cancel, null).show();
+    }
+
+    /** Persists per-folder color/style and refreshes closed + open folder rendering. */
+    private void persistFolderStyle() {
+        mActivity.getModelWriter().updateItemInDatabase(mInfo);
+        mBackground.applyFolderStyle(mInfo);
+        if (mFolder != null) {
+            mFolder.applyFolderStyle();
+        }
+        invalidate();
+    }
+
+    private void showFolderColorDialog() {
+        int[] palette = {
+                0xFF7C4DFF, 0xFF448AFF, 0xFF00BFA5, 0xFF00C853, 0xFFFFAB00,
+                0xFFFF4081, 0xFFFF5252, 0xFF455A64, 0xFFECEFF1, 0xFF263238,
+        };
+        int[] labelRes = {
+                R.string.folder_color_purple, R.string.folder_color_blue,
+                R.string.folder_color_teal, R.string.folder_color_green,
+                R.string.folder_color_amber, R.string.folder_color_pink,
+                R.string.folder_color_red, R.string.folder_color_graphite,
+                R.string.folder_color_light, R.string.folder_color_dark,
+        };
+        CharSequence[] items = new CharSequence[palette.length + 2];
+        items[0] = (mInfo.itemColor == 0 ? "\u2713 " : "")
+                + getContext().getString(R.string.folder_custom_inherit);
+        for (int i = 0; i < palette.length; i++) {
+            String label = (mInfo.itemColor == palette[i] ? "\u2713 " : "")
+                    + "\u25CF " + getContext().getString(labelRes[i]);
+            SpannableString spanned = new SpannableString(label);
+            int dot = label.indexOf('\u25CF');
+            spanned.setSpan(new ForegroundColorSpan(palette[i]), dot, dot + 1,
+                    Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            items[i + 1] = spanned;
+        }
+        items[palette.length + 1] =
+                getContext().getString(R.string.folder_custom_color_custom);
+        new AlertDialog.Builder(getContext())
+                .setTitle(R.string.folder_custom_color)
+                .setItems(items, (dialog, which) -> {
+                    if (which == 0) {
+                        mInfo.itemColor = 0;
+                        persistFolderStyle();
+                    } else if (which <= palette.length) {
+                        mInfo.itemColor = palette[which - 1];
+                        persistFolderStyle();
+                    } else {
+                        showFolderHexColorDialog();
+                    }
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+
+    private void showFolderHexColorDialog() {
+        EditText input = new EditText(getContext());
+        input.setHint(R.string.folder_custom_color_hex_hint);
+        input.setInputType(InputType.TYPE_CLASS_TEXT
+                | InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS);
+        if (mInfo.itemColor != 0) {
+            input.setText(String.format(Locale.US, "#%06X", mInfo.itemColor & 0xFFFFFF));
+            input.setSelection(input.getText().length());
+        }
+        new AlertDialog.Builder(getContext())
+                .setTitle(R.string.folder_custom_color_hex_title)
+                .setView(input)
+                .setPositiveButton(android.R.string.ok, (dialog, which) -> {
+                    String hex = input.getText().toString().trim().replace("#", "");
+                    try {
+                        if (hex.length() == 6) {
+                            mInfo.itemColor = (int) (0xFF000000L | Long.parseLong(hex, 16));
+                        } else if (hex.length() == 8) {
+                            mInfo.itemColor = (int) Long.parseLong(hex, 16);
+                        } else {
+                            throw new NumberFormatException("bad length");
+                        }
+                        if (mInfo.itemColor == 0) {
+                            mInfo.itemColor = 0xFF000000;
+                        }
+                        persistFolderStyle();
+                    } catch (NumberFormatException e) {
+                        Toast.makeText(getContext(),
+                                R.string.folder_custom_color_hex_invalid,
+                                Toast.LENGTH_SHORT).show();
+                    }
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+
+    private void showFolderShapeDialog() {
+        int count = FolderStyleResolver.shapeCount();
+        int current = mInfo.getStyleShapeIndex();
+        if (current < 0 || current > count) {
+            current = 0;
+        }
+        CharSequence[] items = new CharSequence[count + 1];
+        items[0] = (current == 0 ? "\u2713 " : "")
+                + getContext().getString(R.string.folder_custom_inherit);
+        for (int i = 1; i <= count; i++) {
+            items[i] = (current == i ? "\u2713 " : "")
+                    + getContext().getString(FolderStyleResolver.shapeLabelRes(i));
+        }
+        new AlertDialog.Builder(getContext())
+                .setTitle(R.string.folder_custom_shape)
+                .setItems(items, (dialog, which) -> {
+                    mInfo.itemStyle = (mInfo.itemStyle & ~FolderInfo.STYLE_SHAPE_MASK)
+                            | (which & FolderInfo.STYLE_SHAPE_MASK);
+                    persistFolderStyle();
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+
+    private final Rect gripBounds = new Rect();
+    private final Paint gripPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private Drawable gripGlass;
+    private CellLayout resizePage;
+    private Drawable resizePreview;
+    private float gripX, gripY;
+    private int previewWidth, previewHeight;
+    private boolean previewValid;
+
+    private boolean editGripEnabled;
+
+    public void updateEditGrip(boolean enabled) {
+        if (!enabled) finishGrip(false);
+        editGripEnabled = enabled;
+        invalidate();
+    }
+
+    private boolean canResizeHere() {
+        if (!editGripEnabled || !(mActivity instanceof Launcher launcher) || !launcher.isInState(LauncherState.EDIT_MODE)
+                || mInfo == null || mInfo.container != LauncherSettings.Favorites.CONTAINER_DESKTOP
+                || isInAppDrawer()) return false;
+        PreferenceManager prefs = PreferenceManager.getInstance(getContext());
+        return prefs.getLargeFoldersEnabled().get() && prefs.getFolderCornerResizeEnabled().get()
+                && !PreferenceCacheExtensionsKt.firstCached(
+                        PreferenceManager2.getInstance(getContext()).getLockHomeScreen());
+    }
+
+    private float density() {
+        return getResources().getDisplayMetrics().density;
+    }
+
+    private void drawGrip(Canvas canvas) {
+        float d = density();
+        mBackground.getBounds(gripBounds);
+        if (gripGlass == null) {
+            gripGlass = app.lawnchair.glass.LiquidGlassStyleHelper.createDrawableWithTheme(
+                    getContext(), 20 * d, 0xFFE2FCFF, .68f, "auto");
+        }
+        gripGlass.setBounds(gripBounds);
+        gripGlass.draw(canvas);
+        float x = Math.min(getWidth() - 13 * d, gripBounds.right - 5 * d);
+        float y = Math.min(getHeight() - 13 * d, gripBounds.bottom - 5 * d);
+        gripPaint.setStyle(Paint.Style.FILL);
+        gripPaint.setColor(0xF32F455A);
+        canvas.drawCircle(x, y, 12 * d, gripPaint);
+        gripPaint.setStyle(Paint.Style.STROKE);
+        gripPaint.setStrokeWidth(1.5f * d);
+        gripPaint.setColor(0xEEFFFFFF);
+        canvas.drawCircle(x, y, 12 * d, gripPaint);
+        gripPaint.setStrokeCap(Paint.Cap.ROUND);
+        gripPaint.setStrokeWidth(2.2f * d);
+        canvas.drawLine(x - 5*d, y + 4*d, x + 4*d, y + 4*d, gripPaint);
+        canvas.drawLine(x + 4*d, y + 4*d, x + 4*d, y - 5*d, gripPaint);
+        canvas.drawLine(x - 4*d, y - 4*d, x + 3*d, y + 3*d, gripPaint);
+    }
+
+    private boolean handleGrip(MotionEvent event) {
+        int action = event.getActionMasked();
+        if (action == MotionEvent.ACTION_DOWN) {
+            if (!canResizeHere() || !(getParent().getParent() instanceof CellLayout page)) return false;
+            mBackground.getBounds(gripBounds);
+            float d = density();
+            gripX = event.getX();
+            gripY = event.getY();
+            float x = Math.min(getWidth() - 13*d, gripBounds.right - 5*d);
+            float y = Math.min(getHeight() - 13*d, gripBounds.bottom - 5*d);
+            if (Math.hypot(gripX - x, gripY - y) > 18*d) return false;
+            resizePage = page;
+            mLastTouchDownTime = 0;
+            cancelLongPress();
+            getParent().requestDisallowInterceptTouchEvent(true);
+            previewWidth = getFolderSpanX();
+            previewHeight = getFolderSpanY();
+            previewValid = true;
+            performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS);
+            return true;
+        }
+        if (resizePage == null) return false;
+        if (action == MotionEvent.ACTION_CANCEL || action == MotionEvent.ACTION_POINTER_DOWN
+                || !canResizeHere()) {
+            finishGrip(false);
+            return true;
+        }
+        if (action == MotionEvent.ACTION_MOVE || action == MotionEvent.ACTION_UP) {
+            int pitchX = resizePage.getCellWidth() + mActivity.getDeviceProfile().cellLayoutBorderSpacePx.x;
+            int pitchY = resizePage.getCellHeight() + mActivity.getDeviceProfile().cellLayoutBorderSpacePx.y;
+            int max = PreferenceManager.getInstance(getContext()).getFolderCornerResizeMaxSpan().get();
+            CellLayoutLayoutParams lp = (CellLayoutLayoutParams) getLayoutParams();
+            boolean rtl = resizePage.getShortcutsAndWidgets().invertLayoutHorizontally();
+            boolean atRight = rtl ? lp.getCellX() == 0
+                    : lp.getCellX() + lp.cellHSpan == resizePage.getCountX();
+            // The rightmost column has less than half a cell of finger travel left.
+            float dx = event.getX() - gripX;
+            if (atRight && dx > 0) dx *= 1.8f;
+            int w = Math.round(getFolderSpanX() + dx / Math.max(1, pitchX));
+            int h = Math.round(getFolderSpanY() + (event.getY() - gripY) / Math.max(1, pitchY));
+            w = Math.max(1, Math.min(w, Math.min(resizePage.getCountX(),
+                    Math.max(getFolderSpanX(), Math.min(4, max)))));
+            h = Math.max(1, Math.min(h, Math.min(3, resizePage.getCountY())));
+            if (w != previewWidth || h != previewHeight) {
+                previewWidth = w;
+                previewHeight = h;
+                previewValid = resizePage.layoutFolder(this, w, h, false);
+                updateGripPreview();
+            }
+            if (action == MotionEvent.ACTION_UP) finishGrip(true);
+        }
+        return true;
+    }
+
+    private void updateGripPreview() {
+        if (resizePreview != null) resizePage.getOverlay().remove(resizePreview);
+        CellLayoutLayoutParams lp = (CellLayoutLayoutParams) getLayoutParams();
+        boolean rtl = resizePage.getShortcutsAndWidgets().invertLayoutHorizontally();
+        int col = rtl ? resizePage.getCountX() - lp.getCellX() - lp.cellHSpan : lp.getCellX();
+        Rect bounds = new Rect();
+        resizePage.cellToRect(Math.min(col, resizePage.getCountX() - previewWidth),
+                Math.min(lp.getCellY(), resizePage.getCountY() - previewHeight),
+                previewWidth, previewHeight, bounds);
+        int inset = Math.round(4 * density());
+        bounds.inset(inset, inset);
+        android.graphics.drawable.GradientDrawable edge = new android.graphics.drawable.GradientDrawable();
+        edge.setCornerRadius(22 * density());
+        edge.setColor(previewValid ? 0x308BE7EB : 0x50F43854);
+        edge.setStroke(Math.round(2 * density()), previewValid ? Color.WHITE : 0xFFFF5F74);
+        resizePreview = new android.graphics.drawable.LayerDrawable(new Drawable[]{
+                app.lawnchair.glass.LiquidGlassStyleHelper.createDrawableWithTheme(
+                        getContext(), 22 * density(), 0xFFD8FFFF, .85f, "auto"), edge});
+        resizePreview.setBounds(bounds);
+        resizePage.getOverlay().add(resizePreview);
+        setAlpha(previewValid ? .18f : .65f);
+        performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK);
+    }
+
+    private void finishGrip(boolean apply) {
+        if (resizePage == null) return;
+        CellLayout page = resizePage;
+        resizePage = null;
+        if (resizePreview != null) page.getOverlay().remove(resizePreview);
+        resizePreview = null;
+        setAlpha(1f);
+        if (getParent() != null) getParent().requestDisallowInterceptTouchEvent(false);
+        if (apply && previewValid && getParent() == page.getShortcutsAndWidgets()
+                && (previewWidth != getFolderSpanX() || previewHeight != getFolderSpanY())) {
+            resizeFolder(previewWidth, previewHeight);
+            return;
+        }
+        page.cancelFolderPreview();
+        if (apply && !previewValid) {
+            Toast.makeText(getContext(), R.string.folder_size_no_space, Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    @Override
+    protected void onDetachedFromWindow() {
+        finishGrip(false);
+        super.onDetachedFromWindow();
+    }
+
+    /** Applies a new folder span, reordering neighbours; toasts when there is no room. */
+    private void resizeFolder(int spanX, int spanY) {
+        if (getFolderSpanX() == spanX && getFolderSpanY() == spanY) {
+            return;
+        }
+        CellLayout cellLayout = null;
+        if (getParent() != null && getParent().getParent() instanceof CellLayout) {
+            cellLayout = (CellLayout) getParent().getParent();
+        }
+        if (cellLayout == null || !cellLayout.layoutFolder(this, spanX, spanY, true)) {
+            Toast.makeText(getContext(), R.string.folder_size_no_space, Toast.LENGTH_SHORT)
+                    .show();
+            return;
+        }
+        // commitTempPlacement already persisted span/cell via ModelWriter; mirror the
+        // span immediately so rendering updates before the model thread runs.
+        mInfo.spanX = spanX;
+        mInfo.spanY = spanY;
+        onItemsChanged(false);
+        requestLayout();
+        post(() -> {
+            mPreviewItemManager.recomputePreviewDrawingParams();
+            onItemsChanged(false);
+            if (mActivity instanceof Launcher launcher && launcher.isInState(LauncherState.EDIT_MODE)) {
+                launcher.getMultiSelectController().refreshBadges();
+            }
+            invalidate();
+        });
     }
 
     /**

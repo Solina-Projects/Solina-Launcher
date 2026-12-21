@@ -205,6 +205,10 @@ public class BubbleTextView extends TextView implements ItemInfoUpdateReceiver,
     private int mIconSize;
     private boolean mIndependentSizing;
     private boolean mLabelCollapsed;
+    // Super icon (POCO borrow): span of a desktop app enlarged to 2x1 / 1x2 / 2x2.
+    // 1x1 means a normal icon and every sizing path below is a no-op.
+    private int mSuperSpanX = 1;
+    private int mSuperSpanY = 1;
 
     @ViewDebug.ExportedProperty(category = "launcher")
     private boolean mHideBadge = false;
@@ -439,6 +443,7 @@ public class BubbleTextView extends TextView implements ItemInfoUpdateReceiver,
     public void applyFromWorkspaceItem(WorkspaceItemInfo info) {
         applyIconAndLabel(info);
         setItemInfo(info);
+        applySuperIconSizing(info);
 
         applyDotState(info, false /* animate */);
         setDownloadStateContentDescription(info, info.getProgressLevel());
@@ -735,6 +740,84 @@ public class BubbleTextView extends TextView implements ItemInfoUpdateReceiver,
         applyCompoundDrawables(getIconOrTransparentColor());
         requestLayout();
         invalidate();
+    }
+
+    /** Whether this view currently renders as an enlarged super icon. */
+    public boolean isSuperIcon() {
+        return mSuperSpanX > 1 || mSuperSpanY > 1;
+    }
+
+    /**
+     * Applies (or clears) super-icon sizing from the bound item's span. Only desktop
+     * workspace icons enlarge; hotseat and in-folder items are always 1x1 (the loader
+     * and the hotseat drop clamp their span, this is the render-side guard). The icon
+     * pixel size itself is computed in {@link #onMeasure} from the measured cell area,
+     * so the dot, badge and drag bounds (all derived from the icon bounds) follow.
+     * Clearing restores the base icon/text size; callers that apply their own sizing
+     * afterwards (hotseat factor in CellLayout) run after this.
+     */
+    public void applySuperIconSizing() {
+        applySuperIconSizing(getTag() instanceof ItemInfo info ? info : null);
+    }
+
+    public void applySuperIconSizing(ItemInfo info) {
+        PreferenceManager prefs = PreferenceManager.getInstance(getContext());
+        // Like large folders, an already-enlarged icon keeps rendering enlarged
+        // when the feature is turned off; the preference only gates the entry.
+        boolean eligible = mDisplay == DISPLAY_WORKSPACE && info != null
+                && info.container == LauncherSettings.Favorites.CONTAINER_DESKTOP
+                && (info.spanX > 1 || info.spanY > 1);
+        if (!eligible) {
+            if (isSuperIcon()) {
+                mSuperSpanX = 1;
+                mSuperSpanY = 1;
+                mLabelCollapsed = false;
+                if (mIconSize != mBaseIconSize) {
+                    mIconSize = mBaseIconSize;
+                    applyCompoundDrawables(getIconOrTransparentColor());
+                }
+                setTextSizeFactor(1f);
+                setTextVisibility(true);
+                requestLayout();
+                invalidate();
+            }
+            return;
+        }
+        mSuperSpanX = Math.max(1, info.spanX);
+        mSuperSpanY = Math.max(1, info.spanY);
+        boolean showLabel = prefs.getSuperIconShowLabel().get();
+        mLabelCollapsed = !showLabel;
+        setTextVisibility(showLabel);
+        // Wider icons get a slightly larger label; a tall 1x2 keeps the base size so
+        // the label still fits its single column.
+        setTextSizeFactor(mSuperSpanX > 1 ? 1.2f : 1f);
+        requestLayout();
+        invalidate();
+    }
+
+    /**
+     * Sizes the icon to fill the spanned cell area minus the label reserve. Called
+     * from onMeasure with the exact measured size, so 2x1 is height-limited, 1x2 is
+     * width-limited and 2x2 grows to roughly twice the base icon.
+     */
+    private void updateSuperIconSize(int width, int height) {
+        if (!isSuperIcon() || width <= 0 || height <= 0) {
+            return;
+        }
+        Paint.FontMetrics fm = getPaint().getFontMetrics();
+        int labelReserve = mLabelCollapsed ? 0
+                : getCompoundDrawablePadding()
+                        + (int) Math.ceil(fm.bottom - fm.top) * getCellSpecMaxTextLineCount();
+        int availWidth = width - getPaddingLeft() - getPaddingRight();
+        int availHeight = height - labelReserve;
+        int target = Math.min(availWidth, availHeight);
+        // Never shrink below a normal icon, and leave a small breathing margin so
+        // the enlarged icon does not touch the neighbouring cells.
+        target = Math.max(mBaseIconSize, Math.round(target * 0.96f));
+        if (target != mIconSize) {
+            mIconSize = target;
+            applyCompoundDrawables(getIconOrTransparentColor());
+        }
     }
 
     /**
@@ -1232,14 +1315,18 @@ public class BubbleTextView extends TextView implements ItemInfoUpdateReceiver,
     @Override
     protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
         int height = MeasureSpec.getSize(heightMeasureSpec);
-        if (mCenterVertically) {
+        // Super icons fill their span, so size the icon from the measured area first
+        // and always center the icon+label block in the spanned cells (label ends up
+        // at the bottom of the block instead of floating under a top-pinned icon).
+        updateSuperIconSize(MeasureSpec.getSize(widthMeasureSpec), height);
+        if (mCenterVertically || isSuperIcon()) {
             Paint.FontMetrics fm = getPaint().getFontMetrics();
             int textHeightPx = mLabelCollapsed ? 0
                     : (int) Math.ceil(fm.bottom - fm.top) * getCellSpecMaxTextLineCount();
             int drawablePaddingPx = mLabelCollapsed ? 0 : getCompoundDrawablePadding();
             int cellHeightPx = mIconSize + drawablePaddingPx + textHeightPx;
             int topPadding = (height - cellHeightPx) / 2;
-            if (mIndependentSizing) {
+            if (mIndependentSizing || isSuperIcon()) {
                 // Never push the icon above the cell, which would clip it.
                 topPadding = Math.max(0, topPadding);
             }

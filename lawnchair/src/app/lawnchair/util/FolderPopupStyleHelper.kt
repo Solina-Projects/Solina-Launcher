@@ -9,6 +9,7 @@ import androidx.core.graphics.ColorUtils
 import app.lawnchair.glass.LiquidGlassStyleHelper
 import app.lawnchair.preferences.PreferenceManager
 import app.lawnchair.theme.color.tokens.ColorTokens
+import com.android.launcher3.model.data.FolderInfo
 import kotlin.math.max
 import kotlin.math.roundToInt
 
@@ -19,9 +20,18 @@ object FolderPopupStyleHelper {
         context: Context,
         background: GradientDrawable,
     ) {
+        applyOpenFolderBackground(context, background, null)
+    }
+
+    @JvmStatic
+    fun applyOpenFolderBackground(
+        context: Context,
+        background: GradientDrawable,
+        info: FolderInfo?,
+    ) {
         val prefs = PreferenceManager.getInstance(context)
         val density = context.resources.displayMetrics.density
-        val baseColor = resolveFolderBackgroundColor(context)
+        val baseColor = FolderStyleResolver.resolveBackgroundColor(context, info)
         val alpha = getFolderBackgroundAlpha(context)
         val style = prefs.folderSurfaceStyle.get()
         val radiusDp = prefs.folderCornerRadiusDp.get().coerceIn(12, 44)
@@ -32,10 +42,23 @@ object FolderPopupStyleHelper {
 
         val accentColor = ColorTokens.ColorAccent.resolveColor(context)
         if (LiquidGlassStyleHelper.shouldUseForFoldersPopups(context, style)) {
-            // Keep mBackground lightweight during morph and let drawOpenFolderOverlay render full Liquid Glass layers
-            val isDark = LiquidGlassStyleHelper.isDarkConfiguration(context)
+            // Keep mBackground lightweight during morph and let drawOpenFolderOverlay render full Liquid Glass layers.
+            // The glass-frame theme choice (incl. forced dark) also applies here when enabled.
+            val frameTheme = if (prefs.folderGlassFrameEnabled.get() ||
+                FolderStyleResolver.hasGlassFrame(context, info)
+            ) {
+                prefs.folderGlassFrameTheme.get()
+            } else {
+                "auto"
+            }
+            val isDark = LiquidGlassStyleHelper.isDarkForTheme(context, frameTheme)
             val config = LiquidGlassStyleHelper.getConfig(context)
-            val tint = LiquidGlassStyleHelper.resolveTintColor(config.tintSwatch, isDark, baseColor, accentColor)
+            val tint = LiquidGlassStyleHelper.resolveTintColor(
+                LiquidGlassStyleHelper.swatchForTheme(config, frameTheme),
+                isDark,
+                baseColor,
+                accentColor,
+            )
             val glassAlpha = (alpha * 0.25f).roundToInt().coerceIn(16, 90)
             background.setColor(ColorUtils.setAlphaComponent(tint, glassAlpha))
             background.setStroke(0, Color.TRANSPARENT)
@@ -101,20 +124,38 @@ object FolderPopupStyleHelper {
         canvas: Canvas,
         bounds: Rect,
     ) {
+        drawOpenFolderOverlay(context, canvas, bounds, null)
+    }
+
+    @JvmStatic
+    fun drawOpenFolderOverlay(
+        context: Context,
+        canvas: Canvas,
+        bounds: Rect,
+        info: FolderInfo?,
+    ) {
         val prefs = PreferenceManager.getInstance(context)
         val style = prefs.folderSurfaceStyle.get()
         if (!LiquidGlassStyleHelper.shouldUseForFoldersPopups(context, style)) return
         val density = context.resources.displayMetrics.density
         val radiusPx = prefs.folderCornerRadiusDp.get().coerceIn(12, 44) * density
-        val baseColor = resolveFolderBackgroundColor(context)
+        val baseColor = FolderStyleResolver.resolveBackgroundColor(context, info)
         val alphaMultiplier = (getFolderBackgroundAlpha(context) / 255f).coerceIn(0.25f, 1.0f)
-        LiquidGlassStyleHelper.drawOnCanvasBounds(
+        val frameTheme = if (prefs.folderGlassFrameEnabled.get() ||
+            FolderStyleResolver.hasGlassFrame(context, info)
+        ) {
+            prefs.folderGlassFrameTheme.get()
+        } else {
+            "auto"
+        }
+        LiquidGlassStyleHelper.drawOnCanvasBoundsWithTheme(
             context = context,
             canvas = canvas,
             bounds = bounds,
             cornerRadiusPx = radiusPx,
             fallbackColor = baseColor,
             alphaMultiplier = alphaMultiplier,
+            theme = frameTheme,
         )
     }
 

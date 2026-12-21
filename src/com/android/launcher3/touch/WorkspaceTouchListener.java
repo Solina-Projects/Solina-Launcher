@@ -47,6 +47,7 @@ import com.android.launcher3.AbstractFloatingView;
 import com.android.launcher3.CellLayout;
 import com.android.launcher3.DeviceProfile;
 import com.android.launcher3.Launcher;
+import com.android.launcher3.MultiSelectController;
 import com.android.launcher3.Workspace;
 import com.android.launcher3.dragndrop.DragLayer;
 import com.android.launcher3.logger.LauncherAtom;
@@ -133,7 +134,7 @@ public class WorkspaceTouchListener extends GestureDetector.SimpleOnGestureListe
                 mTouchDownPoint.set(ev.getX(), ev.getY());
                 // Mouse right button's ACTION_DOWN should immediately show menu
                 if (TouchUtil.isMouseRightClickDownOrMove(ev)) {
-                    maybeShowMenu();
+                    maybeShowMenu(false);
                     return true;
                 }
 
@@ -184,7 +185,7 @@ public class WorkspaceTouchListener extends GestureDetector.SimpleOnGestureListe
             result = isInAllAppsBottomSheet && action != ACTION_CANCEL && action != ACTION_UP;
         }
 
-        if (action == ACTION_UP || action == ACTION_POINTER_UP) {
+        if (mLongPressState != STATE_COMPLETED && (action == ACTION_UP || action == ACTION_POINTER_UP)) {
             if (!mWorkspace.isHandlingTouch()) {
                 final CellLayout currentPage =
                         (CellLayout) mWorkspace.getChildAt(mWorkspace.getCurrentPage());
@@ -234,10 +235,10 @@ public class WorkspaceTouchListener extends GestureDetector.SimpleOnGestureListe
             // Stop mouse long press events from showing the menu.
             return;
         }
-        maybeShowMenu();
+        maybeShowMenu(event.getSource() != InputDevice.SOURCE_MOUSE);
     }
 
-    private void maybeShowMenu() {
+    private void maybeShowMenu(boolean allowSelection) {
         if (mLongPressState == STATE_REQUESTED) {
             TestLogging.recordEvent(TestProtocol.SEQUENCE_MAIN, "Workspace.longPress");
             if (canHandleLongPress()) {
@@ -247,7 +248,10 @@ public class WorkspaceTouchListener extends GestureDetector.SimpleOnGestureListe
                 mWorkspace.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS,
                         HapticFeedbackConstants.FLAG_IGNORE_VIEW_SETTING);
                 mLauncher.getStatsLogManager().logger().log(LAUNCHER_WORKSPACE_LONGPRESS);
-                mLauncher.showDefaultOptions(mTouchDownPoint.x, mTouchDownPoint.y);
+                MultiSelectController selection = mLauncher.getMultiSelectController();
+                if (!allowSelection || selection == null || !selection.enterFromEmptySpace()) {
+                    mLauncher.showDefaultOptions(mTouchDownPoint.x, mTouchDownPoint.y);
+                }
                 if (mLauncher.isSplitSelectionActive()) {
                     mLauncher.dismissSplitSelection(LAUNCHER_SPLIT_SELECTION_EXIT_INTERRUPTED);
                 }
