@@ -398,6 +398,7 @@ public abstract class DragController<T extends ActivityContext>
 
     @Override
     public void onDriverDragEnd(float x, float y) {
+        if (mIsInPreDrag && mOptions != null) mOptions.releasedBeforeDrag = true;
         if (!endWithFlingAnimation()) {
             drop(findDropTarget((int) x, (int) y), null);
         }

@@ -8,7 +8,7 @@ public class ClippedFolderIconLayoutRule {
     private static final int MIN_NUM_ITEMS_IN_PREVIEW = 2;
 
     public static final float MIN_SCALE = 0.44f;
-    public static final float MAX_SCALE = 0.51f;
+    public static final float MAX_SCALE = 0.45f;
 
     private static final float MAX_RADIUS_DILATION = 0.25f;
     // The max amount of overlap the preview items can go outside of the background bounds.
@@ -283,6 +283,9 @@ public class ClippedFolderIconLayoutRule {
     }
 
     private float getRadius(int numItems) {
+        // Keep small previews inset while preserving space between adjacent icons.
+        if (!isLargeFolderGrid() && numItems == 2) return mAvailableSpace * 0.48f;
+        if (!isLargeFolderGrid() && numItems == 3) return mAvailableSpace * 0.53f;
         float radiusDilation = Flags.enableLauncherIconShapes() ? radiusDilationForItems(numItems)
                 : MAX_RADIUS_DILATION;
         if (Flags.enableLauncherIconShapes()) {

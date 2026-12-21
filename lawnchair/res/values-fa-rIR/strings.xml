@@ -933,9 +933,9 @@ Solina Launcher فعالیت‌های شما را زیر نظر نمی‌گیر�
     <string name="item_resize_no_space">برای این اندازه اینجا جا نیست</string>
     <string name="item_resize_frame_name">تغییر اندازه %1$s</string>
     <string name="multi_select_label">انتخاب چندتایی برنامه‌ها</string>
-    <string name="multi_select_summary">برای انتخاب بیشتر روی برنامه‌ها بزنید. یکی از موارد انتخاب‌شده را نگه دارید و گروه را به محل دلخواه یا لبهٔ صفحه بکشید.</string>
+    <string name="multi_select_summary">فضای خالی را نگه دارید، سپس برای انتخاب روی آیکن‌ها بزنید. برای جابه‌جایی گروه، یکی از آیکن‌های انتخاب‌شده را نگه دارید.</string>
     <string name="multi_select_entry_point_label">شروع انتخاب از کجا باشد</string>
-    <string name="multi_select_entry_both">حالت ویرایش و نگه‌داشتن مستقیم آیکن</string>
+    <string name="multi_select_entry_both">حالت ویرایش و منوی آیکن</string>
     <string name="multi_select_entry_edit_mode">فقط حالت ویرایش</string>
     <string name="multi_select_entry_popup">فقط منوی نگه‌داشتن</string>
     <string name="multi_select_confirm_remove_label">پرسیدن قبل از حذف</string>

@@ -51,6 +51,9 @@ public class DragOptions {
 
     public boolean isFlingToDelete;
 
+    /** True only for a pointer release before crossing the drag threshold. */
+    public boolean releasedBeforeDrag;
+
     /**
      * Specifies a condition that must be met before DragListener#onDragStart() is called.
      * By default, there is no condition and onDragStart() is called immediately following

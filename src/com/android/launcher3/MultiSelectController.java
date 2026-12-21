@@ -37,7 +37,8 @@ import android.text.TextUtils;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
-import android.widget.FrameLayout;
+import android.widget.ImageButton;
+import com.android.launcher3.dragndrop.DragLayer;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -84,7 +85,7 @@ public class MultiSelectController {
 
     private LinearLayout mActionBar;
     private TextView mCountLabel;
-    private SelectionMoreButton mMore;
+    private ImageButton mMore;
 
     public MultiSelectController(Launcher launcher) {
         mLauncher = launcher;
@@ -166,15 +167,19 @@ public class MultiSelectController {
         return true;
     }
 
-    /** First hold selects. Hold a selected item again to lift the whole selection. */
-    public boolean handleItemLongClick(View view) {
-        if (!isEnabled() || isHomeLocked() || !(view.getTag() instanceof ItemInfo info)
-                || !isSelectable(info)) return false;
-        if (mLauncher.isInState(NORMAL) && view instanceof BubbleTextView
-                && "both".equals(entryPoint())) {
-            enterWithItem(info);
-            return true;
+    public boolean enterFromEmptySpace() {
+        if (!isEnabled() || isHomeLocked() || "popup".equals(entryPoint())
+                || mLauncher.isSplitSelectionActive() || mLauncher.getDragController().isDragging()) {
+            return false;
         }
+        mLauncher.getStateManager().goToState(EDIT_MODE);
+        return true;
+    }
+
+    /** Normal mode delegates icon holds to the workspace drag controller. */
+    public boolean handleItemLongClick(View view) {
+        if (!mSelectionModeActive || !(view.getTag() instanceof ItemInfo info)
+                || !isSelectable(info)) return false;
         if (!canAct()) return false;
         if (mSelectedIds.isEmpty() && view instanceof FolderIcon) return false;
         if (!mSelectedIds.contains(info.id)) {
@@ -429,66 +434,81 @@ public class MultiSelectController {
 
     // ------------------------------------------------------------------ action bar
 
+    private ImageButton action(int icon, int description, int tint, int fill, Runnable onClick) {
+        ImageButton button = new ImageButton(mLauncher);
+        button.setImageResource(icon);
+        button.setColorFilter(tint);
+        button.setContentDescription(mLauncher.getString(description));
+        GradientDrawable circle = new GradientDrawable();
+        circle.setShape(GradientDrawable.OVAL);
+        circle.setColor(fill);
+        button.setBackground(new android.graphics.drawable.RippleDrawable(
+                android.content.res.ColorStateList.valueOf(0x447F80FF), circle, null));
+        button.setOnClickListener(v -> onClick.run());
+        mActionBar.addView(button, new LinearLayout.LayoutParams(dp(48), dp(48)));
+        return button;
+    }
+
     private void ensureActionBar() {
-        if (mActionBar != null) {
-            return;
-        }
+        if (mActionBar != null) return;
         boolean night = (mLauncher.getResources().getConfiguration().uiMode
                 & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
-        int textColor = night ? Color.WHITE : Color.BLACK;
-
+        int ink = night ? 0xFFF9F7FF : 0xFF211F2A;
         mActionBar = new LinearLayout(mLauncher);
-        mActionBar.setOrientation(LinearLayout.HORIZONTAL);
         mActionBar.setGravity(Gravity.CENTER_VERTICAL);
-        mActionBar.setPadding(dp(8), dp(4), dp(8), dp(4));
-        GradientDrawable background = new GradientDrawable();
-        background.setCornerRadius(dp(20));
-        background.setColor(night ? 0xE62C2C2E : 0xE6FFFFFF);
-        mActionBar.setBackground(background);
+        mActionBar.setPadding(dp(6), 0, dp(6), 0);
+        mActionBar.setClickable(true);
+        GradientDrawable surface = new GradientDrawable();
+        surface.setCornerRadius(dp(32));
+        surface.setColor(night ? 0xF523222B : 0xF5FAF9FF);
+        surface.setStroke(dp(1), night ? 0x33FFFFFF : 0xC0FFFFFF);
+        mActionBar.setBackground(surface);
         mActionBar.setElevation(dp(6));
         mActionBar.setVisibility(View.GONE);
-
+        action(R.drawable.ic_selection_settings, R.string.settings_button_text, ink,
+                0x147F80FF, () -> mLauncher.showDefaultOptions(-1, -1));
         mCountLabel = new TextView(mLauncher);
-        mCountLabel.setTextColor(textColor);
-        mCountLabel.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
+        mCountLabel.setTextColor(ink);
+        mCountLabel.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
+        mCountLabel.setTypeface(android.graphics.Typeface.create("sans-serif-medium", 0));
         mCountLabel.setGravity(Gravity.CENTER);
-        mCountLabel.setPadding(dp(6), 0, dp(6), 0);
+        mCountLabel.setSingleLine();
+        mCountLabel.setEllipsize(TextUtils.TruncateAt.END);
+        mCountLabel.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
         mActionBar.addView(mCountLabel, new LinearLayout.LayoutParams(
                 0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
-        TextView doneButton = new android.widget.Button(mLauncher);
-        doneButton.setText(R.string.multi_select_done);
-        doneButton.setAllCaps(false);
-        doneButton.setOnClickListener(v -> done());
-        mActionBar.addView(doneButton);
-
-        int stripHeight = mLauncher.getResources()
-                .getDimensionPixelSize(R.dimen.edit_mode_page_strip_height);
-        FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(
-                FrameLayout.LayoutParams.MATCH_PARENT, dp(60));
-        params.gravity = Gravity.BOTTOM;
-        params.setMargins(dp(12), 0, dp(12), stripHeight + dp(4));
+        mMore = action(R.drawable.ic_selection_more, R.string.selection_more, ink,
+                Color.TRANSPARENT, this::showActions);
+        action(R.drawable.ic_tick, R.string.multi_select_done, night ? Color.BLACK : Color.WHITE,
+                accentColor(), this::done);
+        int height = mLauncher.getResources().getDimensionPixelSize(R.dimen.edit_selection_height);
+        DragLayer.LayoutParams params = new DragLayer.LayoutParams(
+                DragLayer.LayoutParams.MATCH_PARENT, height);
+        params.gravity = Gravity.TOP | Gravity.CENTER_HORIZONTAL;
+        params.setMargins(dp(16), dp(8), dp(16), 0);
         mLauncher.getDragLayer().addView(mActionBar, params);
     }
 
     private void updateActionBar() {
-        ensureActionBar();
-        if (mMore != null) {
-            mMore.dismiss();
-            mMore = null;
-        }
         if (!mSelectionModeActive) {
-            mActionBar.setVisibility(View.GONE);
+            if (mActionBar != null) {
+                mActionBar.animate().cancel();
+                mActionBar.setVisibility(View.GONE);
+            }
             return;
         }
+        ensureActionBar();
         int count = mSelectedIds.size();
-        mCountLabel.setText(mLauncher.getString(R.string.multi_select_selected_count, count));
-        mActionBar.setVisibility(View.VISIBLE);
-        mActionBar.bringToFront();
-        if (count > 0) {
-            View anchor = count == 1
-                    ? mLauncher.getWorkspace().getViewByItemId(mSelectedIds.iterator().next()) : null;
-            mMore = new SelectionMoreButton(mLauncher, anchor, this::showActions);
+        mCountLabel.setText(count == 0 ? mLauncher.getString(R.string.multi_select_select)
+                : mLauncher.getString(R.string.multi_select_selected_count, count));
+        mMore.setVisibility(count == 0 ? View.GONE : View.VISIBLE);
+        if (mActionBar.getVisibility() != View.VISIBLE) {
+            mActionBar.setAlpha(0f);
+            mActionBar.setTranslationY(-dp(6));
+            mActionBar.setVisibility(View.VISIBLE);
+            mActionBar.animate().alpha(1f).translationY(0).setDuration(180).start();
         }
+        mActionBar.bringToFront();
     }
 
     private void showActions() {

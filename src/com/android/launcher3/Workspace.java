@@ -1969,6 +1969,37 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
         page.setAccessibilityDelegate(null);
     }
 
+    /** A stationary release opens shortcuts. Moving the pointer starts the regular drag. */
+    private DragOptions.PreDragCondition desktopIconHold(BubbleTextView icon, DragOptions options) {
+        Object original = icon.getTag();
+        int threshold = getResources().getDimensionPixelSize(R.dimen.deep_shortcuts_start_drag_threshold);
+        return new DragOptions.PreDragCondition() {
+            @Override
+            public boolean shouldStartDrag(double distance) {
+                return distance > threshold;
+            }
+
+            @Override
+            public void onPreDragStart(DropTarget.DragObject item) {
+                icon.setVisibility(INVISIBLE);
+            }
+
+            @Override
+            public void onPreDragEnd(DropTarget.DragObject item, boolean started) {
+                if (started) return;
+                icon.setVisibility(VISIBLE);
+                if (!options.releasedBeforeDrag) return;
+                icon.post(() -> {
+                    if (icon.isShown() && icon.hasWindowFocus() && icon.getTag() == original
+                            && mLauncher.isInState(NORMAL) && !mLauncher.getDragController().isDragging()
+                            && AbstractFloatingView.getTopOpenView(mLauncher) == null) {
+                        com.android.launcher3.popup.PopupContainerWithArrow.showForIcon(icon);
+                    }
+                });
+            }
+        };
+    }
+
     public void startDrag(CellInfo cellInfo, DragOptions options) {
         View child = cellInfo.cell;
 
@@ -2066,10 +2097,14 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
             mDragSourceInternal = (ShortcutAndWidgetContainer) child.getParent();
         }
 
+        boolean lockHomeScreen = PreferenceCacheExtensionsKt.firstCached(mPreferenceManager2.getLockHomeScreen());
         if (child instanceof BubbleTextView) {
             BubbleTextView btv = (BubbleTextView) child;
             if (!dragOptions.isAccessibleDrag) {
-                dragOptions.preDragCondition = btv.startLongPressAction();
+                boolean deferMenu = !lockHomeScreen && mLauncher.isInState(NORMAL)
+                        && dragObject.container == CONTAINER_DESKTOP && btv.canShowLongPressPopup();
+                dragOptions.preDragCondition = deferMenu
+                        ? desktopIconHold(btv, dragOptions) : btv.startLongPressAction();
             }
             if (btv.isDisplaySearchResult()) {
                 dragOptions.preDragEndScale = (float) mAllAppsIconSize / btv.getIconSize();
@@ -2082,7 +2117,7 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
             }
         }
 
-        boolean lockHomeScreen = PreferenceCacheExtensionsKt.firstCached(mPreferenceManager2.getLockHomeScreen());
+
         if (lockHomeScreen) {
             child.setVisibility(View.VISIBLE);
 
