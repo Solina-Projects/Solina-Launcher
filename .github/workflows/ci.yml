@@ -32,8 +32,10 @@ jobs:
         include:
           - variant: assembleLawnWithoutQuickstepGithubDebug
             artifact: Solina-Launcher-Standard-Test
+            apk: Solina-Launcher.Standard.Test-universal.apk
           - variant: assembleLawnWithoutQuickstepGithubRelease
             artifact: Solina-Launcher-Standard-Release
+            apk: Solina-Launcher.Standard.Release-v8.apk
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -106,7 +108,7 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: ${{ matrix.artifact }}
-          path: build/outputs/apk/**/*.apk
+          path: build/outputs/apk/**/${{ matrix.apk }}
           if-no-files-found: error
           retention-days: 90
 
