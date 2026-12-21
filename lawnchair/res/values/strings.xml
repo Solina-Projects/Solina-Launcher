@@ -1283,8 +1283,8 @@
     <string name="folder_size_tall">Tall 1×2</string>
     <string name="folder_size_no_space">No space for that folder size here</string>
     <string name="folder_resize_by_dragging">Resize by dragging</string>
-    <string name="folder_corner_resize_label">Resize folder by dragging corners</string>
-    <string name="folder_corner_resize_summary">Hold and release a folder, then drag a corner. Tap the three dots to customize.</string>
+    <string name="folder_corner_resize_label">Resize from the bottom right</string>
+    <string name="folder_corner_resize_summary">Hold an empty area on Home, then drag the bottom-right handle on a folder.</string>
     <string name="folder_corner_resize_max_span_label">Maximum folder width when dragging</string>
     <string name="item_resize_no_space">No space for that size here</string>
     <string name="item_resize_frame_name">Resize %1$s</string>
@@ -1527,4 +1527,7 @@
     <string name="selection_more">More options</string>
     <string name="selection_shortcuts">App shortcuts and settings</string>
     <string name="folder_preset_size">Folder size</string>
+    <string name="solina_select_page">Select page</string>
+    <string name="solina_clear_selection">Deselect all</string>
+    <string name="solina_rename_folder">Rename folder</string>
 </resources>

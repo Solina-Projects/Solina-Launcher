@@ -143,6 +143,7 @@ public class CellLayout extends ViewGroup {
     private static final int[] BACKGROUND_STATE_ACTIVE = new int[] { android.R.attr.state_active };
     private static final int[] BACKGROUND_STATE_DEFAULT = EMPTY_STATE_SET;
     protected final Drawable mBackground;
+    private Drawable mEditGlass;
 
     // These values allow a fixed measurement to be set on the CellLayout.
     private int mFixedWidth = -1;
@@ -543,7 +544,19 @@ public class CellLayout extends ViewGroup {
         // a drag). However, we also drag the mini hover background *over* one of those two
         // backgrounds
         if (mBackground.getAlpha() > 0) {
-            mBackground.draw(canvas);
+            if (mContainerType == WORKSPACE && mActivity instanceof Launcher launcher
+                    && launcher.isInState(LauncherState.EDIT_MODE)) {
+                if (mEditGlass == null) {
+                    mEditGlass = app.lawnchair.glass.LiquidGlassStyleHelper.createDrawableWithTheme(
+                            getContext(), 26f * getResources().getDisplayMetrics().density,
+                            0xFFE6FAFF, .86f, "auto");
+                }
+                mEditGlass.setAlpha(mBackground.getAlpha());
+                mEditGlass.setBounds(0, 0, getWidth(), getHeight());
+                mEditGlass.draw(canvas);
+            } else {
+                mBackground.draw(canvas);
+            }
         }
 
         if (DEBUG_VISUALIZE_OCCUPIED) {
@@ -1640,6 +1653,67 @@ public class CellLayout extends ViewGroup {
             }
             setItemPlacementDirty(false);
         }
+    }
+
+    public void cancelFolderPreview() {
+        revertTempState();
+        setUseTempCoords(false);
+        mShortcutsAndWidgets.requestLayout();
+    }
+
+    /** Preview and release use the same positions, always based on committed coordinates. */
+    public boolean layoutFolder(View folder, int width, int height, boolean commit) {
+        int count = mShortcutsAndWidgets.getChildCount();
+        int index = mShortcutsAndWidgets.indexOfChild(folder);
+        if (index < 0 || mContainerType != WORKSPACE) return false;
+        FolderReflow.Block[] source = new FolderReflow.Block[count];
+        for (int i = 0; i < count; i++) {
+            View v = mShortcutsAndWidgets.getChildAt(i);
+            CellLayoutLayoutParams lp = (CellLayoutLayoutParams) v.getLayoutParams();
+            boolean movable = lp.canReorder && v.getTag() instanceof ItemInfo item
+                    && item.id != ItemInfo.NO_ID && item.container == Favorites.CONTAINER_DESKTOP
+                    && (v instanceof BubbleTextView || v instanceof com.android.launcher3.folder.FolderIcon);
+            source[i] = new FolderReflow.Block(lp.getCellX(), lp.getCellY(),
+                    lp.cellHSpan, lp.cellVSpan, movable);
+        }
+        FolderReflow.Block[] plan = FolderReflow.plan(mCountX, mCountY, source, index,
+                width, height, mShortcutsAndWidgets.invertLayoutHorizontally());
+        if (plan == null) {
+            cancelFolderPreview();
+            return false;
+        }
+        if (!isItemPlacementDirty()) {
+            for (int i = 0; i < count; i++) {
+                CellLayoutLayoutParams lp = (CellLayoutLayoutParams)
+                        mShortcutsAndWidgets.getChildAt(i).getLayoutParams();
+                lp.setTmpCellX(lp.getCellX());
+                lp.setTmpCellY(lp.getCellY());
+            }
+        }
+        setUseTempCoords(true);
+        setItemPlacementDirty(true);
+        mTmpOccupied.clear();
+        for (int i = 0; i < count; i++) {
+            View v = mShortcutsAndWidgets.getChildAt(i);
+            FolderReflow.Block b = plan[i];
+            CellLayoutLayoutParams lp = (CellLayoutLayoutParams) v.getLayoutParams();
+            if (i != index && (lp.getTmpCellX() != b.x || lp.getTmpCellY() != b.y)) {
+                animateChildToPosition(v, b.x, b.y, REORDER_ANIMATION_DURATION, 0, false, false);
+            }
+            lp.setTmpCellX(i == index && !commit ? source[i].x : b.x);
+            lp.setTmpCellY(i == index && !commit ? source[i].y : b.y);
+            mTmpOccupied.markCells(b.x, b.y, b.w, b.h, true);
+        }
+        if (commit) {
+            CellLayoutLayoutParams lp = (CellLayoutLayoutParams) folder.getLayoutParams();
+            lp.cellHSpan = width;
+            lp.cellVSpan = height;
+            commitTempPlacement(null);
+            setUseTempCoords(false);
+            setItemPlacementDirty(false);
+        }
+        mShortcutsAndWidgets.requestLayout();
+        return true;
     }
 
     boolean createAreaForResize(int cellX, int cellY, int spanX, int spanY,

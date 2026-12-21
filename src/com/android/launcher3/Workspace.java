@@ -1982,16 +1982,22 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
     }
 
     /** Give a moving finger a head start. A stationary hold or release reveals shortcuts. */
-    private DragOptions.PreDragCondition desktopIconHold(BubbleTextView icon, DragOptions options) {
+    private DragOptions.PreDragCondition desktopIconHold(View icon, DragOptions options) {
         Object original = icon.getTag();
         int threshold = android.view.ViewConfiguration.get(getContext()).getScaledTouchSlop();
         return new DragOptions.PreDragCondition() {
             private boolean opened;
+            private com.android.launcher3.views.OptionsPopupView<Launcher> folderMenu;
             private final Runnable reveal = () -> {
                 AbstractFloatingView top = AbstractFloatingView.getTopOpenView(mLauncher);
                 if (icon.isAttachedToWindow() && icon.hasWindowFocus() && icon.getTag() == original
                         && mLauncher.isInState(NORMAL) && (top == null || top instanceof Folder)) {
-                    opened = com.android.launcher3.popup.PopupContainerWithArrow.showForIcon(icon) != null;
+                    if (icon instanceof FolderIcon folder) {
+                        folderMenu = folder.showFolderOptions();
+                        opened = folderMenu != null;
+                    } else if (icon instanceof BubbleTextView app) {
+                        opened = com.android.launcher3.popup.PopupContainerWithArrow.showForIcon(app) != null;
+                    }
                 }
             };
             private final Runnable dwell = () -> {
@@ -2014,6 +2020,9 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
             @Override
             public void onPreDragEnd(DropTarget.DragObject item, boolean started) {
                 icon.removeCallbacks(dwell);
+                if (started || !options.releasedBeforeDrag) {
+                    if (folderMenu != null) folderMenu.close(false);
+                }
                 if (started) return;
                 icon.setVisibility(VISIBLE);
                 if (!opened && options.releasedBeforeDrag) {
@@ -2137,13 +2146,13 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
                 dragOptions.preDragEndScale = (float) mAllAppsIconSize / btv.getIconSize();
             }
         } else if (child instanceof FolderIcon) {
-            // Large folders: long-press shows the folder size menu; dragging past the
-            // threshold still starts the normal folder drag.
-            if (!dragOptions.isAccessibleDrag) {
-                dragOptions.preDragCondition = ((FolderIcon) child).startLongPressAction();
+            if (!lockHomeScreen && source == this && mLauncher.isInState(NORMAL)
+                    && !dragOptions.isAccessibleDrag && !dragOptions.isKeyboardDrag
+                    && dragOptions.simulatedDndStartPoint == null) {
+                dragOptions.homeIconDrag = true;
+                dragOptions.preDragCondition = desktopIconHold(child, dragOptions);
             }
         }
-
 
         if (lockHomeScreen) {
             child.setVisibility(View.VISIBLE);

@@ -58,13 +58,10 @@ class EditModeState(id: Int) : LauncherState(id, StatsLogManager.LAUNCHER_STATE_
             var scale = (bottom - top).coerceAtLeast(1f) / cellHeight.coerceAtLeast(1)
             scale = min(scale, 1f)
 
-            val workspaceWidth = grid.deviceProperties.availableWidthPx
-            val scaledWorkspaceWidth = workspaceWidth * scale
-            val maxAvailableWidth =
-                workspaceWidth - (2 * grid.workspaceSpringLoadedMinNextPageVisiblePx)
-            if (scaledWorkspaceWidth > maxAvailableWidth) {
-                scale *= maxAvailableWidth / scaledWorkspaceWidth
-            }
+            // Keep a narrow hint of adjacent pages without reserving the full drag gutter.
+            val gutter = launcher.resources.displayMetrics.density * 16f
+            val width = grid.deviceProperties.availableWidthPx.toFloat().coerceAtLeast(1f)
+            scale = min(scale, (1f - 2f * gutter / width).coerceAtLeast(.5f))
             return scale
         }
 
@@ -105,7 +102,7 @@ class EditModeState(id: Int) : LauncherState(id, StatsLogManager.LAUNCHER_STATE_
         ScaleAndTranslation(1f, 0f, 0f)
 
     override fun getWorkspaceBackgroundAlpha(launcher: Launcher): Float {
-        return 0.2f
+        return 0.08f
     }
 
     override fun onLeavingState(launcher: Launcher?, toState: LauncherState?) {

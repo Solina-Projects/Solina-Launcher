@@ -927,8 +927,8 @@ Solina Launcher فعالیت‌های شما را زیر نظر نمی‌گیر�
     <string name="folder_size_tall">بلند ۱×۲</string>
     <string name="folder_size_no_space">برای این اندازه پوشه اینجا جا نیست</string>
     <string name="folder_resize_by_dragging">تغییر اندازه با کشیدن</string>
-    <string name="folder_corner_resize_label">تغییر اندازه پوشه با کشیدن گوشه‌ها</string>
-    <string name="folder_corner_resize_summary">پوشه را نگه دارید و رها کنید، سپس یکی از گوشه‌ها را بکشید. برای شخصی‌سازی روی سه‌نقطه بزنید.</string>
+    <string name="folder_corner_resize_label">تغییر اندازه از گوشهٔ پایین راست</string>
+    <string name="folder_corner_resize_summary">فضای خالی خانه را نگه دارید، سپس دستگیرهٔ پایین سمت راست پوشه را بکشید.</string>
     <string name="folder_corner_resize_max_span_label">بیشترین پهنای پوشه هنگام کشیدن</string>
     <string name="item_resize_no_space">برای این اندازه اینجا جا نیست</string>
     <string name="item_resize_frame_name">تغییر اندازه %1$s</string>
@@ -1169,4 +1169,7 @@ Solina Launcher فعالیت‌های شما را زیر نظر نمی‌گیر�
     <string name="selection_more">گزینه‌های بیشتر</string>
     <string name="selection_shortcuts">میان‌برها و تنظیمات برنامه</string>
     <string name="folder_preset_size">اندازهٔ پوشه</string>
+    <string name="solina_select_page">انتخاب صفحه</string>
+    <string name="solina_clear_selection">لغو انتخاب‌ها</string>
+    <string name="solina_rename_folder">تغییر نام پوشه</string>
 </resources>
