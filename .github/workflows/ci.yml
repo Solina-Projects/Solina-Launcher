@@ -3,6 +3,7 @@ name: Solina Launcher - Test and Release
 on:
   push:
     branches:
+      - main
       - 'Solina-Launcher-Test'
     paths-ignore:
       - '.idea/**'
