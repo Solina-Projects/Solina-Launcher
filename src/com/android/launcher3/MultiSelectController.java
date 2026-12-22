@@ -215,7 +215,8 @@ public class MultiSelectController {
     // ------------------------------------------------------------------ selection model
 
     private boolean isEnabled() {
-        return PreferenceManager.getInstance(mLauncher).getMultiSelectEnabled().get();
+        return !app.lawnchair.preferences.SolinaHomeStyle.isClassic(mLauncher)
+                && PreferenceManager.getInstance(mLauncher).getMultiSelectEnabled().get();
     }
 
     private String entryPoint() {

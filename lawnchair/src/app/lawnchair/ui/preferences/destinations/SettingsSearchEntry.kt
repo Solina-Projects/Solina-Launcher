@@ -59,6 +59,7 @@ private val settingsSearchIndex = listOf(
     SettingsSearchEntry(R.string.liquid_glass_studio_title, General, R.string.settings_appearance_label),
     SettingsSearchEntry(R.string.popup_menu_style_title, General, R.string.settings_appearance_label),
     SettingsSearchEntry(R.string.settings_surface_style_heading, General, R.string.settings_appearance_label),
+    SettingsSearchEntry(R.string.home_style_label, HomeScreen, R.string.home_screen_label),
     SettingsSearchEntry(R.string.folders_label, HomeScreen, R.string.home_screen_label),
     SettingsSearchEntry(R.string.smartspace_widget, HomeScreen, R.string.home_screen_label),
     SettingsSearchEntry(R.string.home_screen_grid, HomeScreen, R.string.home_screen_label),

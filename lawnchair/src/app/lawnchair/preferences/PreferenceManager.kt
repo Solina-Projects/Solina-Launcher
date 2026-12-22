@@ -124,6 +124,8 @@ class PreferenceManager @Inject constructor(
     val autoLaunchRoot = BoolPref("pref_autoLaunchRoot", false)
     val wallpaperScrolling = BoolPref("pref_wallpaperScrolling", true)
     val infiniteScrolling = BoolPref("pref_infiniteScrolling", false)
+    /** Home screen behaves like Solina 1.5.5 instead of the current design. */
+    val homeClassic = BoolPref("pref_solinaHomeClassic", false, recreate)
     val homeMenuTiles = BoolPref("pref_homeMenuTiles", false)
     val pinchDesktopPreviews = BoolPref("pref_pinchDesktopPreviews", true)
     val dropHaptics = BoolPref("pref_dropHaptics", true)

@@ -58,6 +58,7 @@ internal object ModularBackupData {
         "pref_add_icon_to_home",
         "pref_wallpaperScrolling",
         "pref_infiniteScrolling",
+        "pref_solinaHomeClassic",
         "migration_src_workspace_size",
         "migration_src_device_type",
         "migration_src_db_file",

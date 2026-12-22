@@ -833,6 +833,7 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
      */
     private void maybeCreateFrontPageOnDrag(DragObject d) {
         if (mFrontPageCreatedForDragId != -1
+                || app.lawnchair.preferences.SolinaHomeStyle.isClassic(getContext())
                 || !mPreferenceManger.getInfiniteScrolling().get()
                 || isTwoPanelEnabled()
                 || mLauncher.isWorkspaceLoading()
@@ -2334,6 +2335,7 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
             BubbleTextView btv = (BubbleTextView) child;
             if (!dragOptions.isAccessibleDrag) {
                 dragOptions.homeIconDrag = !lockHomeScreen && mLauncher.isInState(NORMAL)
+                        && !app.lawnchair.preferences.SolinaHomeStyle.isClassic(getContext())
                         && (source == this || source instanceof Folder)
                         && !dragOptions.isKeyboardDrag && dragOptions.simulatedDndStartPoint == null;
                 boolean deferMenu = dragOptions.homeIconDrag && btv.canShowLongPressPopup();
@@ -2345,6 +2347,7 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
             }
         } else if (child instanceof FolderIcon) {
             if (!lockHomeScreen && source == this && mLauncher.isInState(NORMAL)
+                    && !app.lawnchair.preferences.SolinaHomeStyle.isClassic(getContext())
                     && !dragOptions.isAccessibleDrag && !dragOptions.isKeyboardDrag
                     && dragOptions.simulatedDndStartPoint == null) {
                 dragOptions.homeIconDrag = true;

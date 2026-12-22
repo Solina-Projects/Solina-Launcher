@@ -1097,7 +1097,8 @@ public class FolderIcon extends FrameLayout implements FloatingIconViewCompanion
         if (!isAttachedToWindow() || mInfo == null || PreferenceCacheExtensionsKt.firstCached(
                 PreferenceManager2.getInstance(getContext()).getLockHomeScreen())) return null;
         PreferenceManager prefs = PreferenceManager.getInstance(getContext());
-        boolean showSizeMenu = !isInHotseat() && (prefs.getLargeFoldersEnabled().get() || isLargeFolder());
+        boolean showSizeMenu = !isInHotseat() && ((prefs.getLargeFoldersEnabled().get()
+                && !app.lawnchair.preferences.SolinaHomeStyle.isClassic(getContext())) || isLargeFolder());
         boolean showCustomMenu = prefs.getPerFolderCustomizationEnabled().get();
         boolean showExpandMenu = prefs.getExpandableFolderEnabled().get();
         Rect bounds = new Rect();
@@ -1327,7 +1328,8 @@ public class FolderIcon extends FrameLayout implements FloatingIconViewCompanion
                 || mInfo == null || mInfo.container != LauncherSettings.Favorites.CONTAINER_DESKTOP
                 || isInAppDrawer()) return false;
         PreferenceManager prefs = PreferenceManager.getInstance(getContext());
-        return prefs.getLargeFoldersEnabled().get() && prefs.getFolderCornerResizeEnabled().get()
+        return !app.lawnchair.preferences.SolinaHomeStyle.isClassic(getContext())
+                && prefs.getLargeFoldersEnabled().get() && prefs.getFolderCornerResizeEnabled().get()
                 && !PreferenceCacheExtensionsKt.firstCached(
                         PreferenceManager2.getInstance(getContext()).getLockHomeScreen());
     }

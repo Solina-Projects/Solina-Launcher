@@ -121,7 +121,8 @@ class LawnchairShortcut {
                 val prefs = PreferenceManager.getInstance(activity)
                 val prefs2 = PreferenceManager2.getInstance(activity)
                 val entry = prefs.multiSelectEntryPoint.get()
-                if (!prefs.multiSelectEnabled.get() ||
+                if (prefs.homeClassic.get() ||
+                    !prefs.multiSelectEnabled.get() ||
                     (entry != "both" && entry != "popup") ||
                     prefs2.lockHomeScreen.firstCached() ||
                     itemInfo.container != CONTAINER_DESKTOP ||
@@ -145,7 +146,7 @@ class LawnchairShortcut {
                 val prefs = PreferenceManager.getInstance(activity)
                 val prefs2 = PreferenceManager2.getInstance(activity)
                 val enlarged = itemInfo.spanX > 1 || itemInfo.spanY > 1
-                if ((!prefs.superIconEnabled.get() && !enlarged) ||
+                if (((!prefs.superIconEnabled.get() || prefs.homeClassic.get()) && !enlarged) ||
                     prefs2.lockHomeScreen.firstCached() ||
                     itemInfo.container != CONTAINER_DESKTOP ||
                     (

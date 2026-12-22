@@ -1815,4 +1815,7 @@
     <string name="solina_select_page">Select page</string>
     <string name="solina_clear_selection">Deselect all</string>
     <string name="solina_rename_folder">Rename folder</string>
+    <string name="home_style_label">Home screen style</string>
+    <string name="home_style_current">Current</string>
+    <string name="home_style_classic">Classic (1.5.5)</string>
 </resources>

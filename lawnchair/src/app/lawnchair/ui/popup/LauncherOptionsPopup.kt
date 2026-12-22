@@ -184,8 +184,13 @@ object LauncherOptionsPopup {
             ),
         )
 
+        // Classic home style: offer only what the 1.5.5 menu had.
+        val classic = app.lawnchair.preferences.SolinaHomeStyle.isClassic(launcher)
+        val newerEntries = setOf("desktop_previews", "arrange", "select_icons", "presets", "one_handed")
+
         val options = ArrayList<OptionItem>()
         optionOrder
+            .filterNot { classic && it.identifier in newerEntries }
             .filter {
                 (it.isEnabled && it.identifier != "carousel")
             }

@@ -388,7 +388,7 @@ class SolinaLauncher : QuickstepLauncher() {
     }
 
     override fun showDefaultOptions(x: Float, y: Float) {
-        if (prefs.homeMenuTiles.get()) {
+        if (prefs.homeMenuTiles.get() && !prefs.homeClassic.get()) {
             val options = OptionsPopupView.getOptions(this)
             if (options.isNotEmpty()) {
                 app.lawnchair.ui.popup.HomeMenuSheet.show(this, options)

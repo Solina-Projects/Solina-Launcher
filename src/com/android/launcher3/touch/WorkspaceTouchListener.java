@@ -105,6 +105,7 @@ public class WorkspaceTouchListener extends GestureDetector.SimpleOnGestureListe
                     public boolean onScale(ScaleGestureDetector detector) {
                         mPinchScale *= detector.getScaleFactor();
                         if (!mPinchFired && mPinchScale < 0.75f && canHandleLongPress()
+                                && !app.lawnchair.preferences.SolinaHomeStyle.isClassic(mLauncher)
                                 && app.lawnchair.preferences.PreferenceManager
                                         .getInstance(mLauncher).getPinchDesktopPreviews().get()) {
                             mPinchFired = true;

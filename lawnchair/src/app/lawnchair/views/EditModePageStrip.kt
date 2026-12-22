@@ -14,6 +14,7 @@ import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.android.app.animation.Interpolators
+import app.lawnchair.preferences.SolinaHomeStyle
 import com.android.launcher3.Launcher
 import com.android.launcher3.LauncherPrefs
 import com.android.launcher3.R
@@ -44,6 +45,11 @@ class EditModePageStrip @JvmOverloads constructor(
         }
         adapter = pageStripAdapter
         ItemTouchHelper(DragCallback()).attachToRecyclerView(this)
+    }
+
+    override fun onFinishInflate() {
+        super.onFinishInflate()
+        layoutParams?.height = resources.getDimensionPixelSize(stripHeightRes())
     }
 
     fun bindWorkspace(workspace: Workspace<*>) {
@@ -132,7 +138,13 @@ class EditModePageStrip @JvmOverloads constructor(
         if (height > 0) {
             return height.toFloat()
         }
-        return resources.getDimension(R.dimen.edit_mode_page_strip_height)
+        return resources.getDimension(stripHeightRes())
+    }
+
+    private fun stripHeightRes() = if (SolinaHomeStyle.isClassic(context)) {
+        R.dimen.edit_mode_page_strip_height_classic
+    } else {
+        R.dimen.edit_mode_page_strip_height
     }
 
     private fun applyVisibleState() {
@@ -273,7 +285,15 @@ class EditModePageStrip @JvmOverloads constructor(
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): PageStripViewHolder {
             val view = LayoutInflater.from(parent.context)
-                .inflate(R.layout.edit_mode_page_strip_item, parent, false)
+                .inflate(
+                    if (SolinaHomeStyle.isClassic(parent.context)) {
+                        R.layout.edit_mode_page_strip_item_classic
+                    } else {
+                        R.layout.edit_mode_page_strip_item
+                    },
+                    parent,
+                    false,
+                )
             return PageStripViewHolder(view)
         }
 

@@ -16,6 +16,7 @@
 package com.android.launcher3.states
 
 import android.content.Context
+import app.lawnchair.preferences.SolinaHomeStyle
 import com.android.launcher3.Flags.enableScalingRevealHomeAnimation
 import com.android.launcher3.Launcher
 import com.android.launcher3.LauncherState
@@ -72,6 +73,9 @@ class EditModeState(id: Int) : LauncherState(id, StatsLogManager.LAUNCHER_STATE_
             if (ws.childCount == 0 || launcher.dragLayer.height == 0) {
                 return ScaleAndTranslation(1f, 0f, 0f)
             }
+            if (SolinaHomeStyle.isClassic(launcher)) {
+                return getClassicScaleAndTranslation(launcher)
+            }
 
             val (top, bottom) = getEditModeWorkspaceVerticalBounds(launcher)
             val scale = getEditModeWorkspaceScale(launcher, top, bottom)
@@ -80,6 +84,35 @@ class EditModeState(id: Int) : LauncherState(id, StatsLogManager.LAUNCHER_STATE_
             val pageCenter = page.top + page.height / 2f
             val scaledCenter = ws.top + ws.pivotY + (pageCenter - ws.pivotY) * scale
             return ScaleAndTranslation(scale, 0f, (top + bottom) / 2f - scaledCenter)
+        }
+
+        /** The edit mode geometry of Solina 1.5.5: hotseat stays, page strip below it. */
+        private fun getClassicScaleAndTranslation(launcher: Launcher): ScaleAndTranslation {
+            val ws = launcher.workspace
+            val grid = launcher.deviceProfile
+            val res = launcher.resources
+            val top = (grid.getInsets().top + grid.workspacePadding.top).toFloat()
+            val stripHeight = res.getDimensionPixelSize(R.dimen.edit_mode_page_strip_height_classic)
+            val bottomGap = res.getDimensionPixelSize(R.dimen.edit_mode_workspace_bottom_gap)
+            val hotseat = launcher.hotseat
+            val bottom = if (hotseat.top > 0) {
+                hotseat.top + hotseat.translationY - bottomGap
+            } else {
+                grid.getCellLayoutSpringLoadShrunkBottom(launcher) - stripHeight
+            }
+
+            var scale = min((bottom - top) / grid.cellLayoutHeight.toFloat(), 1f)
+            val width = grid.deviceProperties.availableWidthPx
+            val maxWidth = width - (2 * grid.workspaceSpringLoadedMinNextPageVisiblePx)
+            if (width * scale > maxWidth) {
+                scale *= maxWidth / (width * scale)
+            }
+
+            val halfHeight = ws.height / 2f
+            val center = ws.top + halfHeight
+            val cellTopFromCenter = halfHeight - ws.getChildAt(0).top
+            val actualCellTop = center - cellTopFromCenter * scale
+            return ScaleAndTranslation(scale, 0f, top - actualCellTop)
         }
     }
 
@@ -96,13 +129,20 @@ class EditModeState(id: Int) : LauncherState(id, StatsLogManager.LAUNCHER_STATE_
     override fun getWorkspaceScaleAndTranslation(launcher: Launcher): ScaleAndTranslation =
         getEditModeWorkspaceScaleAndTranslation(launcher)
 
-    override fun getVisibleElements(launcher: Launcher): Int = 0
+    override fun getVisibleElements(launcher: Launcher): Int =
+        if (SolinaHomeStyle.isClassic(launcher)) super.getVisibleElements(launcher) else 0
 
-    override fun getHotseatScaleAndTranslation(launcher: Launcher) =
-        ScaleAndTranslation(1f, 0f, 0f)
+    override fun getHotseatScaleAndTranslation(launcher: Launcher): ScaleAndTranslation {
+        val offset = if (SolinaHomeStyle.isClassic(launcher)) {
+            -launcher.resources.getDimensionPixelSize(R.dimen.edit_mode_page_strip_height_classic).toFloat()
+        } else {
+            0f
+        }
+        return ScaleAndTranslation(1f, 0f, offset)
+    }
 
     override fun getWorkspaceBackgroundAlpha(launcher: Launcher): Float {
-        return 0.08f
+        return if (SolinaHomeStyle.isClassic(launcher)) 0.2f else 0.08f
     }
 
     override fun onLeavingState(launcher: Launcher?, toState: LauncherState?) {

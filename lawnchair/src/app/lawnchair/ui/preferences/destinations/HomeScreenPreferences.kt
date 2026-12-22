@@ -102,6 +102,10 @@ fun HomeScreenPreferences(
                 prefs.workspaceRows.getAdapter().state.value,
             ),
         )
+        PreferenceGroup {
+            HomeStylePreference(prefs.homeClassic.getAdapter())
+        }
+
         val lockHomeScreenAdapter = prefs2.lockHomeScreen.getAdapter()
         val showDeckLayout = prefs2.showDeckLayout.getAdapter().state.value
 
@@ -512,6 +516,22 @@ fun HomeScreenTextColorPreference(
         entries = ColorMode.entries(),
         label = stringResource(id = R.string.home_screen_text_color),
         modifier = modifier,
+    )
+}
+
+@Composable
+private fun HomeStylePreference(classicAdapter: PreferenceAdapter<Boolean>) {
+    val entries = remember {
+        listOf(
+            ListPreferenceEntry("current") { stringResource(R.string.home_style_current) },
+            ListPreferenceEntry("classic") { stringResource(R.string.home_style_classic) },
+        )
+    }
+    ListPreference(
+        entries = entries,
+        value = if (classicAdapter.state.value) "classic" else "current",
+        onValueChange = { classicAdapter.onChange(it == "classic") },
+        label = stringResource(id = R.string.home_style_label),
     )
 }
 

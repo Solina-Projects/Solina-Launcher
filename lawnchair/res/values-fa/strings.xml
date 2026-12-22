@@ -1485,4 +1485,7 @@ Solina Launcher فعالیت‌های شما را زیر نظر نمی‌گیر�
     <string name="solina_select_page">انتخاب صفحه</string>
     <string name="solina_clear_selection">لغو انتخاب‌ها</string>
     <string name="solina_rename_folder">تغییر نام پوشه</string>
+    <string name="home_style_label">سبک صفحهٔ خانه</string>
+    <string name="home_style_current">فعلی</string>
+    <string name="home_style_classic">کلاسیک (۱.۵.۵)</string>
 </resources>
