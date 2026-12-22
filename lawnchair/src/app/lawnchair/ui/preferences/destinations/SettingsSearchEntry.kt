@@ -19,6 +19,7 @@ package app.lawnchair.ui.preferences.destinations
 import android.content.Context
 import android.content.res.Configuration
 import androidx.annotation.StringRes
+import app.lawnchair.LawnchairApp
 import app.lawnchair.ui.preferences.navigation.About
 import app.lawnchair.ui.preferences.navigation.AppDrawer
 import app.lawnchair.ui.preferences.navigation.Dock
@@ -197,8 +198,12 @@ internal fun searchSettings(context: Context, query: String): List<SettingsSearc
     val english = context.createConfigurationContext(
         Configuration(context.resources.configuration).apply { setLocale(Locale.ENGLISH) },
     )
+    val recentsAvailable = LawnchairApp.isQuickstepBuild || LawnchairApp.isRecentsEnabled
     return settingsSearchIndex.filter { entry ->
-        context.getString(entry.label).contains(needle, ignoreCase = true) ||
-            english.getString(entry.label).contains(needle, ignoreCase = true)
+        (recentsAvailable || entry.route != Quickstep) &&
+            (
+                context.getString(entry.label).contains(needle, ignoreCase = true) ||
+                    english.getString(entry.label).contains(needle, ignoreCase = true)
+                )
     }
 }

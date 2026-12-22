@@ -216,9 +216,6 @@ class PreferenceManager @Inject constructor(
     )
 
     val forceIconMonochrome = BoolPref("pref_forceIconMonochrome", false)
-    val settingsDashboardLayout = StringPref("pref_settingsDashboardLayout", "grouped")
-    val settingsShowQuickStatusHeader = BoolPref("pref_settingsShowQuickStatusHeader", true)
-    val settingsSearchBarEnabled = BoolPref("pref_settingsSearchBarEnabled", true)
     val settingsColorfulIcons = BoolPref("pref_settingsColorfulIcons", true)
     val settingsStepperSliders = BoolPref("pref_settingsStepperSliders", true)
 

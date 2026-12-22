@@ -58,6 +58,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.content.getSystemService
+import app.lawnchair.LawnchairApp
 import app.lawnchair.SolinaLauncher
 import app.lawnchair.preferences.getAdapter
 import app.lawnchair.preferences.observeAsState
@@ -179,7 +180,12 @@ fun PreferencesDashboard(
             route = Motion,
             art = DashboardArt.Motion,
             accentColor = SectionStyle.Motion.accent,
-            children = listOf(Gestures, Quickstep),
+            // The Standard build has no recents/Quickstep, so its page would only say "unavailable".
+            children = if (LawnchairApp.isQuickstepBuild || LawnchairApp.isRecentsEnabled) {
+                listOf(Gestures, Quickstep)
+            } else {
+                listOf(Gestures)
+            },
         ),
         DashboardCategoryItem(
             label = stringResource(R.string.settings_system_label),
