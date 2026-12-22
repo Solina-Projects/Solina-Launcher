@@ -36,6 +36,7 @@ import app.lawnchair.ui.preferences.components.controls.ListPreference
 import app.lawnchair.ui.preferences.components.controls.ListPreferenceEntry
 import app.lawnchair.ui.preferences.components.controls.SliderPreference
 import app.lawnchair.ui.preferences.components.controls.SwitchPreference
+import app.lawnchair.ui.preferences.components.layout.AdvancedSection
 import app.lawnchair.ui.preferences.components.layout.ExpandAndShrink
 import app.lawnchair.ui.preferences.components.layout.PreferenceGroup
 import app.lawnchair.ui.preferences.components.layout.PreferenceLayout
@@ -148,33 +149,44 @@ fun FolderPreferences(
             )
         }
         val glassFrameAdapter = prefs.folderGlassFrameEnabled.getAdapter()
-        PreferenceGroup(heading = stringResource(id = R.string.folder_glass_frame_label)) {
-            SwitchPreference(
-                adapter = glassFrameAdapter,
-                label = stringResource(id = R.string.folder_glass_frame_label),
-                description = stringResource(id = R.string.folder_glass_frame_summary),
-            )
-            ExpandAndShrink(visible = glassFrameAdapter.state.value) {
-                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    ListPreference(
-                        adapter = prefs.folderGlassFrameTheme.getAdapter(),
-                        entries = glassFrameThemeEntries,
-                        label = stringResource(id = R.string.folder_glass_frame_theme_label),
-                    )
-                    SliderPreference(
-                        label = stringResource(id = R.string.folder_glass_frame_width_label),
-                        adapter = prefs.folderGlassFrameWidthDp.getAdapter(),
-                        step = 1,
-                        valueRange = 1..8,
-                        showUnit = "dp",
-                    )
-                    SliderPreference(
-                        label = stringResource(id = R.string.folder_glass_frame_opacity_label),
-                        adapter = prefs.folderGlassFrameOpacity.getAdapter(),
-                        step = 5,
-                        valueRange = 20..100,
-                        showUnit = "%",
-                    )
+        AdvancedSection(
+            title = stringResource(id = R.string.folder_glass_frame_label),
+            searchLabels = listOf(
+                stringResource(id = R.string.folder_glass_frame_label),
+                stringResource(id = R.string.folder_glass_frame_summary),
+                stringResource(id = R.string.folder_glass_frame_theme_label),
+                stringResource(id = R.string.folder_glass_frame_width_label),
+                stringResource(id = R.string.folder_glass_frame_opacity_label),
+            ),
+        ) {
+            PreferenceGroup(heading = stringResource(id = R.string.folder_glass_frame_label)) {
+                SwitchPreference(
+                    adapter = glassFrameAdapter,
+                    label = stringResource(id = R.string.folder_glass_frame_label),
+                    description = stringResource(id = R.string.folder_glass_frame_summary),
+                )
+                ExpandAndShrink(visible = glassFrameAdapter.state.value) {
+                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        ListPreference(
+                            adapter = prefs.folderGlassFrameTheme.getAdapter(),
+                            entries = glassFrameThemeEntries,
+                            label = stringResource(id = R.string.folder_glass_frame_theme_label),
+                        )
+                        SliderPreference(
+                            label = stringResource(id = R.string.folder_glass_frame_width_label),
+                            adapter = prefs.folderGlassFrameWidthDp.getAdapter(),
+                            step = 1,
+                            valueRange = 1..8,
+                            showUnit = "dp",
+                        )
+                        SliderPreference(
+                            label = stringResource(id = R.string.folder_glass_frame_opacity_label),
+                            adapter = prefs.folderGlassFrameOpacity.getAdapter(),
+                            step = 5,
+                            valueRange = 20..100,
+                            showUnit = "%",
+                        )
+                    }
                 }
             }
         }
@@ -190,21 +202,30 @@ fun FolderPreferences(
             )
         }
         val expandableFolderAdapter = prefs.expandableFolderEnabled.getAdapter()
-        PreferenceGroup(heading = stringResource(id = R.string.expandable_folder_label)) {
-            SwitchPreference(
-                adapter = expandableFolderAdapter,
-                label = stringResource(id = R.string.expandable_folder_label),
-                description = stringResource(id = R.string.expandable_folder_summary),
-            )
-            ExpandAndShrink(visible = expandableFolderAdapter.state.value) {
-                SliderPreference(
-                    label = stringResource(
-                        id = R.string.expandable_folder_max_rows_label,
-                    ),
-                    adapter = prefs.expandableFolderMaxRows.getAdapter(),
-                    step = 1,
-                    valueRange = 2..5,
+        AdvancedSection(
+            title = stringResource(id = R.string.expandable_folder_label),
+            searchLabels = listOf(
+                stringResource(id = R.string.expandable_folder_label),
+                stringResource(id = R.string.expandable_folder_summary),
+                stringResource(id = R.string.expandable_folder_max_rows_label),
+            ),
+        ) {
+            PreferenceGroup(heading = stringResource(id = R.string.expandable_folder_label)) {
+                SwitchPreference(
+                    adapter = expandableFolderAdapter,
+                    label = stringResource(id = R.string.expandable_folder_label),
+                    description = stringResource(id = R.string.expandable_folder_summary),
                 )
+                ExpandAndShrink(visible = expandableFolderAdapter.state.value) {
+                    SliderPreference(
+                        label = stringResource(
+                            id = R.string.expandable_folder_max_rows_label,
+                        ),
+                        adapter = prefs.expandableFolderMaxRows.getAdapter(),
+                        step = 1,
+                        valueRange = 2..5,
+                    )
+                }
             }
         }
         val largeFoldersAdapter = prefs.largeFoldersEnabled.getAdapter()
@@ -261,19 +282,28 @@ fun FolderPreferences(
         }
 
         val homeScreenLabelsAdapter = prefs2.showIconLabelsOnHomeScreenFolder.getAdapter()
-        PreferenceGroup(heading = stringResource(id = R.string.icons)) {
-            SwitchPreference(
-                adapter = homeScreenLabelsAdapter,
-                label = stringResource(id = R.string.show_labels),
-            )
-            ExpandAndShrink(visible = homeScreenLabelsAdapter.state.value) {
-                SliderPreference(
-                    label = stringResource(id = R.string.label_size),
-                    adapter = prefs2.homeIconLabelFolderSizeFactor.getAdapter(),
-                    step = 0.1f,
-                    valueRange = 0.5F..1.5F,
-                    showAsPercentage = true,
+        AdvancedSection(
+            title = stringResource(id = R.string.icons),
+            searchLabels = listOf(
+                stringResource(id = R.string.icons),
+                stringResource(id = R.string.show_labels),
+                stringResource(id = R.string.label_size),
+            ),
+        ) {
+            PreferenceGroup(heading = stringResource(id = R.string.icons)) {
+                SwitchPreference(
+                    adapter = homeScreenLabelsAdapter,
+                    label = stringResource(id = R.string.show_labels),
                 )
+                ExpandAndShrink(visible = homeScreenLabelsAdapter.state.value) {
+                    SliderPreference(
+                        label = stringResource(id = R.string.label_size),
+                        adapter = prefs2.homeIconLabelFolderSizeFactor.getAdapter(),
+                        step = 0.1f,
+                        valueRange = 0.5F..1.5F,
+                        showAsPercentage = true,
+                    )
+                }
             }
         }
     }

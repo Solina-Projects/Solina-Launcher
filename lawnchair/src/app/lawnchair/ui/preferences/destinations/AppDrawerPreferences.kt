@@ -230,43 +230,59 @@ fun AppDrawerPreferences(
 
         val showCategoryBarAdapter = prefs.drawerShowCategoryBar.getAdapter()
         val cardStyleAdapter = prefs.drawerCaddyCardStyle.getAdapter()
-        PreferenceGroup(heading = stringResource(id = R.string.drawer_caddy_and_cards_heading)) {
-            SwitchPreference(
-                adapter = showCategoryBarAdapter,
-                label = stringResource(id = R.string.drawer_show_category_bar_label),
-                description = stringResource(id = R.string.drawer_show_category_bar_summary),
-            )
-            ExpandAndShrink(visible = showCategoryBarAdapter.state.value) {
-                ListPreference(
-                    adapter = prefs.drawerCategoryBarStyle.getAdapter(),
-                    entries = categoryBarStyleEntries,
-                    label = stringResource(id = R.string.drawer_category_bar_style_label),
+        AdvancedSection(
+            title = stringResource(id = R.string.drawer_caddy_and_cards_heading),
+            searchLabels = listOf(
+                stringResource(id = R.string.drawer_caddy_and_cards_heading),
+                stringResource(id = R.string.drawer_show_category_bar_label),
+                stringResource(id = R.string.drawer_show_category_bar_summary),
+                stringResource(id = R.string.drawer_category_bar_style_label),
+                stringResource(id = R.string.drawer_caddy_show_counts_label),
+                stringResource(id = R.string.drawer_caddy_show_counts_summary),
+                stringResource(id = R.string.drawer_caddy_card_style_label),
+                stringResource(id = R.string.drawer_caddy_card_radius_label),
+                stringResource(id = R.string.drawer_apply_card_to_apps_label),
+                stringResource(id = R.string.drawer_apply_card_to_apps_summary),
+            ),
+        ) {
+            PreferenceGroup(heading = stringResource(id = R.string.drawer_caddy_and_cards_heading)) {
+                SwitchPreference(
+                    adapter = showCategoryBarAdapter,
+                    label = stringResource(id = R.string.drawer_show_category_bar_label),
+                    description = stringResource(id = R.string.drawer_show_category_bar_summary),
                 )
-            }
-            SwitchPreference(
-                adapter = prefs.drawerCaddyShowCounts.getAdapter(),
-                label = stringResource(id = R.string.drawer_caddy_show_counts_label),
-                description = stringResource(id = R.string.drawer_caddy_show_counts_summary),
-            )
-            ListPreference(
-                adapter = cardStyleAdapter,
-                entries = cardStyleEntries,
-                label = stringResource(id = R.string.drawer_caddy_card_style_label),
-            )
-            ExpandAndShrink(visible = cardStyleAdapter.state.value != "none") {
-                Column {
-                    SliderPreference(
-                        label = stringResource(id = R.string.drawer_caddy_card_radius_label),
-                        adapter = prefs.drawerCaddyCardRadius.getAdapter(),
-                        step = 2,
-                        valueRange = 8..32,
-                        showUnit = "dp",
+                ExpandAndShrink(visible = showCategoryBarAdapter.state.value) {
+                    ListPreference(
+                        adapter = prefs.drawerCategoryBarStyle.getAdapter(),
+                        entries = categoryBarStyleEntries,
+                        label = stringResource(id = R.string.drawer_category_bar_style_label),
                     )
-                    SwitchPreference(
-                        adapter = prefs.drawerApplyCardToApps.getAdapter(),
-                        label = stringResource(id = R.string.drawer_apply_card_to_apps_label),
-                        description = stringResource(id = R.string.drawer_apply_card_to_apps_summary),
-                    )
+                }
+                SwitchPreference(
+                    adapter = prefs.drawerCaddyShowCounts.getAdapter(),
+                    label = stringResource(id = R.string.drawer_caddy_show_counts_label),
+                    description = stringResource(id = R.string.drawer_caddy_show_counts_summary),
+                )
+                ListPreference(
+                    adapter = cardStyleAdapter,
+                    entries = cardStyleEntries,
+                    label = stringResource(id = R.string.drawer_caddy_card_style_label),
+                )
+                ExpandAndShrink(visible = cardStyleAdapter.state.value != "none") {
+                    Column {
+                        SliderPreference(
+                            label = stringResource(id = R.string.drawer_caddy_card_radius_label),
+                            adapter = prefs.drawerCaddyCardRadius.getAdapter(),
+                            step = 2,
+                            valueRange = 8..32,
+                            showUnit = "dp",
+                        )
+                        SwitchPreference(
+                            adapter = prefs.drawerApplyCardToApps.getAdapter(),
+                            label = stringResource(id = R.string.drawer_apply_card_to_apps_label),
+                            description = stringResource(id = R.string.drawer_apply_card_to_apps_summary),
+                        )
+                    }
                 }
             }
         }
@@ -387,46 +403,58 @@ fun AppDrawerPreferences(
             )
         }
         val showDrawerLabels = prefs2.showIconLabelsInDrawer.getAdapter()
-        PreferenceGroup(heading = stringResource(id = R.string.icons)) {
-            SliderPreference(
-                label = stringResource(id = R.string.icon_sizes),
-                adapter = prefs2.drawerIconSizeFactor.getAdapter(),
-                step = 0.1f,
-                valueRange = 0.5F..1.5F,
-                showAsPercentage = true,
-            )
-            SwitchPreference(
-                adapter = showDrawerLabels,
-                label = stringResource(id = R.string.show_labels),
-            )
-            ExpandAndShrink(
-                visible = showDrawerLabels.state.value,
-            ) {
-                Column {
-                    SliderPreference(
-                        label = stringResource(id = R.string.label_size),
-                        adapter = prefs2.drawerIconLabelSizeFactor.getAdapter(),
-                        step = 0.1F,
-                        valueRange = 0.5F..1.5F,
-                        showAsPercentage = true,
-                    )
-                    SliderPreference(
-                        label = stringResource(id = R.string.drawer_label_vertical_offset),
-                        adapter = prefs2.drawerIconLabelVerticalOffset.getAdapter(),
-                        step = 1f,
-                        valueRange = -16f..16f,
-                        showUnit = "dp",
-                    )
-                    ColorPreference(preference = prefs2.drawerIconLabelColor)
-                }
-            }
-            ExpandAndShrink(
-                visible = showDrawerLabels.state.value,
-            ) {
-                SwitchPreference(
-                    adapter = prefs2.twoLineAllApps.getAdapter(),
-                    label = stringResource(R.string.twoline_label),
+        AdvancedSection(
+            title = stringResource(id = R.string.icons),
+            searchLabels = listOf(
+                stringResource(id = R.string.icons),
+                stringResource(id = R.string.icon_sizes),
+                stringResource(id = R.string.show_labels),
+                stringResource(id = R.string.label_size),
+                stringResource(id = R.string.drawer_label_vertical_offset),
+                stringResource(id = R.string.twoline_label),
+            ),
+        ) {
+            PreferenceGroup(heading = stringResource(id = R.string.icons)) {
+                SliderPreference(
+                    label = stringResource(id = R.string.icon_sizes),
+                    adapter = prefs2.drawerIconSizeFactor.getAdapter(),
+                    step = 0.1f,
+                    valueRange = 0.5F..1.5F,
+                    showAsPercentage = true,
                 )
+                SwitchPreference(
+                    adapter = showDrawerLabels,
+                    label = stringResource(id = R.string.show_labels),
+                )
+                ExpandAndShrink(
+                    visible = showDrawerLabels.state.value,
+                ) {
+                    Column {
+                        SliderPreference(
+                            label = stringResource(id = R.string.label_size),
+                            adapter = prefs2.drawerIconLabelSizeFactor.getAdapter(),
+                            step = 0.1F,
+                            valueRange = 0.5F..1.5F,
+                            showAsPercentage = true,
+                        )
+                        SliderPreference(
+                            label = stringResource(id = R.string.drawer_label_vertical_offset),
+                            adapter = prefs2.drawerIconLabelVerticalOffset.getAdapter(),
+                            step = 1f,
+                            valueRange = -16f..16f,
+                            showUnit = "dp",
+                        )
+                        ColorPreference(preference = prefs2.drawerIconLabelColor)
+                    }
+                }
+                ExpandAndShrink(
+                    visible = showDrawerLabels.state.value,
+                ) {
+                    SwitchPreference(
+                        adapter = prefs2.twoLineAllApps.getAdapter(),
+                        label = stringResource(R.string.twoline_label),
+                    )
+                }
             }
         }
         PreferenceGroup(heading = stringResource(id = R.string.advanced)) {
