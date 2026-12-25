@@ -1926,21 +1926,28 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
                 }
                 break;
             case "depth_stack":
+                // The entering page is pulled partway towards the center and
+                // sinks/fades like a card under the stack (classic depth
+                // transformer). translationX = +p * w * fraction counteracts
+                // the scroll motion, as in "depth"/"card_stack" above; the
+                // alpha reaches 0 at the edge so the page does not pop in.
                 sw.setPivotX(w * 0.5f);
                 sw.setPivotY(h * 0.5f);
                 if (p < 0f) {
-                    sw.setTranslationX(-p * w * 0.52f * intensity);
+                    sw.setTranslationX(p * w * 0.52f * intensity);
                     float scale = Utilities.boundToRange(1f - 0.24f * absP * intensity, 0.65f, 1f);
                     sw.setScaleX(scale);
                     sw.setScaleY(scale);
                     if (!fade) {
-                        sw.setAlpha(Utilities.boundToRange(1f - 0.65f * absP, 0.15f, 1f));
+                        sw.setAlpha(Utilities.boundToRange(1f - absP, 0f, 1f));
                     }
                 } else if (!fade) {
                     sw.setAlpha(1f);
                 }
                 break;
             case "carousel":
+                // Pages swing around the vertical center axis and dip down,
+                // like seats on a carousel.
                 sw.setPivotX(w * 0.5f);
                 sw.setPivotY(h * 0.5f);
                 float cScale = Utilities.boundToRange(1f - 0.22f * absP * intensity, 0.68f, 1f);
@@ -1953,6 +1960,7 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
                 }
                 break;
             case "windmill":
+                // Pages arc around a pivot below the screen, like windmill blades.
                 sw.setPivotX(w * 0.5f);
                 sw.setPivotY(h * 1.15f);
                 sw.setRotation(-18f * p * intensity);

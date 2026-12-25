@@ -69,6 +69,9 @@ fun MotionPreferences(modifier: Modifier = Modifier) {
             ListPreferenceEntry("wipe") { stringResource(R.string.workspace_transition_wipe) },
             ListPreferenceEntry("zoom_fade") { stringResource(R.string.workspace_transition_zoom_fade) },
             ListPreferenceEntry("throw") { stringResource(R.string.workspace_transition_throw) },
+            ListPreferenceEntry("depth_stack") { stringResource(R.string.workspace_transition_depth) },
+            ListPreferenceEntry("carousel") { stringResource(R.string.workspace_transition_carousel) },
+            ListPreferenceEntry("windmill") { stringResource(R.string.workspace_transition_windmill) },
         )
     }
     val pageTransitionAdapter = prefs.workspacePageTransition.getAdapter()

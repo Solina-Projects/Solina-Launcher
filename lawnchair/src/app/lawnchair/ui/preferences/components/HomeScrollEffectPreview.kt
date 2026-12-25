@@ -244,5 +244,34 @@ private fun GraphicsLayerScope.applyHomeScrollEffect(
             scaleY = scale
             alpha = (1f - 0.20f * absP).coerceIn(0.5f, 1f)
         }
+
+        "depth_stack" -> {
+            if (p < 0f) {
+                // Workspace pulls the entering page partway towards the
+                // center (translationX = +p * w * 0.52 * intensity on top of
+                // the natural slide) while it sinks and fades in.
+                translationX = -p * pageWidth + p * pageWidth * 0.52f * intensity
+                val scale = (1f - 0.24f * absP * intensity).coerceIn(0.65f, 1f)
+                scaleX = scale
+                scaleY = scale
+                alpha = (1f - absP).coerceIn(0f, 1f)
+            }
+        }
+
+        "carousel" -> {
+            rotationY = -26f * p * intensity
+            translationY = absP * 18f * density * intensity
+            val scale = (1f - 0.22f * absP * intensity).coerceIn(0.68f, 1f)
+            scaleX = scale
+            scaleY = scale
+            alpha = (1f - 0.35f * absP).coerceIn(0.25f, 1f)
+        }
+
+        "windmill" -> {
+            transformOrigin = TransformOrigin(0.5f, 1.15f)
+            rotationZ = -18f * p * intensity
+            translationY = absP * 22f * density * intensity
+            alpha = (1f - 0.30f * absP).coerceIn(0.25f, 1f)
+        }
     }
 }
