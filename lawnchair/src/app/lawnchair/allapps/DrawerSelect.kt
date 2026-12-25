@@ -27,6 +27,7 @@ import app.lawnchair.launcher
 import app.lawnchair.preferences2.PreferenceManager2
 import app.lawnchair.preferences2.firstCached
 import app.lawnchair.security.AppLockStore
+import com.android.launcher3.MultiSelectState
 import com.android.launcher3.R
 import com.android.launcher3.model.data.AppInfo
 import kotlinx.coroutines.launch
@@ -41,13 +42,21 @@ object DrawerSelect {
             Toast.makeText(context, R.string.drawer_select_nothing, Toast.LENGTH_SHORT).show()
             return
         }
+        // Same selection state as home edit-mode multi-select. The dialog
+        // needs a BooleanArray mirror for its checkboxes; the state is the
+        // source of truth for what was chosen.
+        val selection = MultiSelectState<AppInfo>()
         val checked = BooleanArray(apps.size)
         val labels = apps.map { it.title?.toString().orEmpty().ifBlank { "?" } }.toTypedArray()
         AlertDialog.Builder(context)
             .setTitle(R.string.drawer_select_title)
-            .setMultiChoiceItems(labels, checked) { _, which, isChecked -> checked[which] = isChecked }
+            .setMultiChoiceItems(labels, checked) { _, which, isChecked ->
+                checked[which] = isChecked
+                if (isChecked) selection.select(apps[which]) else selection.deselect(apps[which])
+            }
             .setPositiveButton(R.string.drawer_select_next) { _, _ ->
-                val chosen = apps.filterIndexed { index, _ -> checked[index] }
+                // Drawer order, exactly as before (not tap order).
+                val chosen = apps.filter { selection.contains(it) }
                 if (chosen.isEmpty()) {
                     Toast.makeText(context, R.string.drawer_select_none_chosen, Toast.LENGTH_SHORT).show()
                 } else {
@@ -121,7 +130,10 @@ object DrawerSelect {
             .setItems(groups.map { it.title }.toTypedArray()) { _, which ->
                 val group = groups[which]
                 val launcher = context.launcher
-                val merged = (group.itemComponentKeys + chosen.map { it.toComponentKey().toString() }).distinct()
+                val merged = MultiSelectState.mergeDistinct(
+                    group.itemComponentKeys,
+                    chosen.map { it.toComponentKey().toString() },
+                )
                 launcher.lifecycleScope.launch {
                     FolderService.INSTANCE.get(launcher.application)
                         .updateFolderWithItems(group.id, group.title, merged)

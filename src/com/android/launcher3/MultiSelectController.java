@@ -64,7 +64,6 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashSet;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.WeakHashMap;
@@ -81,7 +80,7 @@ import java.util.WeakHashMap;
 public class MultiSelectController {
 
     private final Launcher mLauncher;
-    private final Set<Integer> mSelectedIds = new LinkedHashSet<>();
+    private final MultiSelectState<Integer> mSelection = new MultiSelectState<>();
     private final WeakHashMap<View, Drawable> mBadges = new WeakHashMap<>();
 
     private boolean mSelectionModeActive;
@@ -114,7 +113,7 @@ public class MultiSelectController {
         mSelectionModeActive = mPendingSelectId != ItemInfo.NO_ID
                 || "both".equals(entry) || "edit_mode".equals(entry);
         if (mPendingSelectId != ItemInfo.NO_ID) {
-            mSelectedIds.add(mPendingSelectId);
+            mSelection.select(mPendingSelectId);
             mPendingSelectId = ItemInfo.NO_ID;
         }
         refreshBadges();
@@ -141,7 +140,7 @@ public class MultiSelectController {
         }
         if (mLauncher.isInState(EDIT_MODE)) {
             mSelectionModeActive = true;
-            mSelectedIds.add(info.id);
+            mSelection.select(info.id);
             refreshBadges();
             updateActionBar();
             return;
@@ -191,24 +190,22 @@ public class MultiSelectController {
         if (!mSelectionModeActive || !(view.getTag() instanceof ItemInfo info)
                 || !isSelectable(info)) return false;
         if (!canAct()) return false;
-        if (!mSelectedIds.contains(info.id)) {
+        if (!mSelection.contains(info.id)) {
             toggle(info);
         }
-        SelectionDrag drag = new SelectionDrag(mLauncher, this, view, info.id, mSelectedIds.size());
+        SelectionDrag drag = new SelectionDrag(mLauncher, this, view, info.id, mSelection.size());
         if (!view.startDragAndDrop(null, drag, drag, 0)) toast(R.string.multi_select_failed);
         return true;
     }
 
     private void toggle(ItemInfo info) {
-        if (!mSelectedIds.remove(info.id)) {
-            mSelectedIds.add(info.id);
-        }
+        mSelection.toggle(info.id);
         refreshBadges();
         updateActionBar();
     }
 
     private void clearSelection() {
-        mSelectedIds.clear();
+        mSelection.clear();
         refreshBadges();
     }
 
@@ -264,7 +261,7 @@ public class MultiSelectController {
         Workspace<?> workspace = mLauncher.getWorkspace();
         List<SelectedItem> result = new ArrayList<>();
         Set<Integer> stale = new HashSet<>();
-        for (int id : mSelectedIds) {
+        for (int id : mSelection.snapshot()) {
             View view = workspace.getViewByItemId(id);
             Object tag = view == null ? null : view.getTag();
             if (tag instanceof ItemInfo && isSelectable((ItemInfo) tag)) {
@@ -274,10 +271,10 @@ public class MultiSelectController {
             }
         }
         if (!stale.isEmpty()) {
-            mSelectedIds.removeAll(stale);
+            mSelection.removeAll(stale);
             refreshBadges();
         }
-        // LinkedHashSet preserves badge order across pages and rebindings.
+        // MultiSelectState preserves badge order across pages and rebindings.
         return result;
     }
 
@@ -301,7 +298,7 @@ public class MultiSelectController {
                 if (child instanceof FolderIcon folder) folder.updateEditGrip(mSelectionModeActive);
                 Object tag = child.getTag();
                 boolean selected = mSelectionModeActive && tag instanceof ItemInfo
-                        && mSelectedIds.contains(((ItemInfo) tag).id);
+                        && mSelection.contains(((ItemInfo) tag).id);
                 applyBadge(child, selected);
             }
         }
@@ -309,7 +306,7 @@ public class MultiSelectController {
         for (View view : new ArrayList<>(mBadges.keySet())) {
             Object tag = view.getTag();
             boolean selected = mSelectionModeActive && tag instanceof ItemInfo
-                    && mSelectedIds.contains(((ItemInfo) tag).id)
+                    && mSelection.contains(((ItemInfo) tag).id)
                     && view.getParent() instanceof ShortcutAndWidgetContainer;
             if (!selected) {
                 applyBadge(view, false);
@@ -371,12 +368,7 @@ public class MultiSelectController {
     }
 
     private int selectionNumber(int id) {
-        int n = 0;
-        for (int selected : mSelectedIds) {
-            n++;
-            if (selected == id) return n;
-        }
-        return 0;
+        return mSelection.numberOf(id);
     }
 
     private static class BadgeDrawable extends Drawable {
@@ -514,7 +506,7 @@ public class MultiSelectController {
                 }
                 items.sort(Comparator.comparingInt((ItemInfo item) -> item.cellY)
                         .thenComparingInt(item -> item.cellX));
-                for (ItemInfo item : items) mSelectedIds.add(item.id);
+                for (ItemInfo item : items) mSelection.select(item.id);
             }
             refreshBadges();
             updateActionBar();
@@ -597,7 +589,7 @@ public class MultiSelectController {
             return;
         }
         ensureActionBar();
-        int count = mSelectedIds.size();
+        int count = mSelection.size();
         mCountLabel.setText(count == 0 ? mLauncher.getString(R.string.multi_select_select)
                 : mLauncher.getString(R.string.multi_select_selected_count, count));
         mMore.setVisibility(count == 0 ? View.GONE : View.VISIBLE);
@@ -836,7 +828,7 @@ public class MultiSelectController {
         }
         List<SelectedItem> items = resolveSelected();
         if (items.isEmpty() || !allFolderAcceptable(items)
-                || mSelectedIds.contains(folderIcon.mInfo.id)) {
+                || mSelection.contains(folderIcon.mInfo.id)) {
             toast(R.string.multi_select_failed);
             return;
         }
@@ -994,7 +986,7 @@ public class MultiSelectController {
         clearPreview();
         if (!canAct() || mLauncher.isWorkspaceLoading()) return false;
         List<SelectedItem> moving = resolveSelected();
-        if (moving.size() != count || !mSelectedIds.contains(anchorId)) {
+        if (moving.size() != count || !mSelection.contains(anchorId)) {
             updateActionBar();
             return false;
         }
@@ -1008,7 +1000,7 @@ public class MultiSelectController {
         ShortcutAndWidgetContainer container = target.getShortcutsAndWidgets();
         for (int i = 0; i < container.getChildCount(); i++) {
             View child = container.getChildAt(i);
-            if (child.getTag() instanceof ItemInfo info && mSelectedIds.contains(info.id)) continue;
+            if (child.getTag() instanceof ItemInfo info && mSelection.contains(info.id)) continue;
             if (!(child.getLayoutParams() instanceof
                     com.android.launcher3.celllayout.CellLayoutLayoutParams lp)) return false;
             markOccupied(occupied, lp.getCellX(), lp.getCellY(), lp.cellHSpan, lp.cellVSpan);
