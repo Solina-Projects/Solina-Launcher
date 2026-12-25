@@ -263,7 +263,7 @@ public abstract class BaseAllAppsAdapter<T extends Context & ActivityContext> ex
         switch (viewType) {
             case VIEW_TYPE_ICON:
                 boolean listMode = app.lawnchair.preferences.PreferenceManager
-                        .getInstance(mLayoutInflater.getContext()).getDrawerListMode().get();
+                        .getInstance(mLayoutInflater.getContext()).isDrawerListLayout();
                 int layout = listMode ? R.layout.all_apps_icon_row
                         : mActivityContext.getDeviceProfile().inv.enableTwoLinesInAllApps
                         ? R.layout.all_apps_icon_twoline : R.layout.all_apps_icon;

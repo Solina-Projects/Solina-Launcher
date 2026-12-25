@@ -194,7 +194,6 @@ class PreferenceManager @Inject constructor(
     val wallpaperBlur = IntPref("pref_wallpaperBlur", 25, recreate)
     val wallpaperBlurFactorThreshold = FloatPref("pref_wallpaperBlurFactor", 3.0F, recreate)
 
-    val drawerList = BoolPref("pref_drawerList", true, recreate)
     val folderApps = BoolPref("pref_hideFolderApps", true, reloadGrid)
 
     val recentsActionScreenshot = BoolPref("pref_recentsActionScreenshot", !isOnePlusStock)
@@ -231,12 +230,22 @@ class PreferenceManager @Inject constructor(
     val smartspaceCardCornerRadius = IntPref("pref_smartspaceCardCornerRadius", 22, recreate)
     val smartspaceDatePillBadge = BoolPref("pref_smartspaceDatePillBadge", false, recreate)
     val smartspaceDateTextSizeScale = IntPref("pref_smartspaceDateTextSizeScale", 100, recreate)
-    val drawerShowCategoryBar = BoolPref("pref_drawerShowCategoryBar", false, recreate)
+    // Canonical drawer layout (settings cleanup): one key for the two old
+    // booleans pref_drawerList (classic vs caddy grouping) and
+    // pref_drawerListMode (grid vs row rendering), which were orthogonal
+    // dimensions, so all four combinations survive as values:
+    // "classic_grid" (default, old defaults), "classic_list", "caddy_grid",
+    // "caddy_list". Legacy values are migrated in migrateLegacyDrawerPrefs().
+    val drawerLayoutMode = StringPref("pref_drawerLayoutMode", "classic_grid", recreate)
 
-    // Solina drawer tabs (Supernova borrow batch 5): All + user groups + Work as
-    // swipeable tabs at the top of the drawer. On by default; when off, the drawer
-    // behaves exactly as before (category bar only if pref_drawerShowCategoryBar).
-    val drawerTabsEnabled = BoolPref("pref_drawerTabsEnabled", true, recreate)
+    // Canonical drawer top bar (settings cleanup): one key for the two old
+    // booleans pref_drawerTabsEnabled (default on) and
+    // pref_drawerShowCategoryBar (default off). The bar had three visible
+    // states, kept as values: "tabs" (default; All + groups + Work swipeable
+    // tabs, Supernova borrow batch 5), "category" (quick category chips) and
+    // "none". When tabs were on the category bar was never shown, so the old
+    // tabs+category combination migrates to "tabs" with identical behavior.
+    val drawerBarMode = StringPref("pref_drawerBarMode", "tabs", recreate)
     val drawerCategoryBarStyle = StringPref("pref_drawerCategoryBarStyle", "floating_glass", recreate)
     val drawerCaddyShowCounts = BoolPref("pref_drawerCaddyShowCounts", true, recreate)
     val drawerCaddyDisplayMode = StringPref("pref_drawerCaddyDisplayMode", "folders", recreate)
@@ -250,7 +259,6 @@ class PreferenceManager @Inject constructor(
     // Drawer redesign: which look preset was applied last ("custom" = hand-tuned), list layout,
     // search bar that hides while scrolling down, soft entrance animations, scroller bubble pop.
     val drawerLookPreset = StringPref("pref_drawerLookPreset", "custom")
-    val drawerListMode = BoolPref("pref_drawerListMode", false, recreate)
     val drawerAutoHideSearch = BoolPref("pref_drawerAutoHideSearch", true)
     val drawerEntryAnimations = BoolPref("pref_drawerEntryAnimations", true)
     val drawerScrollerPop = BoolPref("pref_drawerScrollerPop", true)
@@ -415,7 +423,88 @@ class PreferenceManager @Inject constructor(
         MSDLPlayer.SYSTEM_FEEDBACK_LEVEL = FeedbackLevel.entries[normalizedLevel]
     }
 
+    /** Classic grouping (user folders + remaining apps) vs caddy sections. */
+    fun isDrawerClassicLayout() = drawerLayoutMode.get().startsWith("classic")
+
+    /** Row rendering instead of the icon grid. */
+    fun isDrawerListLayout() = drawerLayoutMode.get().endsWith("list")
+
+    fun isDrawerTabsEnabled() = drawerBarMode.get() == "tabs"
+
+    fun isDrawerCategoryBarEnabled() = drawerBarMode.get() == "category"
+
+    /**
+     * Migrates the legacy drawer booleans (pref_drawerList,
+     * pref_drawerListMode, pref_drawerTabsEnabled, pref_drawerShowCategoryBar)
+     * into the canonical drawerLayoutMode / drawerBarMode keys and removes the
+     * legacy keys. Idempotent and presence-based (not version-based), so it
+     * also translates old backups that restore the legacy keys directly;
+     * ModularBackupData calls this after a restore. If legacy keys are
+     * present they win over the canonical value: a modular restore removes
+     * the canonical key before writing legacy ones, and legacy keys can only
+     * reappear from an old backup or a downgrade, both newer user intent.
+     * Missing legacy keys fall back to their old defaults, preserving the
+     * exact previous behavior. Invalid canonical values reset to defaults.
+     */
+    fun migrateLegacyDrawerPrefs() {
+        fun legacyBoolean(key: String, default: Boolean): Boolean = try {
+            sp.getBoolean(key, default)
+        } catch (_: ClassCastException) {
+            default
+        }
+        val editor = sp.edit()
+        var changed = false
+        if (sp.contains("pref_drawerList") || sp.contains("pref_drawerListMode")) {
+            val classic = legacyBoolean("pref_drawerList", true)
+            val list = legacyBoolean("pref_drawerListMode", false)
+            editor.putString(
+                "pref_drawerLayoutMode",
+                (if (classic) "classic" else "caddy") + "_" + (if (list) "list" else "grid"),
+            )
+            editor.remove("pref_drawerList")
+            editor.remove("pref_drawerListMode")
+            changed = true
+        } else if (sp.contains("pref_drawerLayoutMode") &&
+            sp.getString("pref_drawerLayoutMode", null) !in
+            setOf("classic_grid", "classic_list", "caddy_grid", "caddy_list")
+        ) {
+            editor.putString("pref_drawerLayoutMode", "classic_grid")
+            changed = true
+        }
+        if (sp.contains("pref_drawerTabsEnabled") || sp.contains("pref_drawerShowCategoryBar")) {
+            val tabs = legacyBoolean("pref_drawerTabsEnabled", true)
+            val category = legacyBoolean("pref_drawerShowCategoryBar", false)
+            editor.putString(
+                "pref_drawerBarMode",
+                when {
+                    tabs -> "tabs"
+                    category -> "category"
+                    else -> "none"
+                },
+            )
+            editor.remove("pref_drawerTabsEnabled")
+            editor.remove("pref_drawerShowCategoryBar")
+            changed = true
+        } else if (sp.contains("pref_drawerBarMode") &&
+            sp.getString("pref_drawerBarMode", null) !in setOf("tabs", "category", "none")
+        ) {
+            editor.putString("pref_drawerBarMode", "tabs")
+            changed = true
+        }
+        if (changed) {
+            // Commit (not apply) so a crash cannot leave legacy keys removed
+            // without the canonical value, or vice versa. On failure the
+            // legacy keys stay and migration retries on next launch/restore.
+            editor.commit()
+            drawerLayoutMode.invalidate()
+            drawerBarMode.invalidate()
+        }
+    }
+
     init {
+        // Before registering the change listener, so migration does not
+        // trigger a launcher recreate during construction.
+        migrateLegacyDrawerPrefs()
         sp.registerOnSharedPreferenceChangeListener(this)
         migratePrefs(CURRENT_VERSION) { oldVersion ->
             if (oldVersion < 2) {

@@ -525,7 +525,7 @@ public class DeviceProfile {
         mHotseatColumnSpan = inv.numColumns;
 
         // Solina: list layout shows the drawer as a single column of rows.
-        numShownAllAppsColumns = PreferenceManager.getInstance(context).getDrawerListMode().get()
+        numShownAllAppsColumns = PreferenceManager.getInstance(context).isDrawerListLayout()
                 ? 1 : displayOptionSpec.numAllAppsColumns;
 
         int hotseatBarBottomSpace = pxFromDp(inv.hotseatBarBottomSpace[mTypeIndex], mMetrics);

@@ -153,7 +153,12 @@ internal object ModularBackupData {
 
     private val APP_DRAWER_KEYS = setOf(
         "pref_drawerOpacity",
+        "pref_drawerLayoutMode",
+        // Legacy drawer keys: never exported anymore (migrated away on
+        // launch), kept here so old backups still restore them and
+        // migrateLegacyDrawerPrefs() can translate them after restore.
         "pref_drawerList",
+        "pref_drawerListMode",
         "enableTwolineAllAppsToggle",
         "drawer_columns",
         "drawer_columns_unfolded",
@@ -175,6 +180,9 @@ internal object ModularBackupData {
         "work_profile_tab_container_background",
         "hidden_apps",
         "hidden_apps_in_search",
+        "pref_drawerBarMode",
+        // Legacy, see pref_drawerList above.
+        "pref_drawerTabsEnabled",
         "pref_drawerShowCategoryBar",
         "pref_drawerCategoryBarStyle",
         "pref_drawerCaddyShowCounts",
@@ -607,6 +615,10 @@ internal object ModularBackupData {
             spEditor.putInt("version", 2)
             check(spEditor.commit()) { "Unable to commit SharedPreferences restore" }
             prefManager.reloadFromStorage()
+            // Old backups write the legacy drawer booleans directly;
+            // translate them into the canonical keys. Listeners are still
+            // suppressed here, so this cannot trigger a recreate mid-restore.
+            prefManager.migrateLegacyDrawerPrefs()
 
             val devicePrefsJson = root.optJSONObject("device_preferences") ?: JSONObject()
             val devicePrefs = LauncherPrefs.getDevicePrefs(context)

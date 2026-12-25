@@ -46,6 +46,7 @@ import app.lawnchair.allapps.DrawerLook
 import app.lawnchair.preferences.PreferenceAdapter
 import app.lawnchair.preferences.getAdapter
 import app.lawnchair.preferences.preferenceManager
+import app.lawnchair.preferences.rememberTransformAdapter
 import app.lawnchair.preferences2.preferenceManager2
 import app.lawnchair.ui.preferences.LocalIsExpandedScreen
 import app.lawnchair.ui.preferences.components.AppDrawerHapticFeedbackPreference
@@ -126,12 +127,14 @@ fun AppDrawerPreferences(
         // Live drawer preview (batch 8): reads the same preferences the
         // settings below write, so it updates as the user changes them.
         val showLivePreview = prefs.livePreviewsInSettings.getAdapter().state.value
-        val drawerListValue = prefs.drawerList.getAdapter().state.value
+        val drawerLayoutValue = prefs.drawerLayoutMode.getAdapter().state.value
+        val drawerListValue = drawerLayoutValue.startsWith("classic")
         val drawerColumnsValue by prefs2.drawerColumns.getAdapter()
         val drawerIconSizeFactorValue by prefs2.drawerIconSizeFactor.getAdapter()
         val showDrawerLabelsValue = prefs2.showIconLabelsInDrawer.getAdapter().state.value
-        val drawerTabsValue = prefs.drawerTabsEnabled.getAdapter().state.value
-        val drawerCategoryBarValue = prefs.drawerShowCategoryBar.getAdapter().state.value
+        val drawerBarValue = prefs.drawerBarMode.getAdapter().state.value
+        val drawerTabsValue = drawerBarValue == "tabs"
+        val drawerCategoryBarValue = drawerBarValue == "category"
         ExpandAndShrink(visible = showLivePreview) {
             DrawerLivePreview(
                 isClassicGrid = drawerListValue,
@@ -159,8 +162,18 @@ fun AppDrawerPreferences(
                     onClick = { DrawerLook.applyPreset(prefs, id) },
                 )
             }
+            val drawerLayoutAdapter = prefs.drawerLayoutMode.getAdapter()
             SwitchPreference(
-                adapter = prefs.drawerListMode.getAdapter(),
+                // Row rendering is one dimension of the canonical layout
+                // value; toggling it preserves classic/caddy grouping.
+                adapter = rememberTransformAdapter(
+                    adapter = drawerLayoutAdapter,
+                    transformGet = { it.endsWith("list") },
+                    transformSet = { list ->
+                        val grouping = drawerLayoutAdapter.state.value.substringBefore("_")
+                        grouping + "_" + if (list) "list" else "grid"
+                    },
+                ),
                 label = stringResource(id = R.string.drawer_list_mode_label),
                 description = stringResource(id = R.string.drawer_list_mode_summary),
             )
@@ -211,7 +224,15 @@ fun AppDrawerPreferences(
             )
         }
 
-        val drawerListAdapter = prefs.drawerList.getAdapter()
+        val drawerLayoutModeAdapter = prefs.drawerLayoutMode.getAdapter()
+        val drawerListAdapter = rememberTransformAdapter(
+            adapter = drawerLayoutModeAdapter,
+            transformGet = { it.startsWith("classic") },
+            transformSet = { classic ->
+                val rendering = drawerLayoutModeAdapter.state.value.substringAfter("_")
+                (if (classic) "classic" else "caddy") + "_" + rendering
+            },
+        )
         Column {
             DrawerLayoutPreference(drawerListAdapter)
             ExpandAndShrink(visible = drawerListAdapter.state.value) {
@@ -228,7 +249,12 @@ fun AppDrawerPreferences(
             }
         }
 
-        val showCategoryBarAdapter = prefs.drawerShowCategoryBar.getAdapter()
+        val drawerBarModeAdapter = prefs.drawerBarMode.getAdapter()
+        val showCategoryBarAdapter = rememberTransformAdapter(
+            adapter = drawerBarModeAdapter,
+            transformGet = { it == "category" },
+            transformSet = { show -> if (show) "category" else "none" },
+        )
         val cardStyleAdapter = prefs.drawerCaddyCardStyle.getAdapter()
         AdvancedSection(
             title = stringResource(id = R.string.drawer_caddy_and_cards_heading),
@@ -287,7 +313,11 @@ fun AppDrawerPreferences(
             }
         }
 
-        val drawerTabsAdapter = prefs.drawerTabsEnabled.getAdapter()
+        val drawerTabsAdapter = rememberTransformAdapter(
+            adapter = prefs.drawerBarMode.getAdapter(),
+            transformGet = { it == "tabs" },
+            transformSet = { enabled -> if (enabled) "tabs" else "none" },
+        )
         PreferenceGroup(heading = stringResource(id = R.string.drawer_tabs_heading)) {
             SwitchPreference(
                 adapter = drawerTabsAdapter,
@@ -475,7 +505,11 @@ fun AppDrawerPreferences(
             prefs.drawerCaddyDisplayMode.reset()
             prefs.drawerCaddyShowCounts.reset()
             prefs.drawerCategoryBarStyle.reset()
-            prefs.drawerShowCategoryBar.reset()
+            // Old reset only turned the category bar off (tabs untouched):
+            // category -> none, other bar modes unchanged.
+            if (prefs.drawerBarMode.get() == "category") {
+                prefs.drawerBarMode.set("none")
+            }
             prefs.drawerApplyCardToApps.reset()
             prefs2.drawerIconSizeFactor.set(prefs2.drawerIconSizeFactor.defaultValue)
             prefs2.showIconLabelsInDrawer.set(prefs2.showIconLabelsInDrawer.defaultValue)

@@ -119,10 +119,10 @@ class LawnchairAlphabeticalAppsList<T>(
 
     override fun addAppsWithSections(appList: List<AppInfo?>?, startPosition: Int): Int {
         if (appList.isNullOrEmpty()) return startPosition
-        val drawerListDefault = prefs.drawerList.get()
-        val showCategoryBar = prefs.drawerShowCategoryBar.get()
+        val drawerListDefault = prefs.isDrawerClassicLayout()
+        val showCategoryBar = prefs.isDrawerCategoryBarEnabled()
         val caddyDisplayMode = prefs.drawerCaddyDisplayMode.get()
-        val tabsEnabled = prefs.drawerTabsEnabled.get()
+        val tabsEnabled = prefs.isDrawerTabsEnabled()
         val hasWorkTab = try {
             context.launcher.appsView.shouldShowTabs()
         } catch (e: Exception) {
@@ -445,7 +445,7 @@ class LawnchairAlphabeticalAppsList<T>(
 
     /** Moves to the neighbouring tab. Called by [SolinaDrawerTabs] on a horizontal swipe. */
     fun onSwipeTab(rawDirection: Int) {
-        if (!prefs.drawerTabsEnabled.get()) return
+        if (!prefs.isDrawerTabsEnabled()) return
         if (currentTabIds.size < 2) return
         if (selectedTabId == SolinaDrawerTabs.TAB_WORK) return
         // Swipe left moves to the visually-next tab; in RTL that is the previous index.

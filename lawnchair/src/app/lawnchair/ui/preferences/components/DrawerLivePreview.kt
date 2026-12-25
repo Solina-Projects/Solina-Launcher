@@ -41,7 +41,7 @@ import com.android.launcher3.R
  * Live preview of the app drawer for the App Drawer settings screen (Solina
  * borrow batch 8). It reads the same preferences the settings below it
  * write, so it updates live:
- * - [isClassicGrid]: `pref_drawerList` — true is the classic grid drawer,
+ * - [isClassicGrid]: `pref_drawerLayoutMode` — true is the classic drawer,
  *   false is the caddy drawer with apps grouped into sections.
  * - [columns] and [iconSizeFactor]: the drawer grid and icon size.
  * - [showLabels]: icon labels on/off.
