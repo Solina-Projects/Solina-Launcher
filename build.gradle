@@ -313,10 +313,18 @@ android {
             manifest.srcFile "AndroidManifest.xml"
         }
 
+        // Standard (withoutQuickstep) build. The Quickstep flavor itself is
+        // gone: IS_QUICKSTEP_FLAVOR=false, no TouchInteractionService or
+        // RecentsActivity in the manifest, and the recents provider lives in
+        // the separate Solina-Launcher-Q repo. What remains under quickstep/
+        // is shared Launcher3 code the Standard launcher is built on
+        // (QuickstepLauncher base class, overview/recents states and views,
+        // dagger components, predictions), so it still compiles here with
+        // recents disabled at runtime (LawnchairApp.isRecentsEnabled).
         withoutQuickstep {
-            res.srcDirs = ['src/withoutQuickstep/res', 'quickstep/res', 'quickstep/recents_ui_overrides/res']
-            java.srcDirs = ['quickstep/src', 'quickstep/dagger', 'quickstep/recents_ui_overrides/src', 'quickstep/src_protolog']
-            kotlin.directories.addAll('quickstep/src', 'quickstep/dagger', 'quickstep/recents_ui_overrides/src', 'quickstep/src_protolog')
+            res.srcDirs = ['quickstep/res']
+            java.srcDirs = ['quickstep/src', 'quickstep/dagger', 'quickstep/src_protolog']
+            kotlin.directories.addAll('quickstep/src', 'quickstep/dagger', 'quickstep/src_protolog')
             manifest.srcFile "AndroidManifest.xml"
         }
 
