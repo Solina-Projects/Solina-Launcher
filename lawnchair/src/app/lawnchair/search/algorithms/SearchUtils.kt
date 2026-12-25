@@ -3,15 +3,24 @@ package app.lawnchair.search.algorithms
 import android.content.Context
 import android.content.pm.ShortcutInfo
 import app.lawnchair.launcher
+import app.lawnchair.search.algorithms.engine.provider.apps.AppMatcher
+import app.lawnchair.search.algorithms.engine.provider.apps.MatchType
 import app.lawnchair.search.algorithms.engine.provider.apps.SearchTextNormalizer
 import app.lawnchair.security.AppUsageStore
 import app.lawnchair.ui.preferences.components.HiddenAppsInSearch
 import com.android.launcher3.model.data.AppInfo
 import com.android.launcher3.popup.PopupPopulator
 import com.android.launcher3.shortcuts.ShortcutRequest
-import me.xdrop.fuzzywuzzy.FuzzySearch
-import me.xdrop.fuzzywuzzy.algorithms.WeightedRatio
 
+/**
+ * The one app-search ranking used by every search algorithm (settings
+ * cleanup). Normal search: PersianSearch score, usage count as tie-break.
+ * Fuzzy search: AppMatcher match-type priority, then match score — this was
+ * the ranking of the default local-search path (AppSearchProvider), so the
+ * ordering users actually see is unchanged; the app-only algorithm's old
+ * fuzzy ordering (fuzzywuzzy WeightedRatio over section+title, threshold
+ * 65, via the Rust batch port when present) is retired in favor of it.
+ */
 object SearchUtils {
     fun normalSearch(apps: List<AppInfo>, query: String, maxResultsCount: Int, hiddenApps: Set<String>, hiddenAppsInSearch: String): List<AppInfo> {
         // Do an intersection of the words in the query and each title, and filter out all the
@@ -31,29 +40,24 @@ object SearchUtils {
 
     fun fuzzySearch(apps: List<AppInfo>, query: String, maxResultsCount: Int, hiddenApps: Set<String>, hiddenAppsInSearch: String): List<AppInfo> {
         val queryTextLower = SearchTextNormalizer.normalize(query)
+        if (queryTextLower.isEmpty() || maxResultsCount <= 0) return emptyList()
         val filteredApps = apps.asSequence()
             .filterHiddenApps(queryTextLower, hiddenApps, hiddenAppsInSearch)
             .toList()
-        // Wave 3 (Rust): score the whole list in one native batch call
-        // (verified 540/540 against the fuzzywuzzy path below); fall back
-        // to it whenever the native library is absent.
-        RustSearch.rankChoices(
-            queryTextLower,
-            filteredApps.map { SearchTextNormalizer.normalize(it.sectionName + it.title) },
-            65,
-        )?.let { order ->
-            return order.take(maxResultsCount).map { filteredApps[it] }
-        }
-        val matches = FuzzySearch.extractSorted(
-            queryTextLower,
-            filteredApps,
-            { SearchTextNormalizer.normalize(it.sectionName + it.title) },
-            WeightedRatio(),
-            65,
-        )
 
-        return matches.take(maxResultsCount)
-            .map { it.referent }
+        return filteredApps
+            .mapNotNull { app ->
+                val matchResult = AppMatcher.match(SearchTextNormalizer.normalize(app.title.toString()), queryTextLower)
+                if (matchResult.type == MatchType.NO_MATCH) null else Pair(app, matchResult)
+            }
+            .sortedWith(
+                compareBy(
+                    { it.second.type.priority },
+                    { -it.second.score },
+                ),
+            )
+            .map { it.first }
+            .take(maxResultsCount)
     }
 
     fun getShortcuts(app: AppInfo, context: Context): List<ShortcutInfo> {

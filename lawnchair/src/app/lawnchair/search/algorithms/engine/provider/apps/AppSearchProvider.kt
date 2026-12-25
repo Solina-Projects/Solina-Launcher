@@ -3,13 +3,15 @@ package app.lawnchair.search.algorithms.engine.provider.apps
 import android.content.Context
 import app.lawnchair.preferences2.PreferenceManager2
 import app.lawnchair.preferences2.firstCached
-import app.lawnchair.search.algorithms.PersianSearch
+import app.lawnchair.search.algorithms.SearchUtils
 import app.lawnchair.search.algorithms.engine.SearchResult
-import app.lawnchair.search.algorithms.filterHiddenApps
-import app.lawnchair.security.AppUsageStore
 import com.android.launcher3.model.AllAppsList
-import com.android.launcher3.model.data.AppInfo
 
+/**
+ * App results for the local search algorithm. Ranking itself lives in
+ * [SearchUtils] — the single implementation shared with the app-only search
+ * algorithm; this provider only reads the search preferences.
+ */
 object AppSearchProvider {
 
     fun search(context: Context, query: String, allApps: AllAppsList): List<SearchResult.App> {
@@ -19,49 +21,16 @@ object AppSearchProvider {
         val maxAppResults = prefs.maxAppSearchResultCount.firstCached()
         val enableFuzzySearch = prefs.enableFuzzySearch.firstCached()
 
-        val queryNormalized = SearchTextNormalizer.normalize(query)
-        if (queryNormalized.isEmpty() || maxAppResults <= 0) return emptyList()
+        if (SearchTextNormalizer.normalize(query).isEmpty() || maxAppResults <= 0) {
+            return emptyList()
+        }
 
         val appResults = if (enableFuzzySearch) {
-            fuzzySearch(allApps.data, queryNormalized, maxAppResults, hiddenApps, hiddenAppsInSearch)
+            SearchUtils.fuzzySearch(allApps.data, query, maxAppResults, hiddenApps, hiddenAppsInSearch)
         } else {
-            normalSearch(allApps.data, queryNormalized, maxAppResults, hiddenApps, hiddenAppsInSearch)
+            SearchUtils.normalSearch(allApps.data, query, maxAppResults, hiddenApps, hiddenAppsInSearch)
         }
 
         return appResults.map { SearchResult.App(data = it) }
-    }
-
-    private fun normalSearch(apps: List<AppInfo>, query: String, maxResultsCount: Int, hiddenApps: Set<String>, hiddenAppsInSearch: String): List<AppInfo> {
-        // Do an intersection of the words in the query and each title, and filter out all the
-        // apps that don't match all of the words in the query.
-        val queries = PersianSearch.expand(query)
-        return apps.asSequence()
-            .map { it to PersianSearch.score(SearchTextNormalizer.normalize(it.title.toString()), queries, it.targetPackage) }
-            .filter { it.second >= 0 }
-            .sortedWith(compareBy({ it.second }, { -AppUsageStore.count(it.first.targetPackage) }))
-            .map { it.first }
-            .filterHiddenApps(query, hiddenApps, hiddenAppsInSearch)
-            .take(maxResultsCount)
-            .toList()
-    }
-
-    private fun fuzzySearch(apps: List<AppInfo>, query: String, maxResultsCount: Int, hiddenApps: Set<String>, hiddenAppsInSearch: String): List<AppInfo> {
-        val filteredApps = apps.asSequence()
-            .filterHiddenApps(query, hiddenApps, hiddenAppsInSearch)
-            .toList()
-
-        return filteredApps
-            .mapNotNull { app ->
-                val matchResult = AppMatcher.match(SearchTextNormalizer.normalize(app.title.toString()), query)
-                if (matchResult.type == MatchType.NO_MATCH) null else Pair(app, matchResult)
-            }
-            .sortedWith(
-                compareBy(
-                    { it.second.type.priority },
-                    { -it.second.score },
-                ),
-            )
-            .map { it.first }
-            .take(maxResultsCount)
     }
 }
