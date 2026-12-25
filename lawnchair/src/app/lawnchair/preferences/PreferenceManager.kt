@@ -230,6 +230,7 @@ class PreferenceManager @Inject constructor(
     val smartspaceCardCornerRadius = IntPref("pref_smartspaceCardCornerRadius", 22, recreate)
     val smartspaceDatePillBadge = BoolPref("pref_smartspaceDatePillBadge", false, recreate)
     val smartspaceDateTextSizeScale = IntPref("pref_smartspaceDateTextSizeScale", 100, recreate)
+
     // Canonical drawer layout (settings cleanup): one key for the two old
     // booleans pref_drawerList (classic vs caddy grouping) and
     // pref_drawerListMode (grid vs row rendering), which were orthogonal
