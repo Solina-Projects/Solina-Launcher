@@ -669,28 +669,11 @@ class PreferenceManager2 @Inject constructor(
         onSet = { reloadHelper.reloadGrid() },
     )
 
-    // Scale the complete vertical cell area assigned to each dock row.
-    // Kept as a separate persisted preference so it remains active for 1, 2, or 3 rows.
-    val hotseatRowSpaceFactor = preference(
-        key = floatPreferencesKey(name = "hotseat_row_space_factor"),
-        defaultValue = 1.0f,
-        onSet = { reloadHelper.reloadGrid() },
-    )
-
-    // Scale horizontal breathing room around dock icons in every column.
-    // Keep the existing key so previously saved Solina settings remain compatible.
-    val hotseatIconSpacingFactor = preference(
-        key = floatPreferencesKey(name = "hotseat_icon_spacing_factor"),
-        defaultValue = 1.0f,
-        onSet = { reloadHelper.reloadGrid() },
-    )
-
-    // Legacy preference retained for compatibility with existing backups.
-    val hotseatVerticalPaddingDp = preference(
-        key = floatPreferencesKey(name = "hotseat_vertical_padding_dp"),
-        defaultValue = 0.0f,
-        onSet = { reloadHelper.reloadGrid() },
-    )
+    // Dock spacing is automatic and adaptive (DockAdaptiveSpacing); the old
+    // manual hotseat_row_space_factor / hotseat_icon_spacing_factor /
+    // hotseat_vertical_padding_dp preferences were removed. Values stored by
+    // older versions (or restored from old backups) are simply inert: no
+    // reader remains, so they cannot error or force an unwanted default.
 
     // Vertical offset in dp for the dock search bar; refresh the launcher grid when changed.
     // Shared look of the dock and app drawer search bars.

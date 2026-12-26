@@ -433,21 +433,6 @@ fun GridSettings(prefs: PreferenceManager, prefs2: PreferenceManager2) {
             step = 1,
             valueRange = 1..3,
         )
-        // These two controls remain visible and keep their values for every dock row count.
-        SliderPreference(
-            label = stringResource(id = R.string.dock_vertical_padding),
-            adapter = prefs2.hotseatRowSpaceFactor.getAdapter(),
-            step = 0.05f,
-            valueRange = 0.8f..1.5f,
-            showAsPercentage = true,
-        )
-        SliderPreference(
-            label = stringResource(id = R.string.dock_icon_spacing),
-            adapter = prefs2.hotseatIconSpacingFactor.getAdapter(),
-            step = 0.05f,
-            valueRange = 0.8f..1.5f,
-            showAsPercentage = true,
-        )
         SliderPreference(
             label = stringResource(id = R.string.dock_pages),
             adapter = dockPagesAdapter,
@@ -492,8 +477,6 @@ fun ColumnScope.DockPreferencesPreview(modifier: Modifier = Modifier) {
             prefs.hotseatQsbAlpha.getAdapter(),
             prefs.hotseatQsbStrokeWidth.getAdapter(),
             prefs2.hotseatBottomFactor.getAdapter(),
-            prefs2.hotseatRowSpaceFactor.getAdapter(),
-            prefs2.hotseatIconSpacingFactor.getAdapter(),
             prefs2.strokeColorStyle.getAdapter(),
             prefs2.enableLabelInDock.getAdapter(),
             prefs.hotseatBG.getAdapter(),

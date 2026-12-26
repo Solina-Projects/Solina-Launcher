@@ -97,8 +97,6 @@ private val settingsSearchIndex = listOf(
     SettingsSearchEntry(R.string.dock_icons, Dock, R.string.dock_label),
     SettingsSearchEntry(R.string.dock_rows, Dock, R.string.dock_label),
     SettingsSearchEntry(R.string.dock_pages, Dock, R.string.dock_label),
-    SettingsSearchEntry(R.string.dock_icon_spacing, Dock, R.string.dock_label),
-    SettingsSearchEntry(R.string.dock_vertical_padding, Dock, R.string.dock_label),
     SettingsSearchEntry(R.string.hotseat_bottom_space_label, Dock, R.string.dock_label),
     SettingsSearchEntry(R.string.page_indicator_height, Dock, R.string.dock_label),
     SettingsSearchEntry(R.string.drawer_look_heading, AppDrawer, R.string.app_drawer_label),

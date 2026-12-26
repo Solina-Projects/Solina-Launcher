@@ -142,9 +142,8 @@ internal object ModularBackupData {
         "hotseat_icon_label_size_factor",
         "hotseat_icon_label_vertical_offset",
         "dock_icon_label_color",
-        "hotseat_row_space_factor",
-        "hotseat_icon_spacing_factor",
-        "hotseat_vertical_padding_dp",
+        // Legacy manual dock-spacing keys are no longer exported; old
+        // backups containing them still restore (values stay inert).
         "hotseat_bottom_factor",
         "hotseat_qsb_vertical_offset",
         "hotseat_bg_color",
