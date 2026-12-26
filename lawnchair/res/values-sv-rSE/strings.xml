@@ -108,7 +108,6 @@
     <string name="show_wallpaper">Visa bakgrundsbild</string>
     <string name="wallpaper">Bakgrundsbild</string>
     <string name="style">Stil</string>
-    <string name="background_opacity">Bakgrundens opacitet</string>
     <!-- Toast text and tips -->
     <string name="copied_toast">Kopierad till urklipp</string>
     <string name="calculator_search_result_copied_toast">Resultat kopierat till urklipp</string>

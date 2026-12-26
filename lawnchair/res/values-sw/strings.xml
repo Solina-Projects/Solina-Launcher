@@ -255,7 +255,6 @@
     <!-- AppDrawerPrefences -->
     <!-- app_drawer_label -->
     <!-- general_label -->
-    <string name="background_opacity">Uwazi wa Mandharinyuma</string>
     <!-- hiddenApps_label -->
     <string name="hidden_apps_label">Programu Zilizofichwa</string>
     <string name="show_enable_smart_hide">Onyesha Wakati Jina Kamili Limechapwa</string>

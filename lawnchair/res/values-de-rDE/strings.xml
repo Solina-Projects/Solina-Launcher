@@ -108,7 +108,6 @@
     <string name="show_wallpaper">Hintergrundbild anzeigen</string>
     <string name="wallpaper">Hintergrund</string>
     <string name="style">Stil</string>
-    <string name="background_opacity">Hintergrundtransparenz</string>
     <!-- Toast text and tips -->
     <string name="copied_toast">In Zwischenablage kopiert</string>
     <string name="calculator_search_result_copied_toast">Ergebnis in Zwischenablage kopiert</string>

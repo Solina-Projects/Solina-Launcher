@@ -102,7 +102,6 @@
     <string name="show_wallpaper">배경화면 보기</string>
     <string name="wallpaper">배경화면</string>
     <string name="style">스타일</string>
-    <string name="background_opacity">배경 투명도</string>
     <!-- Toast text and tips -->
     <string name="copied_toast">클립보드에 복사했습니다</string>
     <string name="calculator_search_result_copied_toast">결과를 클립보드에 복사했습니다</string>

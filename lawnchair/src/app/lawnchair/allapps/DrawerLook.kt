@@ -47,7 +47,6 @@ object DrawerLook {
                 prefs.searchCardStyle.set("liquid_glass")
                 prefs.searchCardCornerRadius.set(28)
                 prefs.searchCardAlpha.set(88)
-                prefs.drawerOpacity.set(0.55f)
             }
 
             PRESET_MINIMAL -> {
@@ -58,7 +57,6 @@ object DrawerLook {
                 prefs.searchCardStyle.set("flat")
                 prefs.searchCardCornerRadius.set(22)
                 prefs.searchCardAlpha.set(100)
-                prefs.drawerOpacity.set(0.92f)
             }
 
             PRESET_COLORFUL -> {
@@ -69,12 +67,23 @@ object DrawerLook {
                 prefs.searchCardStyle.set("glass_card")
                 prefs.searchCardCornerRadius.set(30)
                 prefs.searchCardAlpha.set(100)
-                prefs.drawerOpacity.set(0.85f)
             }
 
             else -> return
         }
         prefs.drawerLookPreset.set(preset)
+    }
+
+    /**
+     * Drawer background opacity for the current look preset. There is no
+     * manual opacity slider anymore; the preset decides.
+     */
+    @JvmStatic
+    fun opacity(prefs: PreferenceManager): Float = when (prefs.drawerLookPreset.get()) {
+        PRESET_GLASS -> 0.55f
+        PRESET_MINIMAL -> 0.92f
+        PRESET_COLORFUL -> 0.85f
+        else -> 0.7f
     }
 
     private const val TAG_HIDE_OFFSET = 0x534f4c01

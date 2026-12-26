@@ -108,7 +108,6 @@
     <string name="show_wallpaper">Mostrar fons de pantalla</string>
     <string name="wallpaper">Fons de pantalla</string>
     <string name="style">Estil</string>
-    <string name="background_opacity">Opacitat del fons</string>
     <!-- Toast text and tips -->
     <string name="copied_toast">S\'ha copiat al porta-retalls</string>
     <string name="calculator_search_result_copied_toast">Resultat copiat al porta-retalls</string>

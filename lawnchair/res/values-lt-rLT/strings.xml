@@ -120,7 +120,6 @@
     <string name="show_wallpaper">Rodyti ekrano foną</string>
     <string name="wallpaper">Ekrano Fonas</string>
     <string name="style">Stilius</string>
-    <string name="background_opacity">Fono skaidrumas</string>
     <!-- Toast text and tips -->
     <string name="copied_toast">Nukopijuota į iškarpinę</string>
     <string name="calculator_search_result_copied_toast">Rezultatas nukopijuotas į iškarpinę</string>

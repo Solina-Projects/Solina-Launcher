@@ -120,7 +120,6 @@
     <string name="show_wallpaper">Pokaż tapetę</string>
     <string name="wallpaper">Tapeta</string>
     <string name="style">Styl</string>
-    <string name="background_opacity">Zakrycie tła</string>
     <!-- Toast text and tips -->
     <string name="copied_toast">Skopiowano do schowka</string>
     <string name="calculator_search_result_copied_toast">Wynik został skopiowany do schowka</string>

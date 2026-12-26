@@ -108,7 +108,6 @@
     <string name="show_wallpaper">Mostrar papel de parede</string>
     <string name="wallpaper">Papel de Parede</string>
     <string name="style">Estilo</string>
-    <string name="background_opacity">Opacidade do fundo</string>
     <!-- Toast text and tips -->
     <string name="copied_toast">Copiado para a área de transferência</string>
     <string name="calculator_search_result_copied_toast">Resultado copiado para a área de transferência</string>

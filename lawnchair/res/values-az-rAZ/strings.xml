@@ -108,7 +108,6 @@
     <string name="show_wallpaper">Divar kağızını göstər</string>
     <string name="wallpaper">Divar kağızı</string>
     <string name="style">Üslub</string>
-    <string name="background_opacity">Fonun şəffaflıq səviyyəsi</string>
     <!-- Toast text and tips -->
     <string name="copied_toast">Müvəqqəti yaddaşa kopyalandı</string>
     <string name="calculator_search_result_copied_toast">Nəticə müvəqqəti yaddaşa kopyalandı</string>

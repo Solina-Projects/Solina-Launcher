@@ -108,7 +108,6 @@
     <string name="show_wallpaper">وال پیپر دکھائیں</string>
     <string name="wallpaper">وال پیپر</string>
     <string name="style">انداز</string>
-    <string name="background_opacity">پس منظر کی دھندلاپن</string>
     <!-- Toast text and tips -->
     <string name="copied_toast">کلپ بورڈ پر کاپی ہو گیا۔</string>
     <string name="calculator_search_result_copied_toast">نتیجہ کلپ بورڈ پر کاپی ہو گیا۔</string>

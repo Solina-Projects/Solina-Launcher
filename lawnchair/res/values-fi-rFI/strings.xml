@@ -108,7 +108,6 @@
     <string name="show_wallpaper">Näytä taustakuva</string>
     <string name="wallpaper">Taustakuva</string>
     <string name="style">Tyyli</string>
-    <string name="background_opacity">Taustan läpinäkymättömyys</string>
     <!-- Toast text and tips -->
     <string name="copied_toast">Kopioitu leikepöydälle</string>
     <string name="calculator_search_result_copied_toast">Tulos kopioitu leikepöydälle</string>

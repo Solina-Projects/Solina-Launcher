@@ -120,7 +120,6 @@
     <string name="show_wallpaper">Zobrazit tapetu</string>
     <string name="wallpaper">Tapeta</string>
     <string name="style">Styl</string>
-    <string name="background_opacity">Průhlednost pozadí</string>
     <!-- Toast text and tips -->
     <string name="copied_toast">Zkopírováno do schránky</string>
     <string name="calculator_search_result_copied_toast">Výsledek zkopírován do schránky</string>

@@ -132,7 +132,6 @@
     <string name="show_wallpaper">إظهار الخلفية</string>
     <string name="wallpaper">الخلفية</string>
     <string name="style">النمط</string>
-    <string name="background_opacity">عتامة الخلفية</string>
     <!-- Toast text and tips -->
     <string name="copied_toast">تم النسخ إلى الحافظة</string>
     <string name="calculator_search_result_copied_toast">تم نسخ النتيجة إلى الحافظة</string>

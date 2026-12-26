@@ -114,7 +114,6 @@
     <string name="show_wallpaper">Afișare fundal</string>
     <string name="wallpaper">Fundal</string>
     <string name="style">Stil</string>
-    <string name="background_opacity">Opacitatea fundalului</string>
     <!-- Toast text and tips -->
     <string name="copied_toast">Copiat în clipboard</string>
     <string name="calculator_search_result_copied_toast">Rezultatul a fost copiat în clipboard</string>

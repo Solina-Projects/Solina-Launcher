@@ -108,7 +108,6 @@
     <string name="show_wallpaper">Show wallpaper</string>
     <string name="wallpaper">Sfondi</string>
     <string name="style">Style</string>
-    <string name="background_opacity">Tejdukshmëria e sfondit</string>
     <!-- Toast text and tips -->
     <string name="copied_toast">Kopjoni</string>
     <string name="calculator_search_result_copied_toast">Result copied to clipboard</string>

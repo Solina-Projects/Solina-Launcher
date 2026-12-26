@@ -102,7 +102,6 @@
     <string name="show_wallpaper">Tampilkan wallpaper </string>
     <string name="wallpaper">Wallpaper</string>
     <string name="style">Gaya</string>
-    <string name="background_opacity">Tingkat transparansi latar belakang</string>
     <!-- Toast text and tips -->
     <string name="copied_toast">Disalin ke klip salinan</string>
     <string name="calculator_search_result_copied_toast">Hasil disalin ke klip</string>

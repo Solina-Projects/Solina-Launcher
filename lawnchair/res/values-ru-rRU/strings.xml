@@ -120,7 +120,6 @@
     <string name="show_wallpaper">Показать обои</string>
     <string name="wallpaper">На основе обоев</string>
     <string name="style">Стиль</string>
-    <string name="background_opacity">Прозрачность фона</string>
     <!-- Toast text and tips -->
     <string name="copied_toast">Скопировано в буфер обмена</string>
     <string name="calculator_search_result_copied_toast">Результат скопирован в буфер обмена</string>

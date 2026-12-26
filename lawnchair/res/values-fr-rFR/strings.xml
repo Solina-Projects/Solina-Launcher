@@ -108,7 +108,6 @@
     <string name="show_wallpaper">Afficher le fond d\'écran</string>
     <string name="wallpaper">Fond d\'écran</string>
     <string name="style">Style</string>
-    <string name="background_opacity">Opacité de l\'arrière-plan</string>
     <!-- Toast text and tips -->
     <string name="copied_toast">Copié dans le presse-papiers</string>
     <string name="calculator_search_result_copied_toast">Résultat copié dans le presse-papiers</string>

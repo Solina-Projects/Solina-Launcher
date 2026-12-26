@@ -108,7 +108,6 @@
     <string name="show_wallpaper">Εμφάνιση ταπετσαρίας</string>
     <string name="wallpaper">Ταπετσαρία</string>
     <string name="style">Στυλ</string>
-    <string name="background_opacity">Αδιαφάνεια φόντου</string>
     <!-- Toast text and tips -->
     <string name="copied_toast">Αντιγράφηκε στο πρόχειρο</string>
     <string name="calculator_search_result_copied_toast">Το αποτέλεσμα αντιγράφηκε στο πρόχειρο</string>

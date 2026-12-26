@@ -114,7 +114,6 @@
     <string name="show_wallpaper">Show wallpaper</string>
     <string name="wallpaper">Pozadina</string>
     <string name="style">Stil</string>
-    <string name="background_opacity">Prozirnost pozadine</string>
     <!-- Toast text and tips -->
     <string name="copied_toast">Kopirano u međuspremnik</string>
     <string name="calculator_search_result_copied_toast">Odabir kopiran u međuspremnik</string>

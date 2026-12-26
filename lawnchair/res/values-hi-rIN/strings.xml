@@ -108,7 +108,6 @@
     <string name="show_wallpaper">पृष्ठचित्र दिखाएँ</string>
     <string name="wallpaper">वॉलपेपर</string>
     <string name="style">शैली</string>
-    <string name="background_opacity">पृष्ठभूमि अपारदर्शिता</string>
     <!-- Toast text and tips -->
     <string name="copied_toast">क्लिपबोर्ड पर कॉपी किया गया</string>
     <string name="calculator_search_result_copied_toast">परिणाम कॉपी किया गया</string>

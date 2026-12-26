@@ -15,8 +15,9 @@ class LawnchairScrimView(context: Context, attrs: AttributeSet?) : ScrimView(con
 
     init {
         val pm = PreferenceManager.getInstance(context)
-        pm.drawerOpacity.subscribeValues(this) {
-            drawerOpacity = it
+        drawerOpacity = app.lawnchair.allapps.DrawerLook.opacity(pm)
+        pm.drawerLookPreset.subscribeValues(this) {
+            drawerOpacity = app.lawnchair.allapps.DrawerLook.opacity(pm)
         }
     }
 

@@ -102,7 +102,6 @@
     <string name="show_wallpaper">แสดงพื้นหลัง</string>
     <string name="wallpaper">ภาพพื้นหลัง</string>
     <string name="style">สไตล์</string>
-    <string name="background_opacity">ความทึบของพื้นหลัง</string>
     <!-- Toast text and tips -->
     <string name="copied_toast">คัดลอกไปยังคลิปบอร์ดแล้ว</string>
     <string name="calculator_search_result_copied_toast">ผลลัพธ์คัดลอกไปยังคลิปบอร์ดแล้ว</string>

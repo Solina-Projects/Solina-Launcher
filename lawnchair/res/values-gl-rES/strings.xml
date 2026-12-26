@@ -108,7 +108,6 @@
     <string name="show_wallpaper">Amosar fondo de pantalla</string>
     <string name="wallpaper">Fondo de pantalla</string>
     <string name="style">Estilo</string>
-    <string name="background_opacity">Opacidade do fondo</string>
     <!-- Toast text and tips -->
     <string name="copied_toast">Copiado ao portapapeis</string>
     <string name="calculator_search_result_copied_toast">Resultado copiado ao portapapeis</string>

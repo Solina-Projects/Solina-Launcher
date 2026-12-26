@@ -108,7 +108,6 @@
     <string name="show_wallpaper">Mostra sfondo</string>
     <string name="wallpaper">Sfondo</string>
     <string name="style">Stile</string>
-    <string name="background_opacity">Opacità sfondo</string>
     <!-- Toast text and tips -->
     <string name="copied_toast">Copiato negli appunti</string>
     <string name="calculator_search_result_copied_toast">Risultato copiato negli appunti</string>

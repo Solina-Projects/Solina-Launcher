@@ -108,7 +108,6 @@
     <string name="show_wallpaper">Duvar kağıdını göster</string>
     <string name="wallpaper">Duvar Kağıdı</string>
     <string name="style">Stil</string>
-    <string name="background_opacity">Arka plan opaklığı</string>
     <!-- Toast text and tips -->
     <string name="copied_toast">Panoya kopyalandı</string>
     <string name="calculator_search_result_copied_toast">Sonuç panoya kopyalandı</string>

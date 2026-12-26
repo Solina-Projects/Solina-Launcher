@@ -108,7 +108,6 @@
     <string name="show_wallpaper">Show wallpaper</string>
     <string name="wallpaper">Háttérkép</string>
     <string name="style">Stílus</string>
-    <string name="background_opacity">Háttér átlátszósága</string>
     <!-- Toast text and tips -->
     <string name="copied_toast">Vágólapra másolva</string>
     <string name="calculator_search_result_copied_toast">Az eredmény a vágólapra másolva</string>

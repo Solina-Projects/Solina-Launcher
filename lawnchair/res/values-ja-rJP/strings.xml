@@ -102,7 +102,6 @@
     <string name="show_wallpaper">壁紙を表示する</string>
     <string name="wallpaper">壁紙</string>
     <string name="style">スタイル</string>
-    <string name="background_opacity">背景の透明度</string>
     <!-- Toast text and tips -->
     <string name="copied_toast">クリップボードにコピーしました</string>
     <string name="calculator_search_result_copied_toast">結果をクリップボードにコピーしました</string>

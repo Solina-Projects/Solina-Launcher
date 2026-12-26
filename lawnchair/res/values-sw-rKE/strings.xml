@@ -108,7 +108,6 @@
     <string name="show_wallpaper">Show wallpaper</string>
     <string name="wallpaper">Wallpaper</string>
     <string name="style">Style</string>
-    <string name="background_opacity">Background opacity</string>
     <!-- Toast text and tips -->
     <string name="copied_toast">Copied to clipboard</string>
     <string name="calculator_search_result_copied_toast">Result copied to clipboard</string>
