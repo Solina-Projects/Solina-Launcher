@@ -127,10 +127,22 @@ object DockAdaptiveSpacing {
         val iconClamped = displayIcon < icon
 
         val horizontal = axis(
-            availW, cols, displayIcon, minGap, maxGap, minDockWidthPx, maxDockWidthPx,
+            availW,
+            cols,
+            displayIcon,
+            minGap,
+            maxGap,
+            minDockWidthPx,
+            maxDockWidthPx,
         )
         val vertical = axis(
-            availH, rowCount, displayContentH, minGap, maxGap, minDockHeightPx, maxDockHeightPx,
+            availH,
+            rowCount,
+            displayContentH,
+            minGap,
+            maxGap,
+            minDockHeightPx,
+            maxDockHeightPx,
         )
 
         return Result(
