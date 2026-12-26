@@ -44,13 +44,7 @@ object FolderPopupStyleHelper {
         if (LiquidGlassStyleHelper.shouldUseForFoldersPopups(context, style)) {
             // Keep mBackground lightweight during morph and let drawOpenFolderOverlay render full Liquid Glass layers.
             // The glass-frame theme choice (incl. forced dark) also applies here when enabled.
-            val frameTheme = if (prefs.folderGlassFrameEnabled.get() ||
-                FolderStyleResolver.hasGlassFrame(context, info)
-            ) {
-                prefs.folderGlassFrameTheme.get()
-            } else {
-                "auto"
-            }
+            val frameTheme = "auto"
             val isDark = LiquidGlassStyleHelper.isDarkForTheme(context, frameTheme)
             val config = LiquidGlassStyleHelper.getConfig(context)
             val tint = LiquidGlassStyleHelper.resolveTintColor(
@@ -141,13 +135,7 @@ object FolderPopupStyleHelper {
         val radiusPx = prefs.folderCornerRadiusDp.get().coerceIn(12, 44) * density
         val baseColor = FolderStyleResolver.resolveBackgroundColor(context, info)
         val alphaMultiplier = (getFolderBackgroundAlpha(context) / 255f).coerceIn(0.25f, 1.0f)
-        val frameTheme = if (prefs.folderGlassFrameEnabled.get() ||
-            FolderStyleResolver.hasGlassFrame(context, info)
-        ) {
-            prefs.folderGlassFrameTheme.get()
-        } else {
-            "auto"
-        }
+        val frameTheme = "auto"
         LiquidGlassStyleHelper.drawOnCanvasBoundsWithTheme(
             context = context,
             canvas = canvas,

@@ -709,8 +709,6 @@
         <item quantity="other">%1$d sovellusta</item>
     </plurals>
     <!-- Folder settings -->
-    <string name="folder_preview_bg_opacity_label">Kuvakkeen esikatselun taustan läpinäkyvyys</string>
-    <string name="folder_bg_opacity_label">Kansion taustan läpinäkyvyys</string>
     <string name="folder_preview_bg_color_label">Kuvakkeen taustaväri</string>
     <string name="max_folder_columns">Kansion sarakkeiden enimmäismäärä</string>
     <string name="max_folder_rows">Kansion rivien enimmäismäärä</string>

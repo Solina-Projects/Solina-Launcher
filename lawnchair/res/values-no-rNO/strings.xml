@@ -709,8 +709,6 @@
         <item quantity="other">%1$d apper</item>
     </plurals>
     <!-- Folder settings -->
-    <string name="folder_preview_bg_opacity_label">Bakgrunnsgjennomsiktighet for forhåndsvisning av ikon</string>
-    <string name="folder_bg_opacity_label">Gjennomsiktighet for mappe</string>
     <string name="folder_preview_bg_color_label">Bakgrunnsfarge for ikon</string>
     <string name="max_folder_columns">Maksimalt antall mappekolonner</string>
     <string name="max_folder_rows">Maksimum mapperader</string>

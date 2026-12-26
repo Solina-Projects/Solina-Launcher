@@ -709,8 +709,6 @@
         <item quantity="other">%1$d rakendust</item>
     </plurals>
     <!-- Folder settings -->
-    <string name="folder_preview_bg_opacity_label">Ikooni eelvaate tausta läbipaistmatus</string>
-    <string name="folder_bg_opacity_label">Kausta tausta läbipaistmatus</string>
     <string name="folder_preview_bg_color_label">Ikooni tausta värv</string>
     <string name="max_folder_columns">Maksimaalne tulpade arv kaustas</string>
     <string name="max_folder_rows">Maksimaalne ridade arv kaustas</string>

@@ -703,8 +703,6 @@
         <item quantity="other">%1$d 앱</item>
     </plurals>
     <!-- Folder settings -->
-    <string name="folder_preview_bg_opacity_label">아이콘 미리보기 배경 투명도</string>
-    <string name="folder_bg_opacity_label">폴더 배경 투명도</string>
     <string name="folder_preview_bg_color_label">아이콘 배경색</string>
     <string name="max_folder_columns">최대 폴더 열</string>
     <string name="max_folder_rows">최대 폴더 행</string>

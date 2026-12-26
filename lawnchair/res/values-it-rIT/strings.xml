@@ -711,8 +711,6 @@
         <item quantity="other">%1$d app</item>
     </plurals>
     <!-- Folder settings -->
-    <string name="folder_preview_bg_opacity_label">Opacità dello sfondo delle icone nelle cartelle</string>
-    <string name="folder_bg_opacity_label">Opacità dello sfondo nelle cartelle</string>
     <string name="folder_preview_bg_color_label">Colore di sfondo delle icone</string>
     <string name="max_folder_columns">Numero massimo di colonne nelle cartelle</string>
     <string name="max_folder_rows">Numero massimo di righe nelle cartelle</string>

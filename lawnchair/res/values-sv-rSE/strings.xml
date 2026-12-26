@@ -709,8 +709,6 @@
         <item quantity="other">%1$d appar</item>
     </plurals>
     <!-- Folder settings -->
-    <string name="folder_preview_bg_opacity_label">Ikonförtittsbakgrundens opacitet</string>
-    <string name="folder_bg_opacity_label">Mappbakgrundens opacitet</string>
     <string name="folder_preview_bg_color_label">Ikonbakgrundens färg</string>
     <string name="max_folder_columns">Maximalt antal mappkolumner</string>
     <string name="max_folder_rows">Maximalt antal mapprader</string>

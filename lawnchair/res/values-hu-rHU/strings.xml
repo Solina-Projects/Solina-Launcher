@@ -709,8 +709,6 @@
         <item quantity="other">%1$d alkalmazás</item>
     </plurals>
     <!-- Folder settings -->
-    <string name="folder_preview_bg_opacity_label">Az ikon előnézeti hátterének átlátszósága</string>
-    <string name="folder_bg_opacity_label">A mappaháttér átlátszósága</string>
     <string name="folder_preview_bg_color_label">Az ikonháttér színe</string>
     <string name="max_folder_columns">A mappaoszlopok maximuma</string>
     <string name="max_folder_rows">A mappasorok maximuma</string>

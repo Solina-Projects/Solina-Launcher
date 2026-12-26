@@ -702,8 +702,6 @@
         <item quantity="other">%1$d apli</item>
     </plurals>
     <!-- Folder settings -->
-    <string name="folder_preview_bg_opacity_label">Transparansi latar belakang pratinjau ikon</string>
-    <string name="folder_bg_opacity_label">Transparansi latar belakang folder</string>
     <string name="folder_preview_bg_color_label">Warna latar belakang ikon</string>
     <string name="max_folder_columns">Kolom folder maksimum</string>
     <string name="max_folder_rows">Baris folder maksimum</string>

@@ -723,8 +723,6 @@
         <item quantity="other">%1$d aplikacji</item>
     </plurals>
     <!-- Folder settings -->
-    <string name="folder_preview_bg_opacity_label">Zakrycie tła podglądu ikon</string>
-    <string name="folder_bg_opacity_label">Zakrycie tła folderu</string>
     <string name="folder_preview_bg_color_label">Kolor tła ikon</string>
     <string name="max_folder_columns">Maksymalna liczba kolumn w folderze</string>
     <string name="max_folder_rows">Maksymalna liczba wierszy w folderze</string>

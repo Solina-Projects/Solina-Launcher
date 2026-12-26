@@ -709,8 +709,6 @@
         <item quantity="other">%1$d ایپس</item>
     </plurals>
     <!-- Folder settings -->
-    <string name="folder_preview_bg_opacity_label">آئیکن کا پیش نظارہ پس منظر کی دھندلاپن</string>
-    <string name="folder_bg_opacity_label">فولڈر کے پس منظر کی دھندلاپن</string>
     <string name="folder_preview_bg_color_label">آئیکن کے پس منظر کا رنگ</string>
     <string name="max_folder_columns">زیادہ سے زیادہ فولڈر کالم</string>
     <string name="max_folder_rows">فولڈر کی زیادہ سے زیادہ قطاریں۔</string>

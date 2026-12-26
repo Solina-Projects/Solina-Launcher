@@ -709,8 +709,6 @@
         <item quantity="other">%1$d Aplicaciones</item>
     </plurals>
     <!-- Folder settings -->
-    <string name="folder_preview_bg_opacity_label">Opacidad del fondo sin expandir</string>
-    <string name="folder_bg_opacity_label">Opacidad del fondo expandido</string>
     <string name="folder_preview_bg_color_label">Color de fondo sin expandir</string>
     <string name="max_folder_columns">Columnas en carpeta</string>
     <string name="max_folder_rows">Filas en carpeta</string>

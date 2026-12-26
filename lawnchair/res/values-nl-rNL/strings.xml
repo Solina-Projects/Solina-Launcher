@@ -709,8 +709,6 @@
         <item quantity="other">%1$d apps</item>
     </plurals>
     <!-- Folder settings -->
-    <string name="folder_preview_bg_opacity_label">Achtergronddekking icoonvoorbeeld</string>
-    <string name="folder_bg_opacity_label">Achtergronddekking map</string>
     <string name="folder_preview_bg_color_label">Achtergrondkleur icoonachtergrond</string>
     <string name="max_folder_columns">Maximum aantal mapkolommen</string>
     <string name="max_folder_rows">Maximum aantal maprijen</string>

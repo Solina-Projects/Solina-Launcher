@@ -702,8 +702,6 @@
         <item quantity="other">%1$d 个应用</item>
     </plurals>
     <!-- Folder settings -->
-    <string name="folder_preview_bg_opacity_label">图标预览背景不透明度</string>
-    <string name="folder_bg_opacity_label">文件夹背景不透明度</string>
     <string name="folder_preview_bg_color_label">图标背景颜色</string>
     <string name="max_folder_columns">最大文件夹列数</string>
     <string name="max_folder_rows">最大文件夹行数</string>

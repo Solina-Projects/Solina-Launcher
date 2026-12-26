@@ -709,8 +709,6 @@
         <item quantity="other">%1$d Aplicações</item>
     </plurals>
     <!-- Folder settings -->
-    <string name="folder_preview_bg_opacity_label">Opacidade do fundo da pré-visualização do ícone</string>
-    <string name="folder_bg_opacity_label">Opacidade do fundo da pasta</string>
     <string name="folder_preview_bg_color_label">Cor de fundo do ícone</string>
     <string name="max_folder_columns">Número máximo de colunas na pasta</string>
     <string name="max_folder_rows">Número máximo de linhas na pasta</string>

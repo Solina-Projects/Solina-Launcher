@@ -125,7 +125,6 @@
     <string name="label_voice_search">Penelusuran Suara</string>
     <string name="apply_grid">Terapkan</string>
     <string name="x_by_y">%1$d × %2$d</string>
-    <string name="folder_preview_bg_opacity_label">Ketebalan Transparansi Latar Belakang Ikon</string>
     <string name="icon_shape_label">Ukuran Ikon</string>
     <string name="icon_shape_system">Sistem</string>
     <string name="icon_shape_circle">Lingkaran</string>

@@ -728,8 +728,6 @@
     <string name="work_profile_tab_container_background_label">نمایش پس‌زمینه پشت زبانه‌ها</string>
     <string name="hide_from_drawer">پنهان‌کردن از کشوی برنامه‌ها</string>
     <string name="hidden_apps_label_with_count">برنامه‌های مخفی (%1$d)</string>
-    <string name="folder_preview_bg_opacity_label">شفافیت پس‌زمینه پیش‌نمایش آیکون</string>
-    <string name="folder_bg_opacity_label">شفافیت پس‌زمینه پوشه</string>
     <string name="folder_preview_bg_color_label">رنگ پس‌زمینه آیکون</string>
     <string name="max_folder_columns">حداکثر ستون‌های پوشه</string>
     <string name="max_folder_rows">حداکثر ردیف‌های پوشه</string>
@@ -1409,14 +1407,6 @@ Solina Launcher فعالیت‌های شما را زیر نظر نمی‌گیر�
     <string name="super_icon_show_label_label">نمایش نام زیر آیکون بزرگ</string>
     <string name="super_icon_show_label_summary">نام برنامه زیر آیکون‌های بزرگ‌شده بماند</string>
     <string name="super_icon_no_space">برای این اندازه آیکون اینجا جا نیست</string>
-    <string name="folder_glass_frame_label">قاب شیشه‌ای پوشه</string>
-    <string name="folder_glass_frame_summary">قاب شیشه‌ای دور پوشه‌های بسته؛ پوشه باز هم از همین تم پیروی می‌کند</string>
-    <string name="folder_glass_frame_theme_label">تم قاب شیشه‌ای</string>
-    <string name="folder_glass_frame_theme_auto">خودکار (پیروی از تم)</string>
-    <string name="folder_glass_frame_theme_light">روشن</string>
-    <string name="folder_glass_frame_theme_dark">پوشه تیره</string>
-    <string name="folder_glass_frame_width_label">پهنای قاب</string>
-    <string name="folder_glass_frame_opacity_label">شفافیت قاب</string>
     <string name="per_folder_customization_label">رنگ و شکل جدا برای هر پوشه</string>
     <string name="per_folder_customization_summary">پوشه را نگه دارید تا رنگ، شکل یا قاب شیشه‌ای مخصوص خودش را داشته باشد</string>
     <string name="folder_custom_color">رنگ پوشه</string>

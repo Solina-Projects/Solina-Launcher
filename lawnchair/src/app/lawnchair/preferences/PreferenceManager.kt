@@ -351,10 +351,6 @@ class PreferenceManager @Inject constructor(
     // Glass folder frame (POCO borrow): liquid-glass frame around the closed-folder
     // preview, with an optional forced light/dark variant (dark = dark folder).
     // Default off so the current closed-folder look is unchanged until enabled.
-    val folderGlassFrameEnabled = BoolPref("pref_folderGlassFrameEnabled", false, recreate)
-    val folderGlassFrameTheme = StringPref("pref_folderGlassFrameTheme", "auto", recreate)
-    val folderGlassFrameWidthDp = IntPref("pref_folderGlassFrameWidthDp", 3, recreate)
-    val folderGlassFrameOpacity = IntPref("pref_folderGlassFrameOpacity", 85, recreate)
 
     // Per-folder color/shape (POCO borrow): long-press a folder to give it its own
     // color, shape or glass frame. Default on; nothing changes until used, and

@@ -186,15 +186,11 @@ private val pendingIntentTagId =
 
 val View?.pendingIntent get() = this?.getTag(pendingIntentTagId) as? PendingIntent
 
-fun getFolderPreviewAlpha(context: Context): Int {
-    val prefs2 = PreferenceManager2.getInstance(context)
-    return (prefs2.folderPreviewBackgroundOpacity.firstCached() * 255).toInt()
-}
+// Folder preview/background opacity is fixed at the former setting defaults
+// (0.4 / 0.6); there are no manual opacity sliders anymore.
+fun getFolderPreviewAlpha(context: Context): Int = (0.4f * 255).toInt()
 
-fun getFolderBackgroundAlpha(context: Context): Int {
-    val prefs2 = PreferenceManager2.getInstance(context)
-    return (prefs2.folderBackgroundOpacity.firstCached() * 255).toInt()
-}
+fun getFolderBackgroundAlpha(context: Context): Int = (0.6f * 255).toInt()
 
 /**
  * Custom folder color from preferences, or `0` when the theme default should be used.

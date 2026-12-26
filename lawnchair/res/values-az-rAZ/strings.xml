@@ -709,8 +709,6 @@
         <item quantity="other">%1$d tətbiq</item>
     </plurals>
     <!-- Folder settings -->
-    <string name="folder_preview_bg_opacity_label">İkon önizləmə fonunun şəffaflıq səviyyəsi</string>
-    <string name="folder_bg_opacity_label">Qovluq fonunun şəffaflıq səviyyəsi</string>
     <string name="folder_preview_bg_color_label">İkon fonunun rəngi</string>
     <string name="max_folder_columns">Maksimum qovluq sütunları</string>
     <string name="max_folder_rows">Maksimum qovluq sətirləri</string>

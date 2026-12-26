@@ -737,8 +737,6 @@
         <item quantity="other">%1$d تطبيق</item>
     </plurals>
     <!-- Folder settings -->
-    <string name="folder_preview_bg_opacity_label">عتامة خلفية معاينة الأيقونة</string>
-    <string name="folder_bg_opacity_label">عتامة خلفية المجلد</string>
     <string name="folder_preview_bg_color_label">لون خلفية الأيقونة</string>
     <string name="max_folder_columns">أقصى عدد من الأعمدة في المجلد</string>
     <string name="max_folder_rows">أقصى عدد من الصفوف في المجلد</string>

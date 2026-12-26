@@ -709,8 +709,6 @@
         <item quantity="other">%1$d εφαρμογές</item>
     </plurals>
     <!-- Folder settings -->
-    <string name="folder_preview_bg_opacity_label">Αδιαφάνεια φόντου προεπισκόπησης εικονιδίου</string>
-    <string name="folder_bg_opacity_label">Αδιαφάνεια φόντου φακέλου</string>
     <string name="folder_preview_bg_color_label">Χρώμα φόντου Εικονιδίων</string>
     <string name="max_folder_columns">Μέγιστος αριθμός στηλών φακέλου</string>
     <string name="max_folder_rows">Μέγιστος αριθμός σειρών φακέλου</string>

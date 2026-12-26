@@ -702,8 +702,6 @@
         <item quantity="other">%1$d 個應用程式</item>
     </plurals>
     <!-- Folder settings -->
-    <string name="folder_preview_bg_opacity_label">圖示預覽背景透明度</string>
-    <string name="folder_bg_opacity_label">資料夾背景透明度</string>
     <string name="folder_preview_bg_color_label">圖示背景顏色</string>
     <string name="max_folder_columns">最大資料夾列數</string>
     <string name="max_folder_rows">最大資料夾列數</string>

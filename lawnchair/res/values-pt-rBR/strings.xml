@@ -710,8 +710,6 @@ Essa nova versão é atualização Major e pode ser menos estável\".</string>
         <item quantity="other">%1$d aplicativos</item>
     </plurals>
     <!-- Folder settings -->
-    <string name="folder_preview_bg_opacity_label">Opacidade do fundo da pré-visualização do ícone</string>
-    <string name="folder_bg_opacity_label">Opacidade do fundo das pastas</string>
     <string name="folder_preview_bg_color_label">Cor de fundo do ícone</string>
     <string name="max_folder_columns">Máximo de colunas nas pastas</string>
     <string name="max_folder_rows">Máximo de linhas nas pastas</string>

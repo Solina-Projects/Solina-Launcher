@@ -702,8 +702,6 @@
         <item quantity="other">%1$d แอป</item>
     </plurals>
     <!-- Folder settings -->
-    <string name="folder_preview_bg_opacity_label">ความทึบแสงพื้นหลังตัวอย่างไอคอน</string>
-    <string name="folder_bg_opacity_label">ความทึบแสงพื้นหลังโฟลเดอร์</string>
     <string name="folder_preview_bg_color_label">สีพื้นหลังของไอคอน</string>
     <string name="max_folder_columns">จำนวนคอลัมน์สูงสุดของโฟลเดอร์</string>
     <string name="max_folder_rows">จำนวนแถวสูงสุดของโฟลเดอร์</string>

@@ -279,27 +279,25 @@ public class PreviewBackground extends DelegatedCellDrawing {
     }
 
     /**
-     * Glass frame: read prefs and cache the drawable (frosted alpha, no real blur,
-     * same as the open-folder liquid glass). Corner radius is set per draw because
-     * the accept/hover scale animation changes the preview size. The frame shows
-     * when enabled globally or for this folder alone (itemStyle glass bit); theme,
-     * width and opacity always come from the global glass-frame prefs.
+     * Glass frame: cache the drawable (frosted alpha, no real blur, same as the
+     * open-folder liquid glass). Corner radius is set per draw because the
+     * accept/hover scale animation changes the preview size. The frame is
+     * automatic with the folder style: it shows when folders render liquid
+     * glass, or for this folder alone (itemStyle glass bit). Theme, width and
+     * opacity are fixed at the former setting defaults (auto, 3dp, 85%).
      */
     private void rebuildGlassFrame(Context context) {
         PreferenceManager glassPrefs = PreferenceManager.getInstance(context);
         mRectCornerPx = glassPrefs.getFolderCornerRadiusDp().get()
                 * context.getResources().getDisplayMetrics().density;
-        if (glassPrefs.getFolderGlassFrameEnabled().get()
-                || FolderStyleResolver.hasGlassFrame(context, mFolderInfo)) {
+        boolean showFrame = LiquidGlassStyleHelper.shouldUseForFoldersPopups(
+                context, glassPrefs.getFolderSurfaceStyle().get())
+                || FolderStyleResolver.hasGlassFrame(context, mFolderInfo);
+        if (showFrame) {
             float density = context.getResources().getDisplayMetrics().density;
-            mGlassFrameWidthPx = Math.max(1f,
-                    Math.min(8, Math.max(1, glassPrefs.getFolderGlassFrameWidthDp().get()))
-                            * density);
-            float opacity = Math.min(100,
-                    Math.max(20, glassPrefs.getFolderGlassFrameOpacity().get())) / 100f;
+            mGlassFrameWidthPx = 3f * density;
             mGlassFrameDrawable = LiquidGlassStyleHelper.createDrawableWithTheme(
-                    context, getRadius(), mBgColor, opacity,
-                    glassPrefs.getFolderGlassFrameTheme().get());
+                    context, getRadius(), mBgColor, 0.85f, "auto");
         } else {
             mGlassFrameDrawable = null;
             mGlassFrameWidthPx = 0f;

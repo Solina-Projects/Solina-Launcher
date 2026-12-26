@@ -702,8 +702,6 @@
         <item quantity="other">%1$d ứng dụng</item>
     </plurals>
     <!-- Folder settings -->
-    <string name="folder_preview_bg_opacity_label">Độ mờ nền xem trước biểu tượng</string>
-    <string name="folder_bg_opacity_label">Độ mờ nền của thư mục</string>
     <string name="folder_preview_bg_color_label">Màu nền biểu tượng</string>
     <string name="max_folder_columns">Số cột của thư mục tối đa</string>
     <string name="max_folder_rows">Số hàng thư mục tối đa</string>

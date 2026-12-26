@@ -709,8 +709,6 @@
         <item quantity="other">%1$d applis</item>
     </plurals>
     <!-- Folder settings -->
-    <string name="folder_preview_bg_opacity_label">Opacité arrière-plan aperçu icônes</string>
-    <string name="folder_bg_opacity_label">Opacité de l\'arrière-plan des dossiers</string>
     <string name="folder_preview_bg_color_label">Couleur de l\'arrière-plan des icônes</string>
     <string name="max_folder_columns">Colonnes max. dans les dossiers</string>
     <string name="max_folder_rows">Lignes max. dans les dossiers</string>

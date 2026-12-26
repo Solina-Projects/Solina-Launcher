@@ -86,19 +86,6 @@ fun FolderPreferences(
                 },
             )
         }
-        val glassFrameThemeEntries = remember {
-            listOf(
-                ListPreferenceEntry("auto") {
-                    stringResource(R.string.folder_glass_frame_theme_auto)
-                },
-                ListPreferenceEntry("light") {
-                    stringResource(R.string.folder_glass_frame_theme_light)
-                },
-                ListPreferenceEntry("dark") {
-                    stringResource(R.string.folder_glass_frame_theme_dark)
-                },
-            )
-        }
         PreferenceGroup(heading = stringResource(id = R.string.general_label)) {
             NavigationActionPreference(
                 label = stringResource(id = R.string.folder_shape_label),
@@ -122,20 +109,6 @@ fun FolderPreferences(
                 showUnit = "dp",
             )
             ColorPreference(preference = prefs2.folderColor)
-            SliderPreference(
-                label = stringResource(id = R.string.folder_preview_bg_opacity_label),
-                adapter = prefs2.folderPreviewBackgroundOpacity.getAdapter(),
-                step = 0.1F,
-                valueRange = 0F..1F,
-                showAsPercentage = true,
-            )
-            SliderPreference(
-                label = stringResource(id = R.string.folder_bg_opacity_label),
-                adapter = prefs2.folderBackgroundOpacity.getAdapter(),
-                step = 0.1F,
-                valueRange = 0F..1F,
-                showAsPercentage = true,
-            )
             // Solina: folder-in-folder (one level) and swipe up to open a folder.
             SwitchPreference(
                 adapter = prefs.solinaFolderNesting.getAdapter(),
@@ -147,48 +120,6 @@ fun FolderPreferences(
                 label = stringResource(id = R.string.solina_folder_swipe_open_label),
                 description = stringResource(id = R.string.solina_folder_swipe_open_summary),
             )
-        }
-        val glassFrameAdapter = prefs.folderGlassFrameEnabled.getAdapter()
-        AdvancedSection(
-            title = stringResource(id = R.string.folder_glass_frame_label),
-            searchLabels = listOf(
-                stringResource(id = R.string.folder_glass_frame_label),
-                stringResource(id = R.string.folder_glass_frame_summary),
-                stringResource(id = R.string.folder_glass_frame_theme_label),
-                stringResource(id = R.string.folder_glass_frame_width_label),
-                stringResource(id = R.string.folder_glass_frame_opacity_label),
-            ),
-        ) {
-            PreferenceGroup(heading = stringResource(id = R.string.folder_glass_frame_label)) {
-                SwitchPreference(
-                    adapter = glassFrameAdapter,
-                    label = stringResource(id = R.string.folder_glass_frame_label),
-                    description = stringResource(id = R.string.folder_glass_frame_summary),
-                )
-                ExpandAndShrink(visible = glassFrameAdapter.state.value) {
-                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        ListPreference(
-                            adapter = prefs.folderGlassFrameTheme.getAdapter(),
-                            entries = glassFrameThemeEntries,
-                            label = stringResource(id = R.string.folder_glass_frame_theme_label),
-                        )
-                        SliderPreference(
-                            label = stringResource(id = R.string.folder_glass_frame_width_label),
-                            adapter = prefs.folderGlassFrameWidthDp.getAdapter(),
-                            step = 1,
-                            valueRange = 1..8,
-                            showUnit = "dp",
-                        )
-                        SliderPreference(
-                            label = stringResource(id = R.string.folder_glass_frame_opacity_label),
-                            adapter = prefs.folderGlassFrameOpacity.getAdapter(),
-                            step = 5,
-                            valueRange = 20..100,
-                            showUnit = "%",
-                        )
-                    }
-                }
-            }
         }
         PreferenceGroup(
             heading = stringResource(id = R.string.per_folder_customization_label),

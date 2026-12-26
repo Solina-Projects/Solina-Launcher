@@ -723,8 +723,6 @@
         <item quantity="other">%1$d aplikací</item>
     </plurals>
     <!-- Folder settings -->
-    <string name="folder_preview_bg_opacity_label">Neprůhlednost pozadí náhledu ikon</string>
-    <string name="folder_bg_opacity_label">Neprůhlednost pozadí složky</string>
     <string name="folder_preview_bg_color_label">Barva pozadí ikon</string>
     <string name="max_folder_columns">Maximální počet sloupců složky</string>
     <string name="max_folder_rows">Maximální počet řádků složky</string>

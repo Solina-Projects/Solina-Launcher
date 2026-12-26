@@ -282,7 +282,6 @@
     <!-- FolderPreferences -->
     <!-- <string name="folders_label" /> -->
     <!-- <string name="general_label" /> -->
-    <string name="folder_preview_bg_opacity_label">Aikoni ya Uwazi wa Mandharinyuma</string>
     <string name="folder_preview_bg_color_label">Rangi ya Mandharinyuma ya ikoni</string>
     <!-- <string name="grid" /> -->
     <string name="max_folder_columns">Upeo wa safu wima ya folda</string>

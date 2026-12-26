@@ -709,8 +709,6 @@
         <item quantity="other">%1$d aplicacións</item>
     </plurals>
     <!-- Folder settings -->
-    <string name="folder_preview_bg_opacity_label">Opacidade do fondo da previsualización da icona</string>
-    <string name="folder_bg_opacity_label">Opacidade do fondo do cartafol</string>
     <string name="folder_preview_bg_color_label">Cor do fondo da icona</string>
     <string name="max_folder_columns">Número máximo de columnas do cartafol</string>
     <string name="max_folder_rows">Número máximo de filas do cartafol</string>

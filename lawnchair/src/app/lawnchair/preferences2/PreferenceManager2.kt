@@ -702,18 +702,6 @@ class PreferenceManager2 @Inject constructor(
         onSet = { reloadHelper.reloadGrid() },
     )
 
-    val folderPreviewBackgroundOpacity = preference(
-        key = floatPreferencesKey(name = "folder_preview_background_opacity"),
-        defaultValue = 0.4f,
-        onSet = { reloadHelper.reloadGrid() },
-    )
-
-    val folderBackgroundOpacity = preference(
-        key = floatPreferencesKey(name = "folder_background_opacity"),
-        defaultValue = 0.6f,
-        onSet = { reloadHelper.reloadGrid() },
-    )
-
     val showIconLabelsOnHomeScreen = preference(
         key = booleanPreferencesKey(name = "show_icon_labels_on_home_screen"),
         defaultValue = context.resources.getBoolean(R.bool.config_default_show_icon_labels_on_home_screen),

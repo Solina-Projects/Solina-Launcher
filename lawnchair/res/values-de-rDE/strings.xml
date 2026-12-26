@@ -709,8 +709,6 @@
         <item quantity="other">%1$d Apps</item>
     </plurals>
     <!-- Folder settings -->
-    <string name="folder_preview_bg_opacity_label">Deckkraft der Symbolvorschau</string>
-    <string name="folder_bg_opacity_label">Ordnerhintergrunddeckkraft</string>
     <string name="folder_preview_bg_color_label">Symbolhintergrund-Farbe</string>
     <string name="max_folder_columns">Maximalzahl Ordnerspalten</string>
     <string name="max_folder_rows">Maximalzahl Ordnerzeilen</string>

@@ -985,8 +985,6 @@
     </plurals>
 
     <!-- Folder settings -->
-    <string name="folder_preview_bg_opacity_label">Icon preview background opacity</string>
-    <string name="folder_bg_opacity_label">Folder background opacity</string>
     <string name="folder_preview_bg_color_label">Icon background color</string>
 
     <string name="max_folder_columns">Maximum folder columns</string>
@@ -1739,14 +1737,6 @@
     <string name="super_icon_show_label_label">Show label on super icons</string>
     <string name="super_icon_show_label_summary">Keep the app name under enlarged icons</string>
     <string name="super_icon_no_space">No space for that icon size here</string>
-    <string name="folder_glass_frame_label">Glass folder frame</string>
-    <string name="folder_glass_frame_summary">Liquid-glass frame around closed folders; the open folder follows the same theme</string>
-    <string name="folder_glass_frame_theme_label">Glass frame theme</string>
-    <string name="folder_glass_frame_theme_auto">Auto (follow theme)</string>
-    <string name="folder_glass_frame_theme_light">Light</string>
-    <string name="folder_glass_frame_theme_dark">Dark folder</string>
-    <string name="folder_glass_frame_width_label">Frame width</string>
-    <string name="folder_glass_frame_opacity_label">Frame opacity</string>
     <string name="per_folder_customization_label">Per-folder color and shape</string>
     <string name="per_folder_customization_summary">Long-press a folder to give it its own color, shape or glass frame</string>
     <string name="folder_custom_color">Folder color</string>

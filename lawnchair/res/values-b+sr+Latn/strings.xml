@@ -716,8 +716,6 @@
         <item quantity="other">%1$d aplikacija</item>
     </plurals>
     <!-- Folder settings -->
-    <string name="folder_preview_bg_opacity_label">Neprozirnost pozadine pri prikazu ikona</string>
-    <string name="folder_bg_opacity_label">Neprozirnost pozadine foldera</string>
     <string name="folder_preview_bg_color_label">Pozadinska boja ikone</string>
     <string name="max_folder_columns">Maksimalan broj kolona u folderu</string>
     <string name="max_folder_rows">Maksimalan broj redova u folderu</string>

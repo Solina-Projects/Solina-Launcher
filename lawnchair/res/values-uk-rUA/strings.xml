@@ -723,8 +723,6 @@
         <item quantity="other">%1$d Застосунків</item>
     </plurals>
     <!-- Folder settings -->
-    <string name="folder_preview_bg_opacity_label">Непрозорість фону попереднього перегляду значків</string>
-    <string name="folder_bg_opacity_label">Непрозорість фону теку</string>
     <string name="folder_preview_bg_color_label">Колір фону значків</string>
     <string name="max_folder_columns">Максимальна кількість стовпців у теці</string>
     <string name="max_folder_rows">Максимальна кількість рядків у теці</string>
