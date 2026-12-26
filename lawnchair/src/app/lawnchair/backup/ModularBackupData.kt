@@ -209,8 +209,6 @@ internal object ModularBackupData {
         "suggestion_background_color",
         "suggestion_background_alpha",
         "suggestion_corner_radius",
-        "suggestion_padding",
-        "suggestion_margin",
         "enable_global_prediction",
         "prediction_mode",
         "lawnchair_prediction_use_weighted_usage",

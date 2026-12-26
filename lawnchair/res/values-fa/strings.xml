@@ -69,8 +69,6 @@
     <string name="suggestion_strip_background">پس‌زمینه پیشنهادها</string>
     <string name="suggestion_strip_background_opacity">شفافیت پس‌زمینه</string>
     <string name="suggestion_strip_corner_radius">گردی گوشه‌های پیشنهادها</string>
-    <string name="suggestion_strip_inner_spacing">فاصله داخلی پیشنهادها</string>
-    <string name="suggestion_strip_outer_spacing">فاصله بیرونی پیشنهادها</string>
     <string name="preview_label">پیش‌نمایش</string>
     <string name="action_create">ایجاد</string>
     <string name="action_backup">پشتیبان‌گیری</string>

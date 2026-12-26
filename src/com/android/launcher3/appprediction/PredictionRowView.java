@@ -30,6 +30,7 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.accessibility.AccessibilityNodeInfo;
+import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 
 import androidx.annotation.NonNull;
@@ -44,6 +45,7 @@ import app.lawnchair.preferences2.PreferenceManager2;
 import app.lawnchair.theme.color.ColorOption;
 import app.lawnchair.theme.color.GoogleRainbowTheme;
 import app.lawnchair.theme.color.tokens.ColorTokens;
+import app.lawnchair.util.SuggestionAdaptiveSpacing;
 import com.android.launcher3.BubbleTextView;
 import com.android.launcher3.DeviceProfile;
 import com.android.launcher3.DeviceProfile.OnDeviceProfileChangeListener;
@@ -169,8 +171,7 @@ public class PredictionRowView<T extends Context & ActivityContext>
 
     private void applySuggestionStyle() {
         float density = getResources().getDisplayMetrics().density;
-        int padding = Math.round(PreferenceCacheExtensionsKt.firstCached(
-                prefs2.getSuggestionPadding()) * density);
+        int padding = computeSpacing().getInnerPaddingPx();
         if (!PreferenceCacheExtensionsKt.firstCached(prefs2.getSuggestionBackgroundEnabled())) {
             mCard.setPadding(padding, padding, padding, padding);
             mCard.setBackground(null);
@@ -296,10 +297,60 @@ public class PredictionRowView<T extends Context & ActivityContext>
         super.dispatchDraw(canvas);
     }
 
-    /** Independent outer spacing (dp setting converted to px) around this strip. */
+    /** Automatic outer spacing around this strip; see {@link #computeSpacing()}. */
     public int getOuterMarginPx() {
-        return Math.round(PreferenceCacheExtensionsKt.firstCached(prefs2.getSuggestionMargin())
-                * getResources().getDisplayMetrics().density);
+        return computeSpacing().getOuterMarginPx();
+    }
+
+    /**
+     * Inner padding and outer margin are automatic: proportional to the
+     * configured rows, columns and icon size (see SuggestionAdaptiveSpacing).
+     * Recomputed on every call so changes apply immediately, no restart.
+     */
+    private SuggestionAdaptiveSpacing.Result computeSpacing() {
+        float density = getResources().getDisplayMetrics().density;
+        int rows = Math.max(1, Math.min(3,
+                PreferenceCacheExtensionsKt.firstCached(prefs2.getSuggestionRows())));
+        int availableWidth = getWidth() > 0 ? getWidth()
+                : getResources().getDisplayMetrics().widthPixels;
+        return SuggestionAdaptiveSpacing.calculate(
+                availableWidth,
+                rows,
+                readConfiguredColumns(),
+                getSelectedIconSizePx(),
+                Math.round(2 * density),
+                Math.round(1 * density));
+    }
+
+    /** Keeps the host margins in sync when rows/columns/icon size change. */
+    private void refreshOuterMargin() {
+        ViewGroup.LayoutParams lp = getLayoutParams();
+        if (lp instanceof FrameLayout.LayoutParams) {
+            int margin = getOuterMarginPx();
+            FrameLayout.LayoutParams frameLp = (FrameLayout.LayoutParams) lp;
+            if (frameLp.topMargin != margin || frameLp.bottomMargin != margin) {
+                frameLp.topMargin = margin;
+                frameLp.bottomMargin = margin;
+                setLayoutParams(frameLp);
+            }
+        }
+    }
+
+    @Override
+    protected void onSizeChanged(int w, int h, int oldw, int oldh) {
+        super.onSizeChanged(w, h, oldw, oldh);
+        if (w != oldw && w > 0 && !mHeaderRowDisabled) {
+            // Width drives the adaptive spacing (rotation, window resize,
+            // first real layout): re-apply padding, icon size and margins.
+            applySuggestionStyle();
+            for (BubbleTextView icon : mPredictionIcons) {
+                icon.setIndependentSizing(getSuggestionIconSizePx(),
+                        getSuggestionTextSizePx(), areLabelsVisible(),
+                        getSuggestionDrawablePaddingPx());
+            }
+            refreshOuterMargin();
+            notifyExpectedHeightChanged();
+        }
     }
 
     // The strip owns its sizing: nothing below reads the app drawer's icon, label or grid size
@@ -314,15 +365,17 @@ public class PredictionRowView<T extends Context & ActivityContext>
         return Math.max(2, Math.min(8, configured == null ? 4 : configured));
     }
 
-    private int getSuggestionIconSizePx() {
+    /** Icon size from the suggestion settings, before any shortage clamp. */
+    private int getSelectedIconSizePx() {
         float scale = PreferenceCacheExtensionsKt.firstCached(prefs2.getSuggestionIconScale());
-        int size = Math.max(1, Math.round(BASE_ICON_DP
+        return Math.max(1, Math.round(BASE_ICON_DP
                 * getResources().getDisplayMetrics().density * scale));
-        // An icon can never be drawn wider than its column without being clipped.
-        int stripWidth = getWidth() > 0 ? getWidth()
-                : getResources().getDisplayMetrics().widthPixels;
-        int columnWidth = stripWidth / Math.max(1, readConfiguredColumns());
-        return columnWidth > 0 ? Math.min(size, columnWidth) : size;
+    }
+
+    private int getSuggestionIconSizePx() {
+        // The adaptive spacing clamps only the display size when the strip
+        // is too narrow, accounting for the card padding as well.
+        return computeSpacing().getDisplayIconSizePx();
     }
 
     private float getSuggestionTextSizePx() {
@@ -438,6 +491,8 @@ public class PredictionRowView<T extends Context & ActivityContext>
         if (mPredictionUiUpdatePaused || mHeaderRowDisabled) {
             return;
         }
+        applySuggestionStyle();
+        refreshOuterMargin();
         int configuredRows = Math.max(1, Math.min(3,
                 PreferenceCacheExtensionsKt.firstCached(prefs2.getSuggestionRows())));
         mNumPredictedAppsPerRow = readConfiguredColumns();

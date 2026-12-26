@@ -1175,14 +1175,6 @@ class LawnchairBackup(
                     preferences[floatPreferencesKey("suggestion_corner_radius")] ?: 16f,
                 )
                 put(
-                    "suggestion_padding",
-                    preferences[floatPreferencesKey("suggestion_padding")] ?: 8f,
-                )
-                put(
-                    "suggestion_margin",
-                    preferences[floatPreferencesKey("suggestion_margin")] ?: 4f,
-                )
-                put(
                     "suggestion_row_height_factor",
                     preferences[floatPreferencesKey("suggestion_row_height_factor")] ?: 1f,
                 )
@@ -1220,10 +1212,12 @@ class LawnchairBackup(
             require(json.getDouble("suggestion_corner_radius") in 0.0..32.0) {
                 "Invalid suggestion corner radius"
             }
-            require(json.getDouble("suggestion_padding") in 0.0..24.0) {
+            // Inner/outer spacing is automatic now; old backups may still
+            // carry the keys. Validate them when present, ignore the values.
+            require(json.optDouble("suggestion_padding", 8.0) in 0.0..24.0) {
                 "Invalid suggestion padding"
             }
-            require(json.getDouble("suggestion_margin") in 0.0..24.0) {
+            require(json.optDouble("suggestion_margin", 4.0) in 0.0..24.0) {
                 "Invalid suggestion margin"
             }
             require(json.optDouble("suggestion_row_height_factor", 1.0) in 0.3..1.5) {
@@ -1258,10 +1252,6 @@ class LawnchairBackup(
                     json.getDouble("suggestion_background_alpha").toFloat()
                 preferences[floatPreferencesKey("suggestion_corner_radius")] =
                     json.getDouble("suggestion_corner_radius").toFloat()
-                preferences[floatPreferencesKey("suggestion_padding")] =
-                    json.getDouble("suggestion_padding").toFloat()
-                preferences[floatPreferencesKey("suggestion_margin")] =
-                    json.getDouble("suggestion_margin").toFloat()
                 preferences[floatPreferencesKey("suggestion_row_height_factor")] =
                     json.optDouble("suggestion_row_height_factor", 1.0).toFloat()
                 preferences[floatPreferencesKey("suggestion_label_vertical_offset")] =

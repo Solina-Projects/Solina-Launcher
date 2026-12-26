@@ -150,8 +150,6 @@ private fun SuggestionStripSettings(prefs2: PreferenceManager2) {
     val labelsVisible = prefs2.suggestionLabelsVisible.getAdapter()
     val background = prefs2.suggestionBackgroundEnabled.getAdapter()
     val backgroundAlpha = prefs2.suggestionBackgroundAlpha.getAdapter()
-    val padding = prefs2.suggestionPadding.getAdapter()
-    val margin = prefs2.suggestionMargin.getAdapter()
     val radius = prefs2.suggestionCornerRadius.getAdapter()
 
     val shapeEntriesWithPreview = remember(context) {
@@ -264,20 +262,6 @@ private fun SuggestionStripSettings(prefs2: PreferenceManager2) {
                         )
                     }
                 }
-                SliderPreference(
-                    adapter = padding,
-                    label = stringResource(R.string.suggestion_strip_inner_spacing),
-                    valueRange = 0f..24f,
-                    step = 1f,
-                    showUnit = "dp",
-                )
-                SliderPreference(
-                    adapter = margin,
-                    label = stringResource(R.string.suggestion_strip_outer_spacing),
-                    valueRange = 0f..24f,
-                    step = 1f,
-                    showUnit = "dp",
-                )
             }
         }
     }

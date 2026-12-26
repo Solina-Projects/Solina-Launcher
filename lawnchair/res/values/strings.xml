@@ -1231,8 +1231,6 @@
     <string name="suggestion_strip_background">Suggestion background</string>
     <string name="suggestion_strip_background_opacity">Background opacity</string>
     <string name="suggestion_strip_corner_radius">Suggestion corner radius</string>
-    <string name="suggestion_strip_inner_spacing">Suggestion inner spacing</string>
-    <string name="suggestion_strip_outer_spacing">Suggestion outer spacing</string>
     <string name="qsb_style_heading">Search bar look</string>
     <string name="qsb_3d_enabled">3D search bar</string>
     <string name="qsb_3d_depth">3D depth</string>
