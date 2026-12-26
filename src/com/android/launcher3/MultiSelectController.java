@@ -466,8 +466,10 @@ public class MultiSelectController {
         mActionBar.setBackground(surface);
         mActionBar.setElevation(dp(6));
         mActionBar.setVisibility(View.GONE);
+        // Solina: settings button opens launcher settings directly; the options
+        // menu is redundant here (the tools cards below already cover it).
         action(R.drawable.ic_selection_settings, R.string.settings_button_text, ink,
-                0x147F80FF, () -> mLauncher.showDefaultOptions(-1, -1));
+                0x147F80FF, () -> OptionsPopupView.startSettings(mActionBar));
         mCountLabel = new TextView(mLauncher);
         mCountLabel.setTextColor(ink);
         mCountLabel.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
