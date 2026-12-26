@@ -265,9 +265,8 @@ public class Hotseat extends FrameLayout implements Insettable {
                     Math.max(0.15f, transparency / 100f));
         } else if (isRainbow) {
             GradientDrawable background = GoogleRainbowTheme.createRainbowGradientDrawable(cornerRadius, alphaValue);
-            boolean glassBorder = preferenceManager.getHotseatBGGlassBorder().get();
-            int borderWidthDp = preferenceManager.getHotseatBGGlassBorderWidth().get();
-            if (glassBorder && borderWidthDp > 0) {
+            int borderWidthDp = glassBorderWidthDp(stylePreset);
+            if (borderWidthDp > 0) {
                 int strokeWidthPx = Math.max(1, Math.round(TypedValue.applyDimension(
                         TypedValue.COMPLEX_UNIT_DIP,
                         borderWidthDp,
@@ -278,8 +277,7 @@ public class Hotseat extends FrameLayout implements Insettable {
             targetDrawable = background;
         } else {
             boolean glossySheen = preferenceManager.getHotseatBGGlossySheen().get();
-            boolean glassBorder = preferenceManager.getHotseatBGGlassBorder().get();
-            int borderWidthDp = preferenceManager.getHotseatBGGlassBorderWidth().get();
+            int borderWidthDp = glassBorderWidthDp(stylePreset);
             GradientDrawable background = new GradientDrawable();
             if (glossySheen) {
                 int topColor = blendHotseatColor(baseColor, Color.WHITE, 0.22f, Math.min(255, Math.round(alphaValue * 1.06f)));
@@ -290,7 +288,7 @@ public class Hotseat extends FrameLayout implements Insettable {
                 background.setColor(finalColor);
             }
             background.setCornerRadius(cornerRadius);
-            if (glassBorder && borderWidthDp > 0) {
+            if (borderWidthDp > 0) {
                 int strokeWidthPx = Math.max(1, Math.round(TypedValue.applyDimension(
                         TypedValue.COMPLEX_UNIT_DIP,
                         borderWidthDp,
@@ -311,6 +309,26 @@ public class Hotseat extends FrameLayout implements Insettable {
         };
         setBackground(bg);
         restoreHotseatLayoutPadding();
+    }
+
+    /**
+     * Glass border width for a dock style preset, in dp (0 = no border).
+     * There is no manual border toggle/width setting anymore; the preset
+     * decides, with the same values the presets used to write.
+     */
+    private static int glassBorderWidthDp(String stylePreset) {
+        if (stylePreset == null) {
+            return 0;
+        }
+        switch (stylePreset) {
+            case "liquid_glass":
+            case "floating_glass":
+                return 2;
+            case "neon_card":
+                return 3;
+            default:
+                return 0;
+        }
     }
 
     private void restoreHotseatLayoutPadding() {

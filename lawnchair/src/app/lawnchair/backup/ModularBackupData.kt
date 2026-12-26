@@ -124,8 +124,6 @@ internal object ModularBackupData {
         "pref_dockPages",
         "pref_hotseatBG",
         "pref_hotseatBGStylePreset",
-        "pref_hotseatBGGlassBorder",
-        "pref_hotseatBGGlassBorderWidth",
         "pref_hotseatBGGlossySheen",
         "pref_hotseatBGHRinsetLeft",
         "pref_hotseatBGVRinsetTop",

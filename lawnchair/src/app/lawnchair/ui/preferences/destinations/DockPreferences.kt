@@ -152,8 +152,6 @@ fun HotseatBackgroundSettings(prefs: PreferenceManager, prefs2: PreferenceManage
     val insetTopAdapter = prefs.hotseatBGVerticalInsetTop.getAdapter()
     val insetBottomAdapter = prefs.hotseatBGVerticalInsetBottom.getAdapter()
     val glossySheenAdapter = prefs.hotseatBGGlossySheen.getAdapter()
-    val glassBorderAdapter = prefs.hotseatBGGlassBorder.getAdapter()
-    val borderWidthAdapter = prefs.hotseatBGGlassBorderWidth.getAdapter()
 
     DividerColumn {
         DockStylePresetBar(
@@ -169,8 +167,6 @@ fun HotseatBackgroundSettings(prefs: PreferenceManager, prefs2: PreferenceManage
                         insetTopAdapter.onChange(10)
                         insetBottomAdapter.onChange(10)
                         glossySheenAdapter.onChange(true)
-                        glassBorderAdapter.onChange(true)
-                        borderWidthAdapter.onChange(2)
                     }
 
                     "floating_glass" -> {
@@ -181,8 +177,6 @@ fun HotseatBackgroundSettings(prefs: PreferenceManager, prefs2: PreferenceManage
                         insetTopAdapter.onChange(10)
                         insetBottomAdapter.onChange(10)
                         glossySheenAdapter.onChange(true)
-                        glassBorderAdapter.onChange(true)
-                        borderWidthAdapter.onChange(2)
                     }
 
                     "modern_capsule" -> {
@@ -193,7 +187,6 @@ fun HotseatBackgroundSettings(prefs: PreferenceManager, prefs2: PreferenceManage
                         insetTopAdapter.onChange(8)
                         insetBottomAdapter.onChange(8)
                         glossySheenAdapter.onChange(false)
-                        glassBorderAdapter.onChange(false)
                     }
 
                     "neon_card" -> {
@@ -204,8 +197,6 @@ fun HotseatBackgroundSettings(prefs: PreferenceManager, prefs2: PreferenceManage
                         insetTopAdapter.onChange(5)
                         insetBottomAdapter.onChange(5)
                         glossySheenAdapter.onChange(true)
-                        glassBorderAdapter.onChange(true)
-                        borderWidthAdapter.onChange(3)
                     }
 
                     "minimal_flat" -> {
@@ -216,7 +207,6 @@ fun HotseatBackgroundSettings(prefs: PreferenceManager, prefs2: PreferenceManage
                         insetTopAdapter.onChange(6)
                         insetBottomAdapter.onChange(6)
                         glossySheenAdapter.onChange(false)
-                        glassBorderAdapter.onChange(false)
                     }
 
                     "full_width" -> {
@@ -227,7 +217,6 @@ fun HotseatBackgroundSettings(prefs: PreferenceManager, prefs2: PreferenceManage
                         insetTopAdapter.onChange(0)
                         insetBottomAdapter.onChange(0)
                         glossySheenAdapter.onChange(false)
-                        glassBorderAdapter.onChange(false)
                     }
                 }
             },
@@ -237,20 +226,6 @@ fun HotseatBackgroundSettings(prefs: PreferenceManager, prefs2: PreferenceManage
             label = stringResource(id = R.string.hotseat_bg_glossy_sheen),
             description = stringResource(id = R.string.hotseat_bg_glossy_sheen_summary),
         )
-        SwitchPreference(
-            adapter = glassBorderAdapter,
-            label = stringResource(id = R.string.hotseat_bg_glass_border),
-            description = stringResource(id = R.string.hotseat_bg_glass_border_summary),
-        )
-        ExpandAndShrink(visible = glassBorderAdapter.state.value) {
-            SliderPreference(
-                label = stringResource(id = R.string.hotseat_bg_glass_border_width),
-                adapter = borderWidthAdapter,
-                step = 1,
-                valueRange = 1..6,
-                showUnit = "dp",
-            )
-        }
         ColorPreference(preference = prefs2.hotseatBackgroundColor)
         SliderPreference(
             label = stringResource(id = R.string.hotseat_bg_corner_radius),
@@ -304,8 +279,6 @@ fun HotseatBackgroundSettings(prefs: PreferenceManager, prefs2: PreferenceManage
                 confirmationText = stringResource(id = R.string.settings_reset_confirm),
                 onClick = {
                     prefs.hotseatBGStylePreset.set(prefs.hotseatBGStylePreset.defaultValue)
-                    prefs.hotseatBGGlassBorder.set(prefs.hotseatBGGlassBorder.defaultValue)
-                    prefs.hotseatBGGlassBorderWidth.set(prefs.hotseatBGGlassBorderWidth.defaultValue)
                     prefs.hotseatBGGlossySheen.set(prefs.hotseatBGGlossySheen.defaultValue)
                     prefs.hotseatBGHorizontalInsetLeft.set(prefs.hotseatBGHorizontalInsetLeft.defaultValue)
                     prefs.hotseatBGVerticalInsetTop.set(prefs.hotseatBGVerticalInsetTop.defaultValue)
@@ -490,8 +463,6 @@ fun ColumnScope.DockPreferencesPreview(modifier: Modifier = Modifier) {
             prefs.hotseatBGAlpha.getAdapter(),
             prefs.hotseatBGStylePreset.getAdapter(),
             prefs.hotseatBGGlossySheen.getAdapter(),
-            prefs.hotseatBGGlassBorder.getAdapter(),
-            prefs.hotseatBGGlassBorderWidth.getAdapter(),
         )
 
         PreferenceGroupHeading(

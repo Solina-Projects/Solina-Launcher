@@ -179,8 +179,6 @@ class PreferenceManager @Inject constructor(
     val hotseatQsbStrokeWidth = FloatPref("pref_searchStrokeWidth", 0F, recreate)
     val hotseatBG = BoolPref("pref_hotseatBG", true, recreate)
     val hotseatBGStylePreset = StringPref("pref_hotseatBGStylePreset", "liquid_glass", recreate)
-    val hotseatBGGlassBorder = BoolPref("pref_hotseatBGGlassBorder", true, recreate)
-    val hotseatBGGlassBorderWidth = IntPref("pref_hotseatBGGlassBorderWidth", 2, recreate)
     val hotseatBGGlossySheen = BoolPref("pref_hotseatBGGlossySheen", true, recreate)
     val hotseatBGHorizontalInsetLeft = IntPref("pref_hotseatBGHRinsetLeft", 5, recreate)
     val hotseatBGVerticalInsetTop = IntPref("pref_hotseatBGVRinsetTop", 0, recreate)

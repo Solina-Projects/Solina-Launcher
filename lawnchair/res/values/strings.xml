@@ -1271,9 +1271,6 @@
     <string name="hotseat_preset_minimal_flat">Minimal Flat</string>
     <string name="hotseat_bg_glossy_sheen">3D glossy glass gradient</string>
     <string name="hotseat_bg_glossy_sheen_summary">Add a subtle top reflection and depth gradient to the dock background</string>
-    <string name="hotseat_bg_glass_border">Luminous glass border</string>
-    <string name="hotseat_bg_glass_border_summary">Draw a crisp glassmorphic rim around the dock capsule</string>
-    <string name="hotseat_bg_glass_border_width">Glass border thickness</string>
     <string name="qsb_surface_style_label">Search bar visual style</string>
     <string name="qsb_surface_style_3d_bevel">3D Raised Bevel</string>
     <string name="qsb_surface_style_glass_capsule">Frosted Glass Capsule</string>
