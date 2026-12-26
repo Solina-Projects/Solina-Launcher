@@ -109,14 +109,6 @@ public class CellLayout extends ViewGroup {
     private int mFixedCellHeight;
     @ViewDebug.ExportedProperty(category = "launcher")
     protected Point mBorderSpace;
-    // Dock column spacing slider, as a fraction of the column pitch (cell width + gap) added to
-    // (positive) or removed from (negative) every column step. Applied symmetrically around the
-    // dock center, so it also moves the outer columns toward or away from the screen edges.
-    private float mHotseatColumnSpacingDelta = 0f;
-    // Free room between the dock content and the screen edge that the outer columns may use.
-    private int mHotseatEdgeRoomPx = 0;
-    // Icon size used to stop the columns from overlapping when the spacing is reduced.
-    private int mHotseatIconSizePx = 0;
 
     @ViewDebug.ExportedProperty(category = "launcher")
     protected int mCountX;
@@ -430,35 +422,13 @@ public class CellLayout extends ViewGroup {
                 mBorderSpace = new Point(deviceProfile.folderCellLayoutBorderSpacePx);
                 break;
             case HOTSEAT:
-                float horizontalSpacingFactor = PreferenceCacheExtensionsKt.firstCached(
-                        pref.getHotseatIconSpacingFactor(), pref);
-                float verticalSpacingFactor = PreferenceCacheExtensionsKt.firstCached(
-                        pref.getHotseatRowSpaceFactor(), pref);
-                // Some non-scalable device profiles report zero hotseatBorderSpace, which made
-                // the horizontal slider a no-op. Keep a small, predictable base gap in that case.
-                int minimumHotseatGap = Math.round(
-                        4f * getResources().getDisplayMetrics().density);
-                int baseHotseatGap = Math.max(deviceProfile.hotseatBorderSpace, minimumHotseatGap);
-                // Keep the base cell geometry stable. Scaling mBorderSpace alone is ineffective
-                // because onMeasure shrinks each cell to fill the same width, cancelling most of
-                // the visible gap change. Instead, shift every column symmetrically around the
-                // center (see getTranslationXForCell), which also changes the dock's side margins.
-                mHotseatColumnSpacingDelta =
-                        Utilities.boundToRange(horizontalSpacingFactor, 0.8f, 1.5f) - 1f;
-                Rect hotseatPadding = deviceProfile.getHotseatLayoutPadding(getContext());
-                mHotseatEdgeRoomPx = Math.max(0, Math.min(hotseatPadding.left, hotseatPadding.right));
-                float hotseatIconScale = PreferenceCacheExtensionsKt.firstCached(
-                        pref.getHotseatIconSizeFactor(), pref);
-                mHotseatIconSizePx = Math.round(deviceProfile.iconSizePx * hotseatIconScale);
-                int verticalPaddingPx = Math.round(
-                        PreferenceCacheExtensionsKt.firstCached(
-                                pref.getHotseatVerticalPaddingDp(), pref)
-                                * getResources().getDisplayMetrics().density);
-                mBorderSpace = new Point(
-                        baseHotseatGap,
-                        Math.round(deviceProfile.hotseatBorderSpace
-                                * Utilities.boundToRange(verticalSpacingFactor, 0.8f, 1.5f))
-                                + verticalPaddingPx);
+                // Adaptive dock spacing: the gap lives inside the cell
+                // (cell width = display icon + gap, cell height = content +
+                // gap, content centered), so border space is zero and the
+                // visual gap between icons equals the computed gap on all
+                // four sides. DeviceProfile owns the calculation; there are
+                // no manual padding factors anymore.
+                mBorderSpace = new Point(0, 0);
                 break;
             case WORKSPACE:
             default:
@@ -863,7 +833,10 @@ public class CellLayout extends ViewGroup {
                 float dockIconFactor = PreferenceCacheExtensionsKt.firstCached(
                         pref.getHotseatIconSizeFactor(), pref);
                 if (homeIconFactor > 0f) {
-                    bubbleChild.setIconSizeFactor(dockIconFactor / homeIconFactor);
+                    // Adaptive spacing may clamp only the display size in
+                    // shortage; the stored icon-size setting is unchanged.
+                    float displayScale = mActivity.getDeviceProfile().hotseatIconDisplayScale;
+                    bubbleChild.setIconSizeFactor(dockIconFactor / homeIconFactor * displayScale);
                 }
             } else if (mContainerType == WORKSPACE) {
                 bubbleChild.setLabelVerticalOffsetDp(PreferenceCacheExtensionsKt.firstCached(
@@ -2088,26 +2061,9 @@ public class CellLayout extends ViewGroup {
      *              inversion, otherwise the dock spreads the wrong way)
      */
     protected int getTranslationXForCell(int cellX, int cellY) {
-        if (mContainerType != HOTSEAT || mHotseatColumnSpacingDelta == 0f || mCountX < 2
-                || mCellWidth <= 0) {
-            return 0;
-        }
-        float basePitch = mCellWidth + mBorderSpace.x;
-        float pitchDelta = basePitch * mHotseatColumnSpacingDelta;
-        if (pitchDelta > 0f) {
-            // Spread out: never push the outer icons past the dock's free side room.
-            float cellSlack = Math.max(0f, (mCellWidth - mHotseatIconSizePx) / 2f);
-            float safetyMargin = 4f * getResources().getDisplayMetrics().density;
-            float room = Math.max(0f, mHotseatEdgeRoomPx + cellSlack - safetyMargin);
-            pitchDelta = Math.min(pitchDelta, 2f * room / (mCountX - 1));
-        } else {
-            // Pull together: keep neighbouring icons from overlapping.
-            float minPitch = mHotseatIconSizePx * 1.1f
-                    + 4f * getResources().getDisplayMetrics().density;
-            pitchDelta = Math.max(pitchDelta, Math.min(0f, minPitch - basePitch));
-        }
-        float centeredColumn = cellX - ((mCountX - 1) / 2f);
-        return Math.round(centeredColumn * pitchDelta);
+        // Dock spacing is realized by the adaptive cell geometry itself
+        // (see resetCellSizeInternal), so no per-column translation remains.
+        return 0;
     }
 
     public void markCellsAsOccupiedForView(View view) {

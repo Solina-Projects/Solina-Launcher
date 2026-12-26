@@ -96,6 +96,7 @@ import app.lawnchair.hotseat.HotseatMode;
 import app.lawnchair.preferences.PreferenceManager;
 import app.lawnchair.preferences2.PreferenceManager2;
 import app.lawnchair.theme.color.ColorOption;
+import app.lawnchair.util.DockAdaptiveSpacing;
 
 @SuppressLint("NewApi")
 public class DeviceProfile {
@@ -233,6 +234,19 @@ public class DeviceProfile {
     public int hotseatQsbSpace;
     public int hotseatQsbWidth; // only used when isQsbInline
     public int hotseatBorderSpace;
+    // Adaptive dock spacing (DockAdaptiveSpacing): symmetric gaps computed
+    // from available space, grid shape and selected icon size. There are no
+    // manual horizontal/vertical padding settings anymore.
+    /** Icon size actually drawn in the dock; clamped only in shortage. */
+    public int hotseatDisplayIconSizePx;
+    /** Display clamp ratio (<= 1); the stored icon-size setting is unchanged. */
+    public float hotseatIconDisplayScale = 1f;
+    public int hotseatAdaptiveGapXPx;
+    public int hotseatAdaptiveGapYPx;
+    public int hotseatAdaptiveEdgeGapXPx;
+    public int hotseatAdaptiveEdgeGapYPx;
+    public int hotseatAdaptiveDockWidthPx;
+    public int hotseatAdaptiveOuterMarginXPx;
     // Space required for the bubble bar between the hotseat and the edge of the screen. If there's
     // not enough space, the hotseat will adjust itself for the bubble bar.
     private final int mBubbleBarSpaceThresholdPx;
@@ -916,62 +930,104 @@ public class DeviceProfile {
         }
     }
 
-    /** Updates hotseatCellHeightPx and hotseatBarSizePx */
+    /**
+     * Updates hotseatCellHeightPx and hotseatBarSizePx.
+     *
+     * Dock spacing is fully automatic and adaptive (see DockAdaptiveSpacing):
+     * symmetric gaps on all four sides are computed from the available space
+     * (window bounds minus safe-area insets and inline-QSB/nav reservations),
+     * the column/row counts and the selected icon size. There are no manual
+     * horizontal/vertical padding settings. This runs on every device-profile
+     * rebuild, which already happens on icon-size, column/row, rotation and
+     * window-size changes, so spacing recalculates immediately.
+     */
     private void updateHotseatSizes(int hotseatIconSizePx) {
         int iconTextHeight = Utilities.calculateTextHeight(iconTextSizePx);
         boolean isLabelInDock = PreferenceCacheExtensionsKt.firstCached(preferenceManager2.getEnableLabelInDock());
         HotseatMode hotseatMode = PreferenceCacheExtensionsKt.firstCached(preferenceManager2.getHotseatMode());
         boolean isQsbEnable = hotseatMode.getLayoutResourceId() != R.layout.empty_view;
-        // Ensure there is enough space for folder icons and vertical centering in dock cells.
-        float rowSpaceFactor = PreferenceCacheExtensionsKt.firstCached(
-                preferenceManager2.getHotseatRowSpaceFactor());
-        int baseHotseatCellHeightPx = app.lawnchair.util.DockCellSize.calculate(
-                hotseatIconSizePx, iconTextHeight, isLabelInDock, pxFromDp(48, mMetrics));
-        hotseatCellHeightPx = Math.round(baseHotseatCellHeightPx * rowSpaceFactor);
-        // Apply the same cell-space delta even with a single row or inline/top QSB.
-        int rowSpaceAdjustmentPx = hotseatCellHeightPx - baseHotseatCellHeightPx;
         hotseatQsbSpace = mHotseatQsbSpaceBase;
         hotseatQsbSpace += isQsbEnable && isLabelInDock ? (iconTextHeight / 2) : 0;
-        
-        int space = pxFromDp(2, mMetrics);
-        int verticalPadding = Math.round(PreferenceCacheExtensionsKt.firstCached(
-                preferenceManager2.getHotseatVerticalPaddingDp()) * mMetrics.density);
 
         hotseatBarBottomSpacePx = Math.round(mHotseatBarBottomSpaceBasePx
                 * PreferenceCacheExtensionsKt.firstCached(
                         preferenceManager2.getHotseatBottomFactor()));
 
-        // Reserve the scaled cell height and scaled inter-row border space for every
-        // additional dock row, matching CellLayout's actual vertical geometry.
-        int dockRowSpacingPx = Math.round(hotseatBorderSpace * rowSpaceFactor);
-        int extraRowsHeight = (numHotseatRows - 1)
-                * (hotseatCellHeightPx + dockRowSpacingPx + verticalPadding);
+        // Selected dock icon size: the profile icon size already includes the
+        // home factor, and dock icons scale by dockFactor / homeFactor (see
+        // CellLayout). The stored setting itself is never changed; only the
+        // display size may clamp in shortage.
+        float homeIconFactor = PreferenceCacheExtensionsKt.firstCached(
+                preferenceManager2.getHomeIconSizeFactor());
+        float dockIconFactor = PreferenceCacheExtensionsKt.firstCached(
+                preferenceManager2.getHotseatIconSizeFactor());
+        int selectedIconSizePx = Math.max(1, Math.round(hotseatIconSizePx
+                * dockIconFactor / Math.max(0.01f, homeIconFactor)));
+        int selectedContentHeightPx = app.lawnchair.util.DockCellSize.calculate(
+                selectedIconSizePx, iconTextHeight, isLabelInDock, pxFromDp(48, mMetrics));
 
+        int minGapPx = Math.max(1, getHotseatProfile().getMinIconSpacePx() / 2);
+        int maxGapPx = Math.min(getHotseatProfile().getMaxIconSpacePx(), selectedIconSizePx);
+        int qsbReservePx = isQsbEnable && !isQsbInline
+                ? hotseatQsbSpace + getHotseatProfile().getQsbVisualHeight() : 0;
+        int availableWidthPx = mDeviceProperties.getAvailableWidthPx()
+                - (isQsbInline ? hotseatQsbWidth + minGapPx : 0)
+                - (getHotseatProfile().getBarEndOffset() > 0
+                        ? getHotseatProfile().getInlineNavButtonsEndSpacingPx() : 0);
+        int availableHeightPx = mDeviceProperties.getAvailableHeightPx()
+                - qsbReservePx - hotseatBarBottomSpacePx;
+
+        DockAdaptiveSpacing.Result spacing = DockAdaptiveSpacing.calculate(
+                availableWidthPx, availableHeightPx, numShownHotseatIcons, numHotseatRows,
+                selectedIconSizePx, selectedContentHeightPx, minGapPx, maxGapPx,
+                0, Integer.MAX_VALUE, 0, Integer.MAX_VALUE);
+        if (!isVerticalBarLayout()) {
+            // Second pass: cap the vertical budget so the vertical gap matches
+            // the horizontal gap (equal spacing on all four sides) and the
+            // dock height auto-fits its content instead of stretching. A
+            // genuinely short screen still wins via the real available height.
+            int verticalBudgetPx = numHotseatRows * spacing.getDisplayContentHeightPx()
+                    + (numHotseatRows + 1) * spacing.getHorizontalGapPx();
+            if (verticalBudgetPx < availableHeightPx) {
+                spacing = DockAdaptiveSpacing.calculate(
+                        availableWidthPx, verticalBudgetPx, numShownHotseatIcons, numHotseatRows,
+                        selectedIconSizePx, selectedContentHeightPx, minGapPx, maxGapPx,
+                        0, Integer.MAX_VALUE, 0, Integer.MAX_VALUE);
+            }
+        }
+
+        hotseatDisplayIconSizePx = spacing.getDisplayIconSizePx();
+        hotseatIconDisplayScale = selectedIconSizePx > 0
+                ? (float) hotseatDisplayIconSizePx / selectedIconSizePx : 1f;
+        hotseatAdaptiveGapXPx = spacing.getHorizontalGapPx();
+        hotseatAdaptiveGapYPx = spacing.getVerticalGapPx();
+        hotseatAdaptiveEdgeGapXPx = spacing.getHorizontalEdgeGapPx();
+        hotseatAdaptiveEdgeGapYPx = spacing.getVerticalEdgeGapPx();
+        hotseatAdaptiveDockWidthPx = spacing.getDockWidthPx();
+        hotseatAdaptiveOuterMarginXPx = spacing.getOuterMarginXPx();
+        // Border space now means the adaptive gap between dock icons; cell
+        // geometry itself carries the gap (see CellLayout), so consumers
+        // that space the QSB or threshold the bubble bar stay consistent.
+        hotseatBorderSpace = hotseatAdaptiveGapXPx;
+        // Cell height includes one vertical gap: content is centered in the
+        // cell, giving gap/2 above and below each row and a full gap
+        // between rows.
+        hotseatCellHeightPx = spacing.getDisplayContentHeightPx() + hotseatAdaptiveGapYPx;
+
+        int space = pxFromDp(2, mMetrics);
         if (isVerticalBarLayout()) {
             hotseatBarSizePx = hotseatIconSizePx + getHotseatProfile().getBarEdgePaddingPx()
-                    + getHotseatProfile().getBarWorkspaceSpacePx()
-                    + space + rowSpaceAdjustmentPx + verticalPadding * 2;
-        } else if (isQsbInline) {
-            hotseatBarSizePx = Math.max(hotseatIconSizePx, getHotseatProfile().getQsbVisualHeight())
-                    + hotseatBarBottomSpacePx
-                    + extraRowsHeight + rowSpaceAdjustmentPx + verticalPadding * 2;
-        } else if (isQsbOnTop()) { // LC-Note: isQsbOnTop, this usually is a foldable device, not a tablet
-            hotseatBarSizePx = hotseatIconSizePx
-                    + hotseatQsbSpace
-                    + getHotseatProfile().getQsbVisualHeight()
-                    + hotseatBarBottomSpacePx
-                    + extraRowsHeight + rowSpaceAdjustmentPx + verticalPadding * 2;
+                    + getHotseatProfile().getBarWorkspaceSpacePx() + space;
         } else {
-            int legacyBarSizePx = hotseatIconSizePx
-                    + (isQsbEnable ? hotseatQsbSpace + getHotseatProfile().getQsbVisualHeight() : 0)
-                    + hotseatBarBottomSpacePx
-                    + space
-                    + extraRowsHeight + rowSpaceAdjustmentPx + verticalPadding * 2;
-            int minRequiredBarSizePx = getHotseatIconsTotalHeightPx()
-                    + (isQsbEnable ? hotseatQsbSpace + getHotseatProfile().getQsbVisualHeight() : 0)
-                    + hotseatBarBottomSpacePx
-                    + verticalPadding * 2;
-            hotseatBarSizePx = Math.max(legacyBarSizePx, minRequiredBarSizePx);
+            int contentHeightPx = numHotseatRows * hotseatCellHeightPx;
+            if (isQsbInline) {
+                // The inline QSB sits beside the icons and must fit too.
+                contentHeightPx = Math.max(contentHeightPx,
+                        getHotseatProfile().getQsbVisualHeight() + hotseatAdaptiveGapYPx);
+            }
+            // Auto-fit: QSB reserve + icon rows + bottom reserve. Never
+            // smaller than the content, never stretched beyond it.
+            hotseatBarSizePx = qsbReservePx + contentHeightPx + hotseatBarBottomSpacePx;
         }
         var isHotseatEnabled = PreferenceCacheExtensionsKt.firstCached(preferenceManager2.isHotseatEnabled());
         if (!isHotseatEnabled) {
@@ -1909,6 +1965,19 @@ public class DeviceProfile {
     }
 
     /**
+     * Side padding that realizes the adaptive spacing: cell width is
+     * displayIcon + gap (border space is zero, see CellLayout), so half a
+     * gap of cell slack sits beside each outer icon. Padding therefore is
+     * outerMargin + edgeGap - gap/2 on each side, keeping the visual edge
+     * gap equal to the gap between icons (plus the symmetric outer margin
+     * when the gap clamped at its maximum on wide screens).
+     */
+    private int getHotseatAdaptiveSidePaddingPx() {
+        return Math.max(0, hotseatAdaptiveOuterMarginXPx + hotseatAdaptiveEdgeGapXPx
+                - hotseatAdaptiveGapXPx / 2);
+    }
+
+    /**
      * Returns the padding for hotseat view
      */
     public Rect getHotseatLayoutPadding(Context context) {
@@ -1959,16 +2028,21 @@ public class DeviceProfile {
             int hotseatBarTopPadding =
                     Math.max(0, hotseatBarSizePx - hotseatBarBottomPadding - getHotseatIconsTotalHeightPx());
 
-            int hotseatWidth = getHotseatRequiredWidth();
+            // Adaptive spacing: symmetric side padding; the inline QSB (when
+            // present) reserves its space on the start side, and inline nav
+            // buttons keep their legacy start alignment.
+            int sidePadding = getHotseatAdaptiveSidePaddingPx();
             int startSpacing;
             int endSpacing;
-            // Hotseat aligns to the left with nav buttons
             if (getHotseatProfile().getBarEndOffset() > 0) {
                 startSpacing = getHotseatProfile().getInlineNavButtonsEndSpacingPx();
-                endSpacing = mDeviceProperties.getAvailableWidthPx() - hotseatWidth - startSpacing + hotseatBorderSpace;
+                int innerWidth = numShownHotseatIcons
+                        * (hotseatDisplayIconSizePx + hotseatAdaptiveGapXPx);
+                endSpacing = Math.max(0, mDeviceProperties.getAvailableWidthPx()
+                        - innerWidth - startSpacing - getAdditionalQsbSpace());
             } else {
-                startSpacing = (mDeviceProperties.getAvailableWidthPx() - hotseatWidth) / 2;
-                endSpacing = startSpacing;
+                startSpacing = sidePadding;
+                endSpacing = sidePadding;
             }
             startSpacing += getAdditionalQsbSpace();
 
@@ -1976,34 +2050,21 @@ public class DeviceProfile {
             hotseatBarPadding.bottom = hotseatBarBottomPadding;
             boolean isRtl = Utilities.isRtl(context.getResources());
             if (isRtl) {
-                hotseatBarPadding.left = endSpacing;
-                hotseatBarPadding.right = startSpacing;
+                hotseatBarPadding.left = endSpacing + mInsets.left;
+                hotseatBarPadding.right = startSpacing + mInsets.right;
             } else {
-                hotseatBarPadding.left = startSpacing;
-                hotseatBarPadding.right = endSpacing;
+                hotseatBarPadding.left = startSpacing + mInsets.left;
+                hotseatBarPadding.right = endSpacing + mInsets.right;
             }
 
-        } else if (mIsScalableGrid) {
-            int iconExtraSpacePx = iconSizePx - getIconVisibleSizePx(iconSizePx);
-            int sideSpacing = (mDeviceProperties.getAvailableWidthPx() - (hotseatQsbWidth + iconExtraSpacePx)) / 2;
-            hotseatBarPadding.set(sideSpacing,
-                    0,
-                    sideSpacing,
-                    getHotseatBarBottomPadding());
         } else {
-            // We want the edges of the hotseat to line up with the edges of the workspace, but the
-            // icons in the hotseat are a different size, and so don't line up perfectly. To account
-            // for this, we pad the left and right of the hotseat with half of the difference of a
-            // workspace cell vs a hotseat cell.
-            float workspaceCellWidth = (float) mDeviceProperties.getWidthPx() / inv.numColumns;
-            float hotseatCellWidth = (float) mDeviceProperties.getWidthPx() / numShownHotseatIcons;
-            int hotseatAdjustment = Math.round((workspaceCellWidth - hotseatCellWidth) / 2);
-            hotseatBarPadding.set(
-                    hotseatAdjustment + workspacePadding.left + cellLayoutPaddingPx.left
-                            + mInsets.left,
+            // Adaptive spacing: symmetric side padding (plus safe-area
+            // insets) realizes the computed edge gaps on both sides, in
+            // portrait and landscape, RTL and LTR alike.
+            int sidePadding = getHotseatAdaptiveSidePaddingPx();
+            hotseatBarPadding.set(sidePadding + mInsets.left,
                     0,
-                    hotseatAdjustment + workspacePadding.right + cellLayoutPaddingPx.right
-                            + mInsets.right,
+                    sidePadding + mInsets.right,
                     getHotseatBarBottomPadding());
         }
         return hotseatBarPadding;
@@ -2048,14 +2109,12 @@ public class DeviceProfile {
     }
 
     /**
-     * Calculate how much space the hotseat needs to be shown completely
+     * Calculate how much space the hotseat needs to be shown completely:
+     * the adaptive dock width (icons plus symmetric edge/between gaps) plus
+     * any inline-QSB reservation.
      */
     private int getHotseatRequiredWidth() {
-        int additionalQsbSpace = getAdditionalQsbSpace();
-        return iconSizePx * numShownHotseatIcons
-                + hotseatBorderSpace * (numShownHotseatIcons
-                    - (getHotseatProfile().getAreNavButtonsInline() ? 0 : 1))
-                + additionalQsbSpace;
+        return hotseatAdaptiveDockWidthPx + getAdditionalQsbSpace();
     }
 
     /** LC-Note: For ID'ing tablet/foldable mode */
@@ -2082,13 +2141,8 @@ public class DeviceProfile {
      * Returns the number of pixels the hotseat is translated from the bottom of the screen.
      */
     private int getHotseatIconsTotalHeightPx() {
-        float rowSpaceFactor = PreferenceCacheExtensionsKt.firstCached(
-                preferenceManager2.getHotseatRowSpaceFactor());
-        int verticalPadding = Math.round(PreferenceCacheExtensionsKt.firstCached(
-                preferenceManager2.getHotseatVerticalPaddingDp()) * mMetrics.density);
-        int dockRowSpacingPx = Math.round(hotseatBorderSpace * rowSpaceFactor);
-        return hotseatCellHeightPx * numHotseatRows
-                + Math.max(0, numHotseatRows - 1) * (dockRowSpacingPx + verticalPadding);
+        // Cell height already includes one adaptive vertical gap per row.
+        return hotseatCellHeightPx * numHotseatRows;
     }
 
     private int getHotseatBarBottomPadding() {

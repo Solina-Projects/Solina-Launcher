@@ -126,8 +126,12 @@ object DockAdaptiveSpacing {
         val displayContentH = maxOf(1, floor(contentH * scale).toInt())
         val iconClamped = displayIcon < icon
 
-        val horizontal = axis(availW, cols, displayIcon, minGap, maxGap, minDockWidthPx, maxDockWidthPx)
-        val vertical = axis(availH, rowCount, displayContentH, minGap, maxGap, minDockHeightPx, maxDockHeightPx)
+        val horizontal = axis(
+            availW, cols, displayIcon, minGap, maxGap, minDockWidthPx, maxDockWidthPx,
+        )
+        val vertical = axis(
+            availH, rowCount, displayContentH, minGap, maxGap, minDockHeightPx, maxDockHeightPx,
+        )
 
         return Result(
             displayIconSizePx = displayIcon,
@@ -175,7 +179,10 @@ object DockAdaptiveSpacing {
         }
         // Caller min/max clamp; never below the content itself.
         val contentFloor = count * contentPx + (count - 1) * gap
-        val clamped = dockSize.coerceIn(minOf(minDockPx, contentFloor), maxOf(maxDockPx, contentFloor))
+        val clamped = dockSize.coerceIn(
+            minOf(minDockPx, contentFloor),
+            maxOf(maxDockPx, contentFloor),
+        )
         if (clamped != dockSize) {
             dockSize = clamped
             edgeGap = maxOf(0, (dockSize - contentFloor) / 2)
