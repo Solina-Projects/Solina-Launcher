@@ -68,7 +68,6 @@ class LawnchairOverviewActionsView @JvmOverloads constructor(
         prefs.recentsActionBarStyle.subscribeChanges(this, ::applyActionBarStyle)
         prefs.recentsActionBarRadius.subscribeChanges(this, ::applyActionBarStyle)
         prefs.liquidGlassEnabled.subscribeChanges(this, ::applyActionBarStyle)
-        prefs.liquidGlassApplyRecents.subscribeChanges(this, ::applyActionBarStyle)
         prefs.liquidGlassPreset.subscribeChanges(this, ::applyActionBarStyle)
 
         updateVisibilities()

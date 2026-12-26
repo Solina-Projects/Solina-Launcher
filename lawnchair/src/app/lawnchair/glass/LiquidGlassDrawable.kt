@@ -155,83 +155,94 @@ object LiquidGlassStyleHelper {
 
     const val STYLE_LIQUID_GLASS = "liquid_glass"
 
+    /** Optical values of one curated preset; there are no per-value settings anymore. */
+    data class Optics(
+        val density: Float,
+        val blurPx: Int,
+        val rimLight: Float,
+        val bevel: Float,
+        val refraction: Float,
+        val dispersion: Float,
+        val rimWidthDp: Int,
+        val shadow: Float,
+    )
+
+    @JvmStatic
+    fun opticsForPreset(presetId: String): Optics = when (presetId) {
+        "clear" -> Optics(0.08f, 0, 1.35f, 1.15f, 0.22f, 0.24f, 32, 0.90f)
+        "frosted" -> Optics(0.45f, 28, 0.85f, 0.75f, 0.06f, 0.06f, 20, 1.00f)
+        "thick_slab" -> Optics(0.20f, 10, 1.60f, 2.00f, 0.34f, 0.32f, 56, 1.35f)
+        "vivid" -> Optics(0.65f, 18, 1.50f, 1.30f, 0.26f, 0.38f, 36, 1.15f)
+        // "lumno" (default balanced liquid glass)
+        else -> Optics(0.25f, 14, 1.00f, 1.00f, 0.15f, 0.15f, 28, 1.00f)
+    }
+
     @JvmStatic
     fun getConfig(context: Context): LiquidGlassConfig {
         val prefs = PreferenceManager.getInstance(context)
+        val preset = prefs.liquidGlassPreset.get()
+        val optics = opticsForPreset(preset)
         return LiquidGlassConfig(
             enabled = prefs.liquidGlassEnabled.get(),
-            preset = prefs.liquidGlassPreset.get(),
+            preset = preset,
             tintSwatch = prefs.liquidGlassTintSwatch.get(),
-            density = prefs.liquidGlassDensity.get().coerceIn(0.02f, 1.0f),
-            blurPx = prefs.liquidGlassBlurPx.get().coerceIn(0, 40),
-            rimLight = prefs.liquidGlassRimLight.get().coerceIn(0f, 2.0f),
-            bevel = prefs.liquidGlassBevel.get().coerceIn(0f, 2.5f),
-            refraction = prefs.liquidGlassRefraction.get().coerceIn(0f, 0.40f),
-            dispersion = prefs.liquidGlassDispersion.get().coerceIn(0f, 0.40f),
-            rimWidthDp = prefs.liquidGlassRimWidthDp.get().coerceIn(8, 64),
-            shadow = prefs.liquidGlassShadow.get().coerceIn(0f, 2.0f),
+            density = optics.density,
+            blurPx = optics.blurPx,
+            rimLight = optics.rimLight,
+            bevel = optics.bevel,
+            refraction = optics.refraction,
+            dispersion = optics.dispersion,
+            rimWidthDp = optics.rimWidthDp,
+            shadow = optics.shadow,
         )
     }
 
+    /**
+     * A surface renders liquid glass when the master switch is on and the
+     * surface's own style selector is set to liquid glass. There are no
+     * separate per-surface apply toggles anymore.
+     */
     @JvmStatic
-    fun shouldUseLiquidGlass(
-        context: Context,
-        localStyleValue: String?,
-        surfaceToggleValue: Boolean,
-    ): Boolean {
-        if (localStyleValue == STYLE_LIQUID_GLASS) return true
-        val prefs = PreferenceManager.getInstance(context)
-        return prefs.liquidGlassEnabled.get() && surfaceToggleValue
+    fun shouldUseLiquidGlass(context: Context, localStyleValue: String?): Boolean {
+        if (localStyleValue != STYLE_LIQUID_GLASS) return false
+        return PreferenceManager.getInstance(context).liquidGlassEnabled.get()
     }
 
     @JvmStatic
-    fun shouldUseForDock(context: Context, localPreset: String?): Boolean {
-        val prefs = PreferenceManager.getInstance(context)
-        return shouldUseLiquidGlass(context, localPreset, prefs.liquidGlassApplyDock.get())
-    }
+    fun shouldUseForDock(context: Context, localPreset: String?): Boolean =
+        shouldUseLiquidGlass(context, localPreset)
 
     @JvmStatic
-    fun shouldUseForQsb(context: Context, localStyle: String?): Boolean {
-        val prefs = PreferenceManager.getInstance(context)
-        return shouldUseLiquidGlass(context, localStyle, prefs.liquidGlassApplyQsb.get())
-    }
+    fun shouldUseForQsb(context: Context, localStyle: String?): Boolean =
+        shouldUseLiquidGlass(context, localStyle)
 
     @JvmStatic
-    fun shouldUseForSmartspace(context: Context, localStyle: String?): Boolean {
-        val prefs = PreferenceManager.getInstance(context)
-        return shouldUseLiquidGlass(context, localStyle, prefs.liquidGlassApplySmartspace.get())
-    }
+    fun shouldUseForSmartspace(context: Context, localStyle: String?): Boolean =
+        shouldUseLiquidGlass(context, localStyle)
 
     @JvmStatic
-    fun shouldUseForDrawer(context: Context, localStyle: String?): Boolean {
-        val prefs = PreferenceManager.getInstance(context)
-        return shouldUseLiquidGlass(context, localStyle, prefs.liquidGlassApplyDrawer.get())
-    }
+    fun shouldUseForDrawer(context: Context, localStyle: String?): Boolean =
+        shouldUseLiquidGlass(context, localStyle)
 
+    /** The suggestion strip has no style selector of its own; the master switch decides. */
     @JvmStatic
     @JvmOverloads
     fun shouldUseForSuggestions(context: Context, localStyle: String? = null): Boolean {
-        val prefs = PreferenceManager.getInstance(context)
-        return shouldUseLiquidGlass(context, localStyle, prefs.liquidGlassApplySuggestions.get())
+        if (localStyle != null) return shouldUseLiquidGlass(context, localStyle)
+        return PreferenceManager.getInstance(context).liquidGlassEnabled.get()
     }
 
     @JvmStatic
-    fun shouldUseForSearchCards(context: Context, localStyle: String?): Boolean {
-        val prefs = PreferenceManager.getInstance(context)
-        return shouldUseLiquidGlass(context, localStyle, prefs.liquidGlassApplySearchCards.get())
-    }
+    fun shouldUseForSearchCards(context: Context, localStyle: String?): Boolean =
+        shouldUseLiquidGlass(context, localStyle)
 
     @JvmStatic
-    fun shouldUseForFoldersPopups(context: Context, localStyle: String?): Boolean {
-        val prefs = PreferenceManager.getInstance(context)
-        return shouldUseLiquidGlass(context, localStyle, prefs.liquidGlassApplyFoldersPopups.get())
-    }
+    fun shouldUseForFoldersPopups(context: Context, localStyle: String?): Boolean =
+        shouldUseLiquidGlass(context, localStyle)
 
     @JvmStatic
-    fun shouldUseForRecents(context: Context, localStyle: String?): Boolean {
-        val prefs = PreferenceManager.getInstance(context)
-        return shouldUseLiquidGlass(context, localStyle, prefs.liquidGlassApplyRecents.get())
-    }
+    fun shouldUseForRecents(context: Context, localStyle: String?): Boolean =
+        shouldUseLiquidGlass(context, localStyle)
 
     @JvmStatic
     fun isDarkConfiguration(context: Context): Boolean {
@@ -775,68 +786,12 @@ object LiquidGlassStyleHelper {
     }
 
     /**
-     * Applies one of the 5 curated `kubai087/glasswork` presets to [PreferenceManager].
+     * Applies one of the 5 curated presets. The optical values themselves live
+     * in [opticsForPreset]; only the chosen preset id is stored.
      */
     @JvmStatic
     fun applyPreset(prefs: PreferenceManager, presetId: String) {
         prefs.liquidGlassPreset.set(presetId)
-        when (presetId) {
-            "clear" -> {
-                prefs.liquidGlassDensity.set(0.08f)
-                prefs.liquidGlassBlurPx.set(0)
-                prefs.liquidGlassRimWidthDp.set(32)
-                prefs.liquidGlassRefraction.set(0.22f)
-                prefs.liquidGlassDispersion.set(0.24f)
-                prefs.liquidGlassRimLight.set(1.35f)
-                prefs.liquidGlassBevel.set(1.15f)
-                prefs.liquidGlassShadow.set(0.90f)
-            }
-
-            "frosted" -> {
-                prefs.liquidGlassDensity.set(0.45f)
-                prefs.liquidGlassBlurPx.set(28)
-                prefs.liquidGlassRimWidthDp.set(20)
-                prefs.liquidGlassRefraction.set(0.06f)
-                prefs.liquidGlassDispersion.set(0.06f)
-                prefs.liquidGlassRimLight.set(0.85f)
-                prefs.liquidGlassBevel.set(0.75f)
-                prefs.liquidGlassShadow.set(1.00f)
-            }
-
-            "thick_slab" -> {
-                prefs.liquidGlassDensity.set(0.20f)
-                prefs.liquidGlassBlurPx.set(10)
-                prefs.liquidGlassRimWidthDp.set(56)
-                prefs.liquidGlassRefraction.set(0.34f)
-                prefs.liquidGlassDispersion.set(0.32f)
-                prefs.liquidGlassRimLight.set(1.60f)
-                prefs.liquidGlassBevel.set(2.00f)
-                prefs.liquidGlassShadow.set(1.35f)
-            }
-
-            "vivid" -> {
-                prefs.liquidGlassDensity.set(0.65f)
-                prefs.liquidGlassBlurPx.set(18)
-                prefs.liquidGlassRimWidthDp.set(36)
-                prefs.liquidGlassRefraction.set(0.26f)
-                prefs.liquidGlassDispersion.set(0.38f)
-                prefs.liquidGlassRimLight.set(1.50f)
-                prefs.liquidGlassBevel.set(1.30f)
-                prefs.liquidGlassShadow.set(1.15f)
-            }
-
-            else -> {
-                // "lumno" (Default balanced Liquid Glass from kubai087/glasswork)
-                prefs.liquidGlassDensity.set(0.25f)
-                prefs.liquidGlassBlurPx.set(14)
-                prefs.liquidGlassRimWidthDp.set(28)
-                prefs.liquidGlassRefraction.set(0.15f)
-                prefs.liquidGlassDispersion.set(0.15f)
-                prefs.liquidGlassRimLight.set(1.00f)
-                prefs.liquidGlassBevel.set(1.00f)
-                prefs.liquidGlassShadow.set(1.00f)
-            }
-        }
     }
 
     /**

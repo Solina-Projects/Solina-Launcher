@@ -40,7 +40,6 @@ object DrawerLook {
         when (preset) {
             PRESET_GLASS -> {
                 prefs.liquidGlassEnabled.set(true)
-                prefs.liquidGlassApplyDrawer.set(true)
                 prefs.drawerCategoryBarStyle.set("liquid_glass")
                 prefs.drawerCaddyCardStyle.set("liquid_glass")
                 prefs.drawerCaddyCardRadius.set(24)
@@ -52,7 +51,6 @@ object DrawerLook {
             }
 
             PRESET_MINIMAL -> {
-                prefs.liquidGlassApplyDrawer.set(false)
                 prefs.drawerCategoryBarStyle.set("classic_tabs")
                 prefs.drawerCaddyCardStyle.set("none")
                 prefs.drawerCaddyCardRadius.set(16)
@@ -64,7 +62,6 @@ object DrawerLook {
             }
 
             PRESET_COLORFUL -> {
-                prefs.liquidGlassApplyDrawer.set(false)
                 prefs.drawerCategoryBarStyle.set("tonal_segmented")
                 prefs.drawerCaddyCardStyle.set("tonal_pod")
                 prefs.drawerCaddyCardRadius.set(32)

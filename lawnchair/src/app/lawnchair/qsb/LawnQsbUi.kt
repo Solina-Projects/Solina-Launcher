@@ -477,15 +477,11 @@ fun LawnQsbUi(
     val context = LocalContext.current
     val prefs = preferenceManager()
     val liquidGlassEnabled by prefs.liquidGlassEnabled.observeAsState()
-    val liquidGlassApplyQsb by prefs.liquidGlassApplyQsb.observeAsState()
     val liquidGlassPreset by prefs.liquidGlassPreset.observeAsState()
-    val liquidGlassDensity by prefs.liquidGlassDensity.observeAsState()
-    val liquidGlassRimLight by prefs.liquidGlassRimLight.observeAsState()
-    val liquidGlassDispersion by prefs.liquidGlassDispersion.observeAsState()
     val density = LocalDensity.current
     val look = rememberQsb3dSettings()
-    val useLiquidGlass = look.surfaceStyle == LiquidGlassStyleHelper.STYLE_LIQUID_GLASS ||
-        (liquidGlassEnabled && liquidGlassApplyQsb)
+    val useLiquidGlass = liquidGlassEnabled &&
+        look.surfaceStyle == LiquidGlassStyleHelper.STYLE_LIQUID_GLASS
 
     val cornerRadius = with(density) { style.cornerRadiusPx.toDp() }
     val strokeWidth = with(density) { style.strokeWidthPx.toDp() }
@@ -544,8 +540,8 @@ fun LawnQsbUi(
         .then(
             when {
                 useLiquidGlass -> {
-                    // Touch reactive state keys so Compose redraws when Liquid Glass sliders change
-                    val glassKey = "$liquidGlassPreset|$liquidGlassDensity|$liquidGlassRimLight|$liquidGlassDispersion"
+                    // Touch the preset key so Compose redraws when the preset changes
+                    val glassKey = liquidGlassPreset
                     Modifier.drawBehind {
                         if (glassKey.isNotEmpty()) {
                             drawIntoCanvas { canvas ->

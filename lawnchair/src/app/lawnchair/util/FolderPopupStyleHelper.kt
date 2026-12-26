@@ -197,7 +197,7 @@ object FolderPopupStyleHelper {
         val opaqueBase = ColorUtils.setAlphaComponent(baseColor, 255)
 
         // Menus follow their own style only; the Glass Studio toggle no longer controls them.
-        if (LiquidGlassStyleHelper.shouldUseLiquidGlass(context, style, false)) {
+        if (LiquidGlassStyleHelper.shouldUseLiquidGlass(context, style)) {
             val config = LiquidGlassStyleHelper.getConfig(context)
             val isDark = LiquidGlassStyleHelper.isDarkConfiguration(context)
             val tint = ColorUtils.setAlphaComponent(

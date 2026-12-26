@@ -222,7 +222,7 @@ class PreferenceManager @Inject constructor(
     // (default on) that shows/hides the live home, drawer and scroll-effect
     // previews inside Settings. Generalizes batch 1's home-only switch.
     val livePreviewsInSettings = BoolPref("pref_livePreviewsInSettings", true)
-    val qsbSurfaceStyle = StringPref("pref_qsbSurfaceStyle", "neon_border", recreate)
+    val qsbSurfaceStyle = StringPref("pref_qsbSurfaceStyle", "liquid_glass", recreate)
     val qsbShowHintText = BoolPref("pref_qsbShowHintText", false, recreate)
     val qsbEndIconPillBg = BoolPref("pref_qsbEndIconPillBg", false, recreate)
     val smartspaceCardStyle = StringPref("pref_smartspaceCardStyle", "liquid_glass", recreate)
@@ -247,7 +247,7 @@ class PreferenceManager @Inject constructor(
     // "none". When tabs were on the category bar was never shown, so the old
     // tabs+category combination migrates to "tabs" with identical behavior.
     val drawerBarMode = StringPref("pref_drawerBarMode", "tabs", recreate)
-    val drawerCategoryBarStyle = StringPref("pref_drawerCategoryBarStyle", "floating_glass", recreate)
+    val drawerCategoryBarStyle = StringPref("pref_drawerCategoryBarStyle", "liquid_glass", recreate)
     val drawerCaddyShowCounts = BoolPref("pref_drawerCaddyShowCounts", true, recreate)
     val drawerCaddyDisplayMode = StringPref("pref_drawerCaddyDisplayMode", "folders", recreate)
     val drawerCaddyCardStyle = StringPref("pref_drawerCaddyCardStyle", "glass_card", recreate)
@@ -311,9 +311,9 @@ class PreferenceManager @Inject constructor(
         LawnchairApp.instance.refreshRecentsState()
         recreate()
     }
-    val recentsActionBarStyle = StringPref("pref_recentsActionBarStyle", "floating_glass", recreate)
+    val recentsActionBarStyle = StringPref("pref_recentsActionBarStyle", "liquid_glass", recreate)
     val recentsActionBarRadius = IntPref("pref_recentsActionBarRadius", 24, recreate)
-    val searchCardStyle = StringPref("pref_searchCardStyle", "glass_card", recreate)
+    val searchCardStyle = StringPref("pref_searchCardStyle", "liquid_glass", recreate)
     val searchCardCornerRadius = IntPref("pref_searchCardCornerRadius", 22, recreate)
     val searchCardAlpha = IntPref("pref_searchCardAlpha", 88, recreate)
     val searchResultAnimateIn = BoolPref("pref_searchResultAnimateIn", true, recreate)
@@ -394,22 +394,6 @@ class PreferenceManager @Inject constructor(
     val liquidGlassEnabled = BoolPref("pref_liquidGlassEnabled", true, recreate)
     val liquidGlassPreset = StringPref("pref_liquidGlassPreset", "lumno", recreate)
     val liquidGlassTintSwatch = StringPref("pref_liquidGlassTintSwatch", "auto_theme", recreate)
-    val liquidGlassDensity = FloatPref("pref_liquidGlassDensity", 0.25f, recreate)
-    val liquidGlassBlurPx = IntPref("pref_liquidGlassBlurPx", 14, recreate)
-    val liquidGlassRimLight = FloatPref("pref_liquidGlassRimLight", 1.00f, recreate)
-    val liquidGlassBevel = FloatPref("pref_liquidGlassBevel", 1.00f, recreate)
-    val liquidGlassRefraction = FloatPref("pref_liquidGlassRefraction", 0.15f, recreate)
-    val liquidGlassDispersion = FloatPref("pref_liquidGlassDispersion", 0.15f, recreate)
-    val liquidGlassRimWidthDp = IntPref("pref_liquidGlassRimWidthDp", 28, recreate)
-    val liquidGlassShadow = FloatPref("pref_liquidGlassShadow", 1.00f, recreate)
-    val liquidGlassApplyDock = BoolPref("pref_liquidGlassApplyDock", true, recreate)
-    val liquidGlassApplyQsb = BoolPref("pref_liquidGlassApplyQsb", true, recreate)
-    val liquidGlassApplySmartspace = BoolPref("pref_liquidGlassApplySmartspace", false, recreate)
-    val liquidGlassApplyDrawer = BoolPref("pref_liquidGlassApplyDrawer", true, recreate)
-    val liquidGlassApplySuggestions = BoolPref("pref_liquidGlassApplySuggestions", true, recreate)
-    val liquidGlassApplySearchCards = BoolPref("pref_liquidGlassApplySearchCards", true, recreate)
-    val liquidGlassApplyFoldersPopups = BoolPref("pref_liquidGlassApplyFoldersPopups", true, recreate)
-    val liquidGlassApplyRecents = BoolPref("pref_liquidGlassApplyRecents", true, recreate)
 
     override fun close() {
         TODO("Not yet implemented")

@@ -177,8 +177,6 @@ private val settingsSearchIndex = listOf(
     SettingsSearchEntry(R.string.smartspace_time_format, Smartspace, R.string.smartspace_widget),
     SettingsSearchEntry(R.string.smartspace_card_style_label, Smartspace, R.string.smartspace_widget),
     SettingsSearchEntry(R.string.liquid_glass_tint_swatch_label, LiquidGlass, R.string.liquid_glass_studio_title),
-    SettingsSearchEntry(R.string.liquid_glass_blur_label, LiquidGlass, R.string.liquid_glass_studio_title),
-    SettingsSearchEntry(R.string.liquid_glass_density_label, LiquidGlass, R.string.liquid_glass_studio_title),
     SettingsSearchEntry(R.string.suggestion_strip_enabled, Predictions, R.string.suggestion_pref_screen_title),
     SettingsSearchEntry(R.string.prediction_mode_label, Predictions, R.string.suggestion_pref_screen_title),
     SettingsSearchEntry(R.string.dismissed_prediction_apps_label, Predictions, R.string.suggestion_pref_screen_title),

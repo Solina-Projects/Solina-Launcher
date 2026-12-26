@@ -66,7 +66,6 @@ class SmartspaceViewContainer @JvmOverloads constructor(
         prefs.smartspaceCardAlpha.addListener(styleListener)
         prefs.smartspaceCardCornerRadius.addListener(styleListener)
         prefs.liquidGlassEnabled.addListener(styleListener)
-        prefs.liquidGlassApplySmartspace.addListener(styleListener)
         prefs.liquidGlassPreset.addListener(styleListener)
         applyCardStyle()
     }
@@ -77,7 +76,6 @@ class SmartspaceViewContainer @JvmOverloads constructor(
         prefs.smartspaceCardAlpha.removeListener(styleListener)
         prefs.smartspaceCardCornerRadius.removeListener(styleListener)
         prefs.liquidGlassEnabled.removeListener(styleListener)
-        prefs.liquidGlassApplySmartspace.removeListener(styleListener)
         prefs.liquidGlassPreset.removeListener(styleListener)
     }
 

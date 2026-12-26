@@ -328,22 +328,6 @@ internal object ModularBackupData {
         "pref_liquidGlassEnabled",
         "pref_liquidGlassPreset",
         "pref_liquidGlassTintSwatch",
-        "pref_liquidGlassDensity",
-        "pref_liquidGlassBlurPx",
-        "pref_liquidGlassRimLight",
-        "pref_liquidGlassBevel",
-        "pref_liquidGlassRefraction",
-        "pref_liquidGlassDispersion",
-        "pref_liquidGlassRimWidthDp",
-        "pref_liquidGlassShadow",
-        "pref_liquidGlassApplyDock",
-        "pref_liquidGlassApplyQsb",
-        "pref_liquidGlassApplySmartspace",
-        "pref_liquidGlassApplyDrawer",
-        "pref_liquidGlassApplySuggestions",
-        "pref_liquidGlassApplySearchCards",
-        "pref_liquidGlassApplyFoldersPopups",
-        "pref_liquidGlassApplyRecents",
     )
 
     private val ICON_KEYS = setOf(
