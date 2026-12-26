@@ -141,4 +141,126 @@ class DockAdaptiveSpacingTest {
             }
         }
     }
+
+    /**
+     * Mirrors DeviceProfile's second pass: the vertical budget is capped so
+     * the vertical gap equals the horizontal gap and the dock height
+     * auto-fits rows x content + (rows + 1) x gap.
+     */
+    private fun calculateAutoFitHeight(
+        availableWidthPx: Int,
+        columns: Int,
+        rows: Int,
+        iconPx: Int,
+        contentHeightPx: Int,
+        minGapPx: Int,
+        maxGapPx: Int,
+    ): DockAdaptiveSpacing.Result {
+        val first = calculate(
+            availableWidthPx = availableWidthPx,
+            availableHeightPx = 100_000,
+            columns = columns,
+            rows = rows,
+            iconPx = iconPx,
+            contentHeightPx = contentHeightPx,
+            minGapPx = minGapPx,
+            maxGapPx = maxGapPx,
+        )
+        val verticalBudgetPx = rows * first.displayContentHeightPx +
+            (rows + 1) * first.horizontalGapPx
+        return calculate(
+            availableWidthPx = availableWidthPx,
+            availableHeightPx = verticalBudgetPx,
+            columns = columns,
+            rows = rows,
+            iconPx = iconPx,
+            contentHeightPx = contentHeightPx,
+            minGapPx = minGapPx,
+            maxGapPx = maxGapPx,
+        )
+    }
+
+    @Test
+    fun twoRowDockNoLabelsVerticalGapEqualsHorizontalGap() {
+        // Bug-report geometry (2026-12-26 screenshot): 5 columns x 2 rows,
+        // big icons, no dock labels, so content height == icon size.
+        // Horizontal gap: (1220 - 5*197) / 6 = 39. The visual gap between
+        // rows must be the same 39, not ~a full icon diameter.
+        val result = calculateAutoFitHeight(
+            availableWidthPx = 1220,
+            columns = 5,
+            rows = 2,
+            iconPx = 197,
+            contentHeightPx = DockCellSize.calculate(197, 60, showLabels = false, 144),
+            minGapPx = 27,
+            maxGapPx = 197 / 2,
+        )
+        assertEquals(39, result.horizontalGapPx)
+        assertEquals(result.horizontalGapPx, result.verticalGapPx)
+        assertEquals(2 * 197 + 3 * 39, result.dockHeightPx)
+        // Cell height is content + one gap; icon centered => visual row
+        // gap == computed gap.
+        val cellHeightPx = result.displayContentHeightPx + result.verticalGapPx
+        assertEquals(result.verticalGapPx, cellHeightPx - result.displayIconSizePx)
+    }
+
+    @Test
+    fun dockHeightAutoFitsLabelsOnAndOffOneToThreeRows() {
+        for (rows in 1..3) {
+            for (showLabels in listOf(false, true)) {
+                val contentPx = DockCellSize.calculate(
+                    iconSize = 150,
+                    labelHeight = 55,
+                    showLabels = showLabels,
+                    minimumTouchSize = 144,
+                )
+                val result = calculateAutoFitHeight(
+                    availableWidthPx = 1080,
+                    columns = 5,
+                    rows = rows,
+                    iconPx = 150,
+                    contentHeightPx = contentPx,
+                    minGapPx = 27,
+                    maxGapPx = 75,
+                )
+                assertEquals(
+                    "rows=$rows labels=$showLabels",
+                    rows * contentPx + (rows + 1) * result.verticalGapPx,
+                    result.dockHeightPx,
+                )
+                assertEquals(result.horizontalGapPx, result.verticalGapPx)
+            }
+        }
+    }
+
+    @Test
+    fun gapCapIsProportionalToIconSize() {
+        // Caller caps maxGap at half the icon size: with big icons on a wide
+        // screen the gap stops at icon/2 and the leftover centers the dock,
+        // instead of stretching to a flat maximum.
+        val bigIcon = calculate(
+            availableWidthPx = 2400,
+            availableHeightPx = 400,
+            columns = 4,
+            iconPx = 200,
+            contentHeightPx = 200,
+            minGapPx = 27,
+            maxGapPx = 200 / 2,
+        )
+        assertEquals(100, bigIcon.horizontalGapPx)
+        assertEquals(4 * 200 + 5 * 100, bigIcon.dockWidthPx)
+        assertEquals((2400 - bigIcon.dockWidthPx) / 2, bigIcon.outerMarginXPx)
+
+        val smallIcon = calculate(
+            availableWidthPx = 2400,
+            availableHeightPx = 400,
+            columns = 4,
+            iconPx = 96,
+            contentHeightPx = 96,
+            minGapPx = 27,
+            maxGapPx = 96 / 2,
+        )
+        assertEquals(48, smallIcon.horizontalGapPx)
+        assertEquals((2400 - smallIcon.dockWidthPx) / 2, smallIcon.outerMarginXPx)
+    }
 }
