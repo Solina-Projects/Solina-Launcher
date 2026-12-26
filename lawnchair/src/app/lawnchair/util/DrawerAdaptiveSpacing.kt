@@ -218,8 +218,10 @@ object DrawerAdaptiveSpacing {
         var topGap = when {
             searchVisible && tabBarVisible ->
                 (max(horizontal.gapPx, rowGap) * 0.625f).roundToInt()
+
             searchVisible || tabBarVisible ->
                 (max(horizontal.gapPx, rowGap) * 0.5f).roundToInt()
+
             else -> rowGap
         }.coerceIn(dp(4f), dp(24f))
         if (availableHeightPx > 0) {
