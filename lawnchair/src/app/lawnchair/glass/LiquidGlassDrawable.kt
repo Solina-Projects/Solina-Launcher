@@ -170,9 +170,13 @@ object LiquidGlassStyleHelper {
     @JvmStatic
     fun opticsForPreset(presetId: String): Optics = when (presetId) {
         "clear" -> Optics(0.08f, 0, 1.35f, 1.15f, 0.22f, 0.24f, 32, 0.90f)
+
         "frosted" -> Optics(0.45f, 28, 0.85f, 0.75f, 0.06f, 0.06f, 20, 1.00f)
+
         "thick_slab" -> Optics(0.20f, 10, 1.60f, 2.00f, 0.34f, 0.32f, 56, 1.35f)
+
         "vivid" -> Optics(0.65f, 18, 1.50f, 1.30f, 0.26f, 0.38f, 36, 1.15f)
+
         // "lumno" (default balanced liquid glass)
         else -> Optics(0.25f, 14, 1.00f, 1.00f, 0.15f, 0.15f, 28, 1.00f)
     }
@@ -209,20 +213,16 @@ object LiquidGlassStyleHelper {
     }
 
     @JvmStatic
-    fun shouldUseForDock(context: Context, localPreset: String?): Boolean =
-        shouldUseLiquidGlass(context, localPreset)
+    fun shouldUseForDock(context: Context, localPreset: String?): Boolean = shouldUseLiquidGlass(context, localPreset)
 
     @JvmStatic
-    fun shouldUseForQsb(context: Context, localStyle: String?): Boolean =
-        shouldUseLiquidGlass(context, localStyle)
+    fun shouldUseForQsb(context: Context, localStyle: String?): Boolean = shouldUseLiquidGlass(context, localStyle)
 
     @JvmStatic
-    fun shouldUseForSmartspace(context: Context, localStyle: String?): Boolean =
-        shouldUseLiquidGlass(context, localStyle)
+    fun shouldUseForSmartspace(context: Context, localStyle: String?): Boolean = shouldUseLiquidGlass(context, localStyle)
 
     @JvmStatic
-    fun shouldUseForDrawer(context: Context, localStyle: String?): Boolean =
-        shouldUseLiquidGlass(context, localStyle)
+    fun shouldUseForDrawer(context: Context, localStyle: String?): Boolean = shouldUseLiquidGlass(context, localStyle)
 
     /** The suggestion strip has no style selector of its own; the master switch decides. */
     @JvmStatic
@@ -233,16 +233,13 @@ object LiquidGlassStyleHelper {
     }
 
     @JvmStatic
-    fun shouldUseForSearchCards(context: Context, localStyle: String?): Boolean =
-        shouldUseLiquidGlass(context, localStyle)
+    fun shouldUseForSearchCards(context: Context, localStyle: String?): Boolean = shouldUseLiquidGlass(context, localStyle)
 
     @JvmStatic
-    fun shouldUseForFoldersPopups(context: Context, localStyle: String?): Boolean =
-        shouldUseLiquidGlass(context, localStyle)
+    fun shouldUseForFoldersPopups(context: Context, localStyle: String?): Boolean = shouldUseLiquidGlass(context, localStyle)
 
     @JvmStatic
-    fun shouldUseForRecents(context: Context, localStyle: String?): Boolean =
-        shouldUseLiquidGlass(context, localStyle)
+    fun shouldUseForRecents(context: Context, localStyle: String?): Boolean = shouldUseLiquidGlass(context, localStyle)
 
     @JvmStatic
     fun isDarkConfiguration(context: Context): Boolean {
