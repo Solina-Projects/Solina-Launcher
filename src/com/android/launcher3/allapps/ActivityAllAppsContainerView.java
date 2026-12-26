@@ -970,7 +970,7 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
             var showHeaderBackground = PreferenceCacheExtensionsKt.firstCached(
                 pref2.getAppDrawerSearchBarBackground(), pref2);
             if (showHeaderBackground) {
-                opacity = pref.getDrawerOpacity().get();
+                opacity = app.lawnchair.allapps.DrawerLook.opacity(pref);
             }
             opacity = MathUtils.clamp(opacity, 0f, 1f);
             return ColorUtils.setAlphaComponent(

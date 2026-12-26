@@ -81,11 +81,8 @@ object DrawerLook {
     @JvmStatic
     fun opacity(prefs: PreferenceManager): Float = when (prefs.drawerLookPreset.get()) {
         PRESET_GLASS -> 0.55f
-
         PRESET_MINIMAL -> 0.92f
-
         PRESET_COLORFUL -> 0.85f
-
         else -> 0.7f
     }
 
