@@ -974,11 +974,32 @@ public class DeviceProfile {
                 preferenceManager2.getHotseatIconSizeFactor());
         int selectedIconSizePx = Math.max(1, Math.round(hotseatIconSizePx
                 * dockIconFactor / Math.max(0.01f, homeIconFactor)));
+        // Row content height: icon only when dock labels are off; icon plus
+        // the real label area (icon-to-label padding, text height scaled by
+        // the dock label size factor, and any downward label offset) when
+        // they are on. No phantom reserve: extra content height would show
+        // up as disproportionate vertical gap between rows, since the icon
+        // is centered in its cell (2026-12-26 device bug).
+        int labelAreaPx = 0;
+        if (isLabelInDock) {
+            float labelSizeFactor = PreferenceCacheExtensionsKt.firstCached(
+                    preferenceManager2.getHotseatIconLabelSizeFactor());
+            float labelOffsetDp = PreferenceCacheExtensionsKt.firstCached(
+                    preferenceManager2.getHotseatIconLabelVerticalOffset());
+            labelAreaPx = getNormalizedIconDrawablePadding()
+                    + Math.round(iconTextHeight * Math.max(0f, labelSizeFactor))
+                    + Math.max(0, pxFromDp(labelOffsetDp, mMetrics));
+        }
         int selectedContentHeightPx = app.lawnchair.util.DockCellSize.calculate(
-                selectedIconSizePx, iconTextHeight, isLabelInDock, pxFromDp(48, mMetrics));
+                selectedIconSizePx, labelAreaPx, isLabelInDock, pxFromDp(48, mMetrics));
 
         int minGapPx = Math.max(1, getHotseatProfile().getMinIconSpacePx() / 2);
-        int maxGapPx = Math.min(getHotseatProfile().getMaxIconSpacePx(), selectedIconSizePx);
+        // Proportional gap cap: at most half the icon size (and never past
+        // the profile maximum), so spacing stays proportional at any icon
+        // size instead of stretching to a flat maximum with big icons.
+        // Leftover space becomes symmetric outer margin (dock centered).
+        int maxGapPx = Math.max(minGapPx, Math.min(
+                getHotseatProfile().getMaxIconSpacePx(), selectedIconSizePx / 2));
         int qsbReservePx = isQsbEnable && !isQsbInline
                 ? hotseatQsbSpace + getHotseatProfile().getQsbVisualHeight() : 0;
         int availableWidthPx = mDeviceProperties.getAvailableWidthPx()
