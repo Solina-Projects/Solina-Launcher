@@ -192,7 +192,7 @@ object FolderPopupStyleHelper {
                 LiquidGlassStyleHelper.resolveTintColor(config.tintSwatch, isDark, opaqueBase, accentColor),
                 255,
             )
-            // Blend tint into baseColor while strictly honoring the user's popupBgOpacity slider (100% -> alpha 255)
+            // Blend tint into baseColor at the fixed popup opacity (100% -> alpha 255)
             val tintStrength = if (opacityPct >= 98) 0.22f else 0.48f
             val blendedColor = ColorUtils.blendARGB(opaqueBase, tint, tintStrength)
             drawable.colors = null

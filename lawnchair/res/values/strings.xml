@@ -1336,7 +1336,6 @@
     <string name="popup_style_neon_border">Neon Accent Border</string>
     <string name="popup_style_classic">Classic Default</string>
     <string name="popup_corner_radius_label">Popup corner radius</string>
-    <string name="popup_bg_opacity_label">Popup background opacity</string>
     <string name="app_lock_pin_wrong">Incorrect PIN. Please try again.</string>
     <string name="app_lock_use_biometric_btn">Unlock with Biometrics / Device Lock</string>
     <string name="app_lock_screen_style_label">Lock screen style</string>

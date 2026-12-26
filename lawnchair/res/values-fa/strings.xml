@@ -987,7 +987,6 @@ Solina Launcher فعالیت‌های شما را زیر نظر نمی‌گیر�
     <string name="popup_style_neon_border">حاشیه نئونی درخشان</string>
     <string name="popup_style_classic">کلاسیک پیش‌فرض</string>
     <string name="popup_corner_radius_label">شعاع انحنای گوشه منوی پاپ‌آپ</string>
-    <string name="popup_bg_opacity_label">شفافیت پس‌زمینه منوی پاپ‌آپ</string>
     <string name="app_lock_pin_wrong">رمز ۴ رقمی نادرست است. دوباره تلاش کنید.</string>
     <string name="app_lock_use_biometric_btn">بازگشایی با اثر انگشت / قفل سیستم</string>
     <string name="app_lock_screen_style_label">استایل صفحه قفل برنامه‌ها</string>

@@ -27,7 +27,7 @@ private typealias ColorPref = Preference<ColorOption, String, Preferences.Key<St
 
 /**
  * General > Pop-up menus. The single place that controls how long-press menus look: background,
- * text color, opacity, corner shape and design, either for all menus at once (linked) or
+ * text color, corner shape and design, either for all menus at once (linked) or
  * separately for the home screen menu and for apps in the drawer, on the home screen and in the dock.
  */
 @Composable
@@ -95,13 +95,6 @@ private fun PopupStyleGroup(
         )
         ColorPreference(preference = background)
         ColorPreference(preference = text)
-        SliderPreference(
-            label = stringResource(R.string.popup_bg_opacity_label),
-            adapter = profile.opacityPct.getAdapter(),
-            step = 2,
-            valueRange = 20..100,
-            showUnit = "%",
-        )
         SliderPreference(
             label = stringResource(R.string.popup_corner_radius_label),
             adapter = profile.radiusDp.getAdapter(),

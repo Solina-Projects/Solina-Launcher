@@ -64,7 +64,8 @@ object PopupMenuStyle {
         return PopupProfile(
             style = profile.style.get(),
             radiusDp = profile.radiusDp.get(),
-            opacityPct = profile.opacityPct.get(),
+            // Fixed at the former slider defaults; no manual opacity setting anymore.
+            opacityPct = if (linked) 100 else 92,
             backgroundColor = background.firstCached(prefs2).toColorInt(context),
             textColor = text.firstCached(prefs2).toColorInt(context),
         )
