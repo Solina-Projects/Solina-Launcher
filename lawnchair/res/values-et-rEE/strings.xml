@@ -605,8 +605,6 @@
     <string name="home_screen_unlock">Ava avakuva lukk</string>
     <string name="home_screen_locked">Avakuva on lukustatud</string>
     <string name="home_screen_lock_description">Väldi avakuva paigutuse muutmist</string>
-    <string name="horizontal_padding_label">Horisontaalne kaugus</string>
-    <string name="vertical_padding_label">Vertikaalne vahe</string>
     <string name="widget_padding_label">Vidina vahe</string>
     <string name="set_default_home_page">Määra vaikeleheks</string>
     <string name="default_home_page_set">Vaikeavalehte uuendati</string>

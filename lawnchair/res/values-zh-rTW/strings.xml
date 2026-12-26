@@ -599,8 +599,6 @@
     <string name="home_screen_unlock">解鎖主畫面版面</string>
     <string name="home_screen_locked">主畫面版面已鎖定</string>
     <string name="home_screen_lock_description">防止主畫面版面更動</string>
-    <string name="horizontal_padding_label">水平間距</string>
-    <string name="vertical_padding_label">Vertical padding</string>
     <string name="widget_padding_label">Widget padding</string>
     <string name="set_default_home_page">Set as default page</string>
     <string name="default_home_page_set">Default home page updated</string>

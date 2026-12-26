@@ -629,8 +629,6 @@
     <string name="home_screen_unlock">إلغاء قفل الشاشة الرئيسية</string>
     <string name="home_screen_locked">الشاشة الرئيسية مقفلة</string>
     <string name="home_screen_lock_description">منع التغييرات في تخطيط الشاشة الرئيسية</string>
-    <string name="horizontal_padding_label">المسافة الجانبية</string>
-    <string name="vertical_padding_label">المسافة العمودية</string>
     <string name="widget_padding_label">المسافة حول التطبيقات المصغّرة</string>
     <string name="set_default_home_page">تعيين كصفحة افتراضية</string>
     <string name="default_home_page_set">تم تحديث الصفحة الرئيسية الافتراضية</string>

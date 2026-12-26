@@ -338,20 +338,8 @@ fun HomeScreenPreferences(
                 destination = HomeScreenGrid,
                 subtitle = stringResource(id = R.string.x_by_y, columns, rows),
             )
-            SliderPreference(
-                label = stringResource(id = R.string.horizontal_padding_label),
-                adapter = prefs2.workspacePaddingHorizontalFactor.getAdapter(),
-                step = 0.05f,
-                valueRange = 0F..2F,
-                showAsPercentage = true,
-            )
-            SliderPreference(
-                label = stringResource(id = R.string.vertical_padding_label),
-                adapter = prefs2.workspacePaddingVerticalFactor.getAdapter(),
-                step = 0.05f,
-                valueRange = 0F..2F,
-                showAsPercentage = true,
-            )
+            // Home spacing is automatic and adaptive (HomeAdaptiveSpacing);
+            // there are no manual horizontal/vertical padding sliders.
             SwitchPreference(
                 adapter = lockHomeScreenAdapter,
                 label = stringResource(id = R.string.home_screen_lock),
@@ -473,8 +461,6 @@ fun HomeScreenPreferences(
             prefs2.homeIconLabelSizeFactor.set(prefs2.homeIconLabelSizeFactor.defaultValue)
             prefs2.homeIconLabelVerticalOffset.set(prefs2.homeIconLabelVerticalOffset.defaultValue)
             prefs2.homeIconLabelColor.set(prefs2.homeIconLabelColor.defaultValue)
-            prefs2.workspacePaddingHorizontalFactor.set(prefs2.workspacePaddingHorizontalFactor.defaultValue)
-            prefs2.workspacePaddingVerticalFactor.set(prefs2.workspacePaddingVerticalFactor.defaultValue)
             prefs2.widgetPaddingFactor.set(prefs2.widgetPaddingFactor.defaultValue)
             prefs2.roundedWidgets.set(prefs2.roundedWidgets.defaultValue)
             prefs2.allowWidgetOverlap.set(prefs2.allowWidgetOverlap.defaultValue)

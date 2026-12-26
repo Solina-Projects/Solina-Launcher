@@ -605,8 +605,6 @@
     <string name="home_screen_unlock">Əsas ekranın kilidini aç</string>
     <string name="home_screen_locked">Əsas ekran kilidlənib</string>
     <string name="home_screen_lock_description">Əsas ekran düzənində dəyişikliklərin qarşısını al</string>
-    <string name="horizontal_padding_label">Üfüqi boşluq</string>
-    <string name="vertical_padding_label">Şaquli boşluq</string>
     <string name="widget_padding_label">Vidcet boşluğu</string>
     <string name="set_default_home_page">Standart səhifə kimi təyin et</string>
     <string name="default_home_page_set">Standart əsas səhifə yeniləndi</string>

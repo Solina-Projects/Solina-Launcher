@@ -599,8 +599,6 @@
     <string name="home_screen_unlock">ปลดล็อคหน้าแรก</string>
     <string name="home_screen_locked">หน้าจอหลักถูกล็อคแล้ว</string>
     <string name="home_screen_lock_description">ป้องกันการเปลี่ยนแปลงของวัตถุบนหน้าจอหลัก</string>
-    <string name="horizontal_padding_label">เว้นขอบข้าง</string>
-    <string name="vertical_padding_label">Vertical padding</string>
     <string name="widget_padding_label">Widget padding</string>
     <string name="set_default_home_page">ตั้งเป็นหน้าเริ่มต้น</string>
     <string name="default_home_page_set">Default home page updated</string>

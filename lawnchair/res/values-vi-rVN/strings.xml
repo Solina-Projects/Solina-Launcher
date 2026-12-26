@@ -599,8 +599,6 @@
     <string name="home_screen_unlock">Mở khóa trang chủ</string>
     <string name="home_screen_locked">Trang chủ đã bị khóa</string>
     <string name="home_screen_lock_description">Khoá bố cục màn hình chính</string>
-    <string name="horizontal_padding_label">Khoản trống ngang</string>
-    <string name="vertical_padding_label">Đệm dọc</string>
     <string name="widget_padding_label">Đệm tiện ích</string>
     <string name="set_default_home_page">Đặt làm trang mặc định</string>
     <string name="default_home_page_set">Trang chủ mặc định đã được cập nhật</string>

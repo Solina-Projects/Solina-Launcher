@@ -607,8 +607,6 @@
     <string name="home_screen_unlock">بازکردن قفل صفحه اصلی</string>
     <string name="home_screen_locked">صفحه اصلی قفل است</string>
     <string name="home_screen_lock_description">جلوگیری از تغییر چیدمان صفحه اصلی</string>
-    <string name="horizontal_padding_label">فاصله افقی</string>
-    <string name="vertical_padding_label">فاصله عمودی</string>
     <string name="widget_padding_label">فاصله ویجت</string>
     <string name="set_default_home_page">تنظیم به‌عنوان صفحه پیش‌فرض</string>
     <string name="default_home_page_set">صفحه پیش‌فرض خانه به‌روزرسانی شد</string>

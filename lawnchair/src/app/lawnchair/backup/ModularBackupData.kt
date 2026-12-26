@@ -69,8 +69,6 @@ internal object ModularBackupData {
         "home_icon_label_vertical_offset",
         "home_icon_label_color",
         "workspace_text_color",
-        "workspace_padding_horizontal_factor",
-        "workspace_padding_vertical_factor",
         "page_indicator_height_factor",
         "default_home_page",
         "lock_home_screen",

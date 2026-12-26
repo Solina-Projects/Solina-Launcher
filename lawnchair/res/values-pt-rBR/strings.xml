@@ -606,8 +606,6 @@ Essa nova versão é atualização Major e pode ser menos estável\".</string>
     <string name="home_screen_unlock">Desbloquear a tela inicial</string>
     <string name="home_screen_locked">A tela inicial está bloqueada</string>
     <string name="home_screen_lock_description">Impedir mudanças no layout da tela inicial</string>
-    <string name="horizontal_padding_label">Preenchimento horizontal</string>
-    <string name="vertical_padding_label">Preenchimento vertical</string>
     <string name="widget_padding_label">Preenchimento do Widget</string>
     <string name="set_default_home_page">Definir como página padrão</string>
     <string name="default_home_page_set">Página padrão atualizada</string>

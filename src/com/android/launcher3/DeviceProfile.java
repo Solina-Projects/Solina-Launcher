@@ -100,6 +100,7 @@ import app.lawnchair.preferences2.PreferenceManager2;
 import app.lawnchair.theme.color.ColorOption;
 import app.lawnchair.util.DockAdaptiveSpacing;
 import app.lawnchair.util.DrawerAdaptiveSpacing;
+import app.lawnchair.util.HomeAdaptiveSpacing;
 
 @SuppressLint("NewApi")
 public class DeviceProfile {
@@ -160,8 +161,15 @@ public class DeviceProfile {
     private static final float TALL_DEVICE_MORE_EXTRA_SPACE_THRESHOLD_DP = 268;
 
     // Workspace
-    public final int desiredWorkspaceHorizontalMarginOriginalPx;
+    public int desiredWorkspaceHorizontalMarginOriginalPx;
     public int desiredWorkspaceHorizontalMarginPx;
+    // Adaptive home spacing (HomeAdaptiveSpacing): symmetric gaps computed
+    // from container size, icon size/shape, column/row counts and label
+    // font. There are no manual horizontal/vertical padding settings.
+    public int workspaceAdaptiveGapXPx;
+    public int workspaceAdaptiveEdgeGapXPx;
+    public int workspaceAdaptiveGapYPx;
+    public int workspaceAdaptiveEdgeGapYPx;
     public int gridVisualizationPaddingX;
     public int gridVisualizationPaddingY;
     public Point cellLayoutBorderSpaceOriginalPx;
@@ -373,8 +381,6 @@ public class DeviceProfile {
 
     private final TextFactors mTextFactors;
     private float allAppsCellHeightMultiplier;
-    private float workspacePaddingHorizontalFactor;
-    private float workspacePaddingVerticalFactor;
     private float widgetPaddingFactor;
     private PreferenceManager2 preferenceManager2 = null;
 
@@ -391,12 +397,6 @@ public class DeviceProfile {
         preferenceManager2 = PreferenceManager2.INSTANCE.get(context);
         allAppsCellHeightMultiplier = PreferenceCacheExtensionsKt
                 .firstCached(preferenceManager2.getDrawerCellHeightFactor());
-        // Lawnchair: clamp the user padding factors to their slider ranges so a restored or
-        // manually edited preference can't feed out-of-range values into the layout math.
-        workspacePaddingHorizontalFactor = Utilities.boundToRange(PreferenceCacheExtensionsKt
-                .firstCached(preferenceManager2.getWorkspacePaddingHorizontalFactor()), 0f, 2f);
-        workspacePaddingVerticalFactor = Utilities.boundToRange(PreferenceCacheExtensionsKt
-                .firstCached(preferenceManager2.getWorkspacePaddingVerticalFactor()), 0f, 2f);
         widgetPaddingFactor = Utilities.boundToRange(PreferenceCacheExtensionsKt
                 .firstCached(preferenceManager2.getWidgetPaddingFactor()), 0f, 2f);
         this.inv = inv;
@@ -693,12 +693,10 @@ public class DeviceProfile {
                     mResponsiveWorkspaceCellSpec);
         }
 
+        // Initial margin from the profile; updateWorkspacePadding replaces
+        // it with the adaptive side margin (HomeAdaptiveSpacing) once the
+        // icon/cell sizes are known. There is no manual padding factor.
         desiredWorkspaceHorizontalMarginPx = getHorizontalMarginPx(inv, res);
-        // Lawnchair: scale the horizontal workspace margin at the source so the cell layout
-        // width calculation uses the scaled value too. Otherwise cells keep their original
-        // width and get centered, leaving a visible side gap even at factor 0.
-        desiredWorkspaceHorizontalMarginPx =
-                Math.round(desiredWorkspaceHorizontalMarginPx * workspacePaddingHorizontalFactor);
         desiredWorkspaceHorizontalMarginOriginalPx = desiredWorkspaceHorizontalMarginPx;
 
         splitPlaceholderInset = res.getDimensionPixelSize(R.dimen.split_placeholder_inset);
@@ -1585,7 +1583,7 @@ public class DeviceProfile {
                 mDeviceProperties.getAvailableHeightPx(),
                 numShownAllAppsColumns,
                 profile.getIconSizePx(),
-                getDrawerIconShapeVisualScale(),
+                getIconShapeVisualScale(),
                 showLabels ? profile.getIconTextSizePx() : 0f,
                 labelHeightPx,
                 Math.round(labelOffsetDp * mMetrics.density),
@@ -1627,7 +1625,7 @@ public class DeviceProfile {
      * Shapes whose artwork occupies less of the cell (e.g. cookies) get
      * proportionally wider visual gaps.
      */
-    private float getDrawerIconShapeVisualScale() {
+    private float getIconShapeVisualScale() {
         try {
             IconShape shape = PreferenceCacheExtensionsKt.firstCached(
                     preferenceManager2.getIconShape());
@@ -1915,6 +1913,81 @@ public class DeviceProfile {
     }
 
     /**
+     * Automatic, adaptive home-screen spacing. Replaces the old manual
+     * Horizontal Padding / Vertical Padding factors: side margins,
+     * inter-icon gaps, row gaps and the top/bottom gaps are derived from
+     * the container size, the selected icon size, the icon shape's visual
+     * scale, the column/row counts and the label font metrics. Runs on
+     * every profile rebuild (via {@link #updateWorkspacePadding}), so
+     * icon-size, icon-shape, column/row, font, rotation and window-size
+     * changes recalculate immediately. In shortage the gaps shrink to
+     * their minimum first and only the display content clamps in the
+     * spacing math; stored user settings never change.
+     *
+     * @return the computed spacing, or null when icon/cell sizes are not
+     *         known yet (early construction), in which case the caller
+     *         falls back to the profile paddings for that pass.
+     */
+    private HomeAdaptiveSpacing.Result updateWorkspaceAdaptiveSpacing(
+            int bottomHotseatReservePx) {
+        if (iconSizePx <= 0 || cellWidthPx <= 0 || cellHeightPx <= 0
+                || preferenceManager2 == null) {
+            return null;
+        }
+        boolean showLabels = PreferenceCacheExtensionsKt.firstCached(
+                preferenceManager2.getShowIconLabelsOnHomeScreen());
+        int labelLines = showLabels ? Math.max(1, maxIconTextLineCount) : 0;
+        int labelHeightPx = labelLines * Utilities.calculateTextHeight(iconTextSizePx);
+        float labelOffsetDp = PreferenceCacheExtensionsKt.firstCached(
+                preferenceManager2.getHomeIconLabelVerticalOffset());
+        Point baseBorderSpace = getCellLayoutBorderSpace(inv, cellScaleToFit);
+        HomeAdaptiveSpacing.Result spacing = HomeAdaptiveSpacing.calculate(
+                mDeviceProperties.getAvailableWidthPx(),
+                mDeviceProperties.getAvailableHeightPx() - bottomHotseatReservePx,
+                getPanelCount() * inv.numColumns,
+                inv.numRows,
+                iconSizePx,
+                getIconShapeVisualScale(),
+                showLabels ? iconTextSizePx : 0f,
+                labelHeightPx,
+                Math.round(labelOffsetDp * mMetrics.density),
+                iconDrawablePaddingPx,
+                cellWidthPx,
+                cellHeightPx,
+                baseBorderSpace.x,
+                baseBorderSpace.y,
+                mMetrics.density);
+        desiredWorkspaceHorizontalMarginPx = spacing.getSideMarginPx();
+        desiredWorkspaceHorizontalMarginOriginalPx = spacing.getSideMarginPx();
+        cellLayoutBorderSpaceOriginalPx = baseBorderSpace;
+        cellLayoutBorderSpacePx = new Point(
+                spacing.getBorderSpaceXPx(), spacing.getBorderSpaceYPx());
+        workspaceTopPadding = spacing.getTopGapPx();
+        workspaceBottomPadding = spacing.getBottomGapPx();
+        workspaceAdaptiveGapXPx = spacing.getHorizontalGapPx();
+        workspaceAdaptiveEdgeGapXPx = spacing.getHorizontalEdgeGapPx();
+        workspaceAdaptiveGapYPx = spacing.getVerticalGapPx();
+        workspaceAdaptiveEdgeGapYPx = spacing.getVerticalEdgeGapPx();
+        // Widget padding depends on the border space; keep it in sync with
+        // the adaptive values (same formula as updateIconSize).
+        float minWidgetSpacing = pxFromDp(MIN_WIDGET_PADDING_DP, mMetrics);
+        if (cellLayoutBorderSpacePx.x < minWidgetSpacing
+                || cellLayoutBorderSpacePx.y < minWidgetSpacing) {
+            widgetPadding.left = widgetPadding.right =
+                    Math.round(Math.max(0, minWidgetSpacing - cellLayoutBorderSpacePx.x));
+            widgetPadding.top = widgetPadding.bottom =
+                    Math.round(Math.max(0, minWidgetSpacing - cellLayoutBorderSpacePx.y));
+        } else {
+            widgetPadding.setEmpty();
+        }
+        widgetPadding.left = Math.round(widgetPadding.left * widgetPaddingFactor);
+        widgetPadding.right = Math.round(widgetPadding.right * widgetPaddingFactor);
+        widgetPadding.top = Math.round(widgetPadding.top * widgetPaddingFactor);
+        widgetPadding.bottom = Math.round(widgetPadding.bottom * widgetPaddingFactor);
+        return spacing;
+    }
+
+    /**
      * Updates {@link #workspacePadding} as a result of any internal value change to reflect the
      * new workspace padding
      */
@@ -1946,30 +2019,40 @@ public class DeviceProfile {
                 }
             }
         } else {
-            // Pad the bottom of the workspace with hotseat bar and a natural compact gap above the dock
-            int compactDockGapPx = pxFromDp(numHotseatRows > 1 ? 4 : 6, mMetrics);
+            // Pad the bottom of the workspace with the hotseat bar reserve;
+            // the gap above the dock is part of the adaptive spacing below.
             int bottomHotseatReserve = Math.max(0, hotseatBarSizePx - mInsets.bottom);
-            int paddingTop = workspaceTopPadding + (mIsScalableGrid ? 0 : edgeMarginPx);
-            int paddingLeft = desiredWorkspaceHorizontalMarginPx;
-            int paddingRight = desiredWorkspaceHorizontalMarginPx;
+            HomeAdaptiveSpacing.Result spacing = mIsResponsiveGrid
+                    ? null : updateWorkspaceAdaptiveSpacing(bottomHotseatReserve);
+            if (spacing != null) {
+                // Automatic, adaptive home spacing (HomeAdaptiveSpacing):
+                // symmetric side margins and top/bottom gaps derived from
+                // the container size, icon size/shape, column/row counts
+                // and label font. Available size already excludes the
+                // safe-area insets, and the dock reserve is subtracted
+                // from the height budget, so nothing is double-counted.
+                padding.set(spacing.getSideMarginPx(), spacing.getTopGapPx(),
+                        spacing.getSideMarginPx(),
+                        bottomHotseatReserve + spacing.getBottomGapPx());
+            } else {
+                // Responsive grid: the specs already define adaptive
+                // paddings; there is no manual padding factor anymore.
+                int compactDockGapPx = pxFromDp(numHotseatRows > 1 ? 4 : 6, mMetrics);
+                int paddingTop = workspaceTopPadding + (mIsScalableGrid ? 0 : edgeMarginPx);
+                int paddingLeft = desiredWorkspaceHorizontalMarginPx;
+                int paddingRight = desiredWorkspaceHorizontalMarginPx;
 
-            // In fixed Landscape we don't need padding on the side next to the cutout because
-            // the cutout is already adding padding to all of Launcher, we only need on the other
-            // side
-            if (inv.isFixedLandscape) {
-                paddingLeft = isSeascape() ? desiredWorkspaceHorizontalMarginPx : 0;
-                paddingRight = isSeascape() ? 0 : desiredWorkspaceHorizontalMarginPx;
+                // In fixed Landscape we don't need padding on the side next to the cutout
+                // because the cutout is already adding padding to all of Launcher, we only
+                // need on the other side
+                if (inv.isFixedLandscape) {
+                    paddingLeft = isSeascape() ? desiredWorkspaceHorizontalMarginPx : 0;
+                    paddingRight = isSeascape() ? 0 : desiredWorkspaceHorizontalMarginPx;
+                }
+
+                padding.set(paddingLeft, paddingTop, paddingRight,
+                        bottomHotseatReserve + compactDockGapPx);
             }
-
-            // Lawnchair: scale vertical workspace padding by user factor.
-            // (Horizontal is applied at the source margin so the cells fill the freed space.)
-            // The dock (hotseatBarSizePx) reservation in the bottom padding must be preserved,
-            // otherwise reducing the factor pulls the last row into the dock and clips it.
-            paddingTop = Math.round(paddingTop * workspacePaddingVerticalFactor);
-            int paddingBottom = bottomHotseatReserve
-                    + Math.round(compactDockGapPx * workspacePaddingVerticalFactor);
-
-            padding.set(paddingLeft, paddingTop, paddingRight, paddingBottom);
         }
         insetPadding(workspacePadding, cellLayoutPaddingPx);
     }

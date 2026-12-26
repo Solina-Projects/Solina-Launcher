@@ -605,8 +605,6 @@
     <string name="home_screen_unlock">Desbloquear a pantalla de inicio</string>
     <string name="home_screen_locked">A pantalla de inicio está bloqueada</string>
     <string name="home_screen_lock_description">Impedir cambios no deseño da pantalla de inicio</string>
-    <string name="horizontal_padding_label">Recheo horizontal</string>
-    <string name="vertical_padding_label">Recheo vertical</string>
     <string name="widget_padding_label">Recheo do widget</string>
     <string name="set_default_home_page">Establecer como páxina predeterminada</string>
     <string name="default_home_page_set">Páxina de inicio predeterminada actualizada</string>

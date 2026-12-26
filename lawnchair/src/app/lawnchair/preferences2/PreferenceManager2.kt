@@ -831,17 +831,11 @@ class PreferenceManager2 @Inject constructor(
         onSet = { reloadHelper.reloadGrid() },
     )
 
-    val workspacePaddingHorizontalFactor = preference(
-        key = floatPreferencesKey(name = "workspace_padding_horizontal"),
-        defaultValue = resourceProvider.getFloat(R.dimen.config_default_workspace_padding_horizontal),
-        onSet = { reloadHelper.reloadGrid() },
-    )
-
-    val workspacePaddingVerticalFactor = preference(
-        key = floatPreferencesKey(name = "workspace_padding_vertical"),
-        defaultValue = resourceProvider.getFloat(R.dimen.config_default_workspace_padding_vertical),
-        onSet = { reloadHelper.reloadGrid() },
-    )
+    // Home spacing is automatic and adaptive (HomeAdaptiveSpacing); the
+    // old manual workspace_padding_horizontal / workspace_padding_vertical
+    // preferences were removed. Values stored by older versions (or
+    // restored from old backups) are simply inert: no reader remains, so
+    // they cannot error or force an unwanted default.
 
     val widgetPaddingFactor = preference(
         key = floatPreferencesKey(name = "widget_padding_factor"),

@@ -605,8 +605,6 @@
     <string name="home_screen_unlock">முகப்பு திரையைத் திறக்கவும்</string>
     <string name="home_screen_locked">முகப்புத் திரை பூட்டப்பட்டுள்ளது</string>
     <string name="home_screen_lock_description">முகப்புத் திரை தளவமைப்பில் மாற்றங்களைத் தடுக்கவும்</string>
-    <string name="horizontal_padding_label">கிடைமட்ட திணிப்பு</string>
-    <string name="vertical_padding_label">Vertical padding</string>
     <string name="widget_padding_label">Widget padding</string>
     <string name="set_default_home_page">Set as default page</string>
     <string name="default_home_page_set">Default home page updated</string>

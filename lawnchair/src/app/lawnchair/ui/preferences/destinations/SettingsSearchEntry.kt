@@ -79,8 +79,6 @@ private val settingsSearchIndex = listOf(
     SettingsSearchEntry(R.string.wallpaper_scrolling_label, HomeScreen, R.string.home_screen_label),
     SettingsSearchEntry(R.string.wallpaper_depth_effect_label, HomeScreen, R.string.home_screen_label),
     SettingsSearchEntry(R.string.show_sys_ui_scrim, HomeScreen, R.string.home_screen_label),
-    SettingsSearchEntry(R.string.horizontal_padding_label, HomeScreen, R.string.home_screen_label),
-    SettingsSearchEntry(R.string.vertical_padding_label, HomeScreen, R.string.home_screen_label),
     SettingsSearchEntry(R.string.popup_menu, HomeScreen, R.string.home_screen_label),
     SettingsSearchEntry(R.string.show_status_bar, HomeScreen, R.string.home_screen_label),
     SettingsSearchEntry(R.string.dark_status_bar_label, HomeScreen, R.string.home_screen_label),

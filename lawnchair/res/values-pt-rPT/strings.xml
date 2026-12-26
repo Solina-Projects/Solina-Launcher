@@ -605,8 +605,6 @@
     <string name="home_screen_unlock">Desbloquear o ecrã principal</string>
     <string name="home_screen_locked">Ecrã principal bloqueado</string>
     <string name="home_screen_lock_description">Impedir alterações na disposição do ecrã principal</string>
-    <string name="horizontal_padding_label">Preenchimento horizontal</string>
-    <string name="vertical_padding_label">Margem vertical</string>
     <string name="widget_padding_label">Espaçamento do Widget</string>
     <string name="set_default_home_page">Marcar como principal</string>
     <string name="default_home_page_set">Página principal atualizada</string>

@@ -605,8 +605,6 @@
     <string name="home_screen_unlock">Ana ekranın kilidini aç</string>
     <string name="home_screen_locked">Ana ekran kilitli</string>
     <string name="home_screen_lock_description">Ana Ekran düzeninde değişiklik yapılmasının önle</string>
-    <string name="horizontal_padding_label">Yatay dolgu</string>
-    <string name="vertical_padding_label">Dikey dolgu</string>
     <string name="widget_padding_label">Widget dolgusu</string>
     <string name="set_default_home_page">Varsayılan sayfa olarak ayarla</string>
     <string name="default_home_page_set">Varsayılan ana sayfa güncellendi</string>

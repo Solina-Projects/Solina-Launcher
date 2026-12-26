@@ -605,8 +605,6 @@
     <string name="home_screen_unlock">Startscherm ontgrendelen</string>
     <string name="home_screen_locked">Startscherm is vergrendeld</string>
     <string name="home_screen_lock_description">Wijzigingen aan de lay-out van het startscherm voorkomen</string>
-    <string name="horizontal_padding_label">Horizontale tussenruimte</string>
-    <string name="vertical_padding_label">Horizontale tussenruimte</string>
     <string name="widget_padding_label">Tussenruimte widget</string>
     <string name="set_default_home_page">Als standaardpagina instellen</string>
     <string name="default_home_page_set">Standaard startpagina bijgewerkt</string>

@@ -605,8 +605,6 @@
     <string name="home_screen_unlock">Ξεκλείδωμα Αρχ. Οθ.</string>
     <string name="home_screen_locked">Η Αρχ. Οθ. είναι κλειδωμένη</string>
     <string name="home_screen_lock_description">Αποτροπή αλλαγών στη διάταξη της αρχικής οθόνης</string>
-    <string name="horizontal_padding_label">Οριζόντιο περιθώριο</string>
-    <string name="vertical_padding_label">Κάθετο περιθώριο</string>
     <string name="widget_padding_label">Περιθώριο γραφικών στοιχείων</string>
     <string name="set_default_home_page">Ορισμός ως προεπιλεγμένη σελίδα</string>
     <string name="default_home_page_set">Η προεπιλεγμένη αρχική σελίδα ενημερώθηκε</string>
