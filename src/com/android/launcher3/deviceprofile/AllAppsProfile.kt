@@ -51,6 +51,26 @@ data class AllAppsProfile(
         return copy(cellHeightPx = newCellHeightPx)
     }
 
+    /**
+     * Return a new AllAppsProfile with the adaptive drawer spacing applied
+     * (DrawerAdaptiveSpacing). Needed for the Java code.
+     */
+    fun copyWithAdaptiveSpacing(
+        newBorderSpacePx: Point,
+        newCellHeightPx: Int,
+        newIconSizePx: Int,
+        newIconDrawablePaddingPx: Int,
+        newCellWidthPx: Int,
+    ): AllAppsProfile {
+        return copy(
+            borderSpacePx = newBorderSpacePx,
+            cellHeightPx = newCellHeightPx,
+            iconSizePx = newIconSizePx,
+            iconDrawablePaddingPx = newIconDrawablePaddingPx,
+            cellWidthPx = newCellWidthPx,
+        )
+    }
+
     companion object Factory {
 
         private fun calculateAllAppsBorderSpacePx(

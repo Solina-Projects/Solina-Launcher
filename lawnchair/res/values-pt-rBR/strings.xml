@@ -608,7 +608,6 @@ Essa nova versão é atualização Major e pode ser menos estável\".</string>
     <string name="home_screen_lock_description">Impedir mudanças no layout da tela inicial</string>
     <string name="horizontal_padding_label">Preenchimento horizontal</string>
     <string name="vertical_padding_label">Preenchimento vertical</string>
-    <string name="top_padding_label">Preenchimento central</string>
     <string name="widget_padding_label">Preenchimento do Widget</string>
     <string name="set_default_home_page">Definir como página padrão</string>
     <string name="default_home_page_set">Página padrão atualizada</string>
@@ -702,7 +701,6 @@ Essa nova versão é atualização Major e pode ser menos estável\".</string>
     <string name="app_drawer_columns">Colunas da gaveta de aplicativos</string>
     <string name="row_height_label">Altura da linha</string>
     <string name="app_drawer_haptic_feedback_label">Feedback Tático/Vibração</string>
-    <string name="app_drawer_indent_label">Preenchimento horizontal</string>
     <string name="app_drawer_bg_color_label">Cor de fundo</string>
     <string name="work_profile_tab_background_label">Cor de fundo da aba</string>
     <string name="pref_all_apps_search_bar_background">Mostrar plano de fundo atrás da barra de busca</string>

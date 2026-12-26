@@ -607,7 +607,6 @@
     <string name="home_screen_lock_description">Əsas ekran düzənində dəyişikliklərin qarşısını al</string>
     <string name="horizontal_padding_label">Üfüqi boşluq</string>
     <string name="vertical_padding_label">Şaquli boşluq</string>
-    <string name="top_padding_label">Yuxarı boşluq</string>
     <string name="widget_padding_label">Vidcet boşluğu</string>
     <string name="set_default_home_page">Standart səhifə kimi təyin et</string>
     <string name="default_home_page_set">Standart əsas səhifə yeniləndi</string>
@@ -701,7 +700,6 @@
     <string name="app_drawer_columns">Tətbiq siyirməsinin sütunları</string>
     <string name="row_height_label">Sətir hündürlüyü</string>
     <string name="app_drawer_haptic_feedback_label">Haptik geribildirim</string>
-    <string name="app_drawer_indent_label">Üfüqi boşluq</string>
     <string name="app_drawer_bg_color_label">Fon rəngi</string>
     <string name="work_profile_tab_background_label">Vərəq fonunun rəngi</string>
     <string name="pref_all_apps_search_bar_background">Axtarış panelinin arxasında fon göstər</string>

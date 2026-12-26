@@ -601,7 +601,6 @@
     <string name="home_screen_lock_description">Mencegah perubahan pada tata letak layar utama</string>
     <string name="horizontal_padding_label">Padding horizontal</string>
     <string name="vertical_padding_label">Vertical padding</string>
-    <string name="top_padding_label">Top padding</string>
     <string name="widget_padding_label">Widget padding</string>
     <string name="set_default_home_page">Tetapkan sebagai halaman default</string>
     <string name="default_home_page_set">Halaman beranda default telah diperbarui</string>
@@ -695,7 +694,6 @@
     <string name="app_drawer_columns">Kolom laci apli</string>
     <string name="row_height_label">Tinggi baris</string>
     <string name="app_drawer_haptic_feedback_label">Umpan balik haptik</string>
-    <string name="app_drawer_indent_label">Padding horizontal</string>
     <string name="app_drawer_bg_color_label">Warna latar belakang</string>
     <string name="work_profile_tab_background_label">Tab background color</string>
     <string name="pref_all_apps_search_bar_background">Show background behind search bar</string>

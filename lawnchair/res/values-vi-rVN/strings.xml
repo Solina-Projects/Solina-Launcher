@@ -601,7 +601,6 @@
     <string name="home_screen_lock_description">Khoá bố cục màn hình chính</string>
     <string name="horizontal_padding_label">Khoản trống ngang</string>
     <string name="vertical_padding_label">Đệm dọc</string>
-    <string name="top_padding_label">Đệm trên</string>
     <string name="widget_padding_label">Đệm tiện ích</string>
     <string name="set_default_home_page">Đặt làm trang mặc định</string>
     <string name="default_home_page_set">Trang chủ mặc định đã được cập nhật</string>
@@ -695,7 +694,6 @@
     <string name="app_drawer_columns">Cột của ngăn ứng dụng</string>
     <string name="row_height_label">Chiều cao hàng</string>
     <string name="app_drawer_haptic_feedback_label">Phản hồi xúc giác</string>
-    <string name="app_drawer_indent_label">Khoản trống ngang</string>
     <string name="app_drawer_bg_color_label">Màu nền</string>
     <string name="work_profile_tab_background_label">Màu nền tab</string>
     <string name="pref_all_apps_search_bar_background">Hiển thị hình nền phía sau thanh tìm kiếm</string>

@@ -607,7 +607,6 @@
     <string name="home_screen_lock_description">Verhindert Änderungen am Startbildschirm-Layout</string>
     <string name="horizontal_padding_label">Horizontaler Abstand</string>
     <string name="vertical_padding_label">Vertical padding</string>
-    <string name="top_padding_label">Top padding</string>
     <string name="widget_padding_label">Widget padding</string>
     <string name="set_default_home_page">Als Standard-Startseite festlegen</string>
     <string name="default_home_page_set">Standard-Startseite aktualisiert</string>
@@ -701,7 +700,6 @@
     <string name="app_drawer_columns">Spalten der App-Übersicht</string>
     <string name="row_height_label">Zeilenhöhe</string>
     <string name="app_drawer_haptic_feedback_label">Haptisches Feedback</string>
-    <string name="app_drawer_indent_label">Horizontaler Abstand</string>
     <string name="app_drawer_bg_color_label">Hintergrundfarbe</string>
     <string name="work_profile_tab_background_label">Tab background color</string>
     <string name="pref_all_apps_search_bar_background">Show background behind search bar</string>

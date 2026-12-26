@@ -417,20 +417,6 @@ fun AppDrawerPreferences(
                 step = 0.1F,
                 showAsPercentage = true,
             )
-            SliderPreference(
-                adapter = prefs2.drawerLeftRightMarginFactor.getAdapter(),
-                label = stringResource(id = R.string.app_drawer_indent_label),
-                valueRange = 0.0F..1.5F,
-                step = 0.05F,
-                showAsPercentage = true,
-            )
-            SliderPreference(
-                adapter = prefs2.drawerPaddingTopFactor.getAdapter(),
-                label = stringResource(id = R.string.top_padding_label),
-                valueRange = 1.0F..2.0F,
-                step = 0.05F,
-                showAsPercentage = true,
-            )
         }
         val showDrawerLabels = prefs2.showIconLabelsInDrawer.getAdapter()
         AdvancedSection(
@@ -517,8 +503,6 @@ fun AppDrawerPreferences(
             prefs2.drawerIconLabelVerticalOffset.set(prefs2.drawerIconLabelVerticalOffset.defaultValue)
             prefs2.drawerIconLabelColor.set(prefs2.drawerIconLabelColor.defaultValue)
             prefs2.drawerCellHeightFactor.set(prefs2.drawerCellHeightFactor.defaultValue)
-            prefs2.drawerLeftRightMarginFactor.set(prefs2.drawerLeftRightMarginFactor.defaultValue)
-            prefs2.drawerPaddingTopFactor.set(prefs2.drawerPaddingTopFactor.defaultValue)
             prefs2.twoLineAllApps.set(prefs2.twoLineAllApps.defaultValue)
             prefs2.showScrollbar.set(prefs2.showScrollbar.defaultValue)
             prefs2.rememberPosition.set(prefs2.rememberPosition.defaultValue)

@@ -602,7 +602,6 @@
     <string name="home_screen_lock_description">홈 화면 레이아웃 변경 방지</string>
     <string name="horizontal_padding_label">가로 패딩</string>
     <string name="vertical_padding_label">수직 여백</string>
-    <string name="top_padding_label">상단 여백</string>
     <string name="widget_padding_label">위젯 여백</string>
     <string name="set_default_home_page">기본 페이지로 설정</string>
     <string name="default_home_page_set">기본 홈페이지 업데이트</string>
@@ -696,7 +695,6 @@
     <string name="app_drawer_columns">앱 서랍 아이콘 가로 배치 수</string>
     <string name="row_height_label">가로 행 높이</string>
     <string name="app_drawer_haptic_feedback_label">햅틱 피드백</string>
-    <string name="app_drawer_indent_label">가로 패딩</string>
     <string name="app_drawer_bg_color_label">배경색</string>
     <string name="work_profile_tab_background_label">탭 배경색</string>
     <string name="pref_all_apps_search_bar_background">검색 막대 뒤에 배경 표시</string>

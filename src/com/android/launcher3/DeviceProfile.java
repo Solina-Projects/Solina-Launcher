@@ -42,6 +42,7 @@ import android.content.res.TypedArray;
 import android.graphics.Point;
 import android.graphics.PointF;
 import android.graphics.Rect;
+import android.graphics.RectF;
 import android.graphics.Typeface;
 import android.util.DisplayMetrics;
 import android.util.Log;
@@ -93,10 +94,12 @@ import app.lawnchair.DeviceProfileOverrides;
 import app.lawnchair.LawnchairApp;
 import app.lawnchair.LawnchairAppKt;
 import app.lawnchair.hotseat.HotseatMode;
+import app.lawnchair.icons.shape.IconShape;
 import app.lawnchair.preferences.PreferenceManager;
 import app.lawnchair.preferences2.PreferenceManager2;
 import app.lawnchair.theme.color.ColorOption;
 import app.lawnchair.util.DockAdaptiveSpacing;
+import app.lawnchair.util.DrawerAdaptiveSpacing;
 
 @SuppressLint("NewApi")
 public class DeviceProfile {
@@ -257,6 +260,15 @@ public class DeviceProfile {
     public int allAppsOpenDuration;
     public int allAppsCloseDuration;
     public int allAppsLeftRightMargin;
+    // Adaptive drawer spacing (DrawerAdaptiveSpacing): symmetric gaps computed
+    // from container width, icon size/shape, column count and label font.
+    // There are no manual horizontal/top padding settings anymore.
+    /** Icon size actually drawn in the drawer; clamped only in shortage. */
+    public int allAppsDisplayIconSizePx;
+    public int allAppsAdaptiveGapXPx;
+    public int allAppsAdaptiveEdgeGapXPx;
+    public int allAppsAdaptiveRowGapPx;
+    public int allAppsAdaptiveTopGapPx;
     public final int numShownAllAppsColumns;
 
     private final OverviewProfile overviewProfile;
@@ -364,7 +376,6 @@ public class DeviceProfile {
     private float workspacePaddingHorizontalFactor;
     private float workspacePaddingVerticalFactor;
     private float widgetPaddingFactor;
-    private float drawerPaddingTopFactor;
     private PreferenceManager2 preferenceManager2 = null;
 
     /** TODO: Once we fully migrate to staged split, remove "isMultiWindowMode" */
@@ -388,8 +399,6 @@ public class DeviceProfile {
                 .firstCached(preferenceManager2.getWorkspacePaddingVerticalFactor()), 0f, 2f);
         widgetPaddingFactor = Utilities.boundToRange(PreferenceCacheExtensionsKt
                 .firstCached(preferenceManager2.getWidgetPaddingFactor()), 0f, 2f);
-        drawerPaddingTopFactor = Utilities.boundToRange(PreferenceCacheExtensionsKt
-                .firstCached(preferenceManager2.getDrawerPaddingTopFactor()), 1f, 2f);
         this.inv = inv;
 
         mDeviceProperties = DeviceProperties.Factory.createDeviceProperties(
@@ -744,9 +753,13 @@ public class DeviceProfile {
             allAppsShiftRange =
                     res.getDimensionPixelSize(R.dimen.all_apps_starting_vertical_translate);
         }
-        // Lawnchair: extra user-configurable app drawer top padding. The factor is additive
-        // and slider-ranged 100%-200% (default 100%), so subtract 1f to keep 100% as no change.
-        allAppsPadding.top += Math.round(iconSizePx * (drawerPaddingTopFactor - 1f));
+        // Automatic drawer top breathing gap (DrawerAdaptiveSpacing), derived
+        // from icon/label metrics and search/tab presence; the base above
+        // already carries the safe-area/sheet inset.
+        allAppsPadding.top += allAppsAdaptiveTopGapPx;
+        if (shouldShowAllAppsOnSheet()) {
+            allAppsShiftRange = Math.max(0, allAppsShiftRange - allAppsAdaptiveTopGapPx);
+        }
         PreferenceManager prefMgr = PreferenceManager.getInstance(context);
         float animSpeedFactor = Utilities.boundToRange(
                 prefMgr.getDrawerAnimationSpeedFactor().get(), 0.6f, 1.6f);
@@ -1476,7 +1489,6 @@ public class DeviceProfile {
                     allAppsCellHeightMultiplier
             );
         }
-        updateAllAppsContainerWidth();
         if (isVerticalLayout && !mIsResponsiveGrid) {
             hideWorkspaceLabelsIfNotEnoughSpace();
         }
@@ -1489,6 +1501,7 @@ public class DeviceProfile {
                             getAllAppsProfile().getIconTextSizePx())
             );
         }
+        updateAllAppsContainerWidth(context);
 
         updateHotseatSizes(iconSizePx);
 
@@ -1535,31 +1548,102 @@ public class DeviceProfile {
     }
 
 
-    private void updateAllAppsContainerWidth() {
-        int cellLayoutHorizontalPadding =
-                (cellLayoutPaddingPx.left + cellLayoutPaddingPx.right) / 2;
-        if (mDeviceProperties.isTablet()) {
-            int usedWidth = (getAllAppsProfile().getCellWidthPx() * numShownAllAppsColumns)
-                    + (getAllAppsProfile().getBorderSpacePx().x * (numShownAllAppsColumns - 1))
-                    + allAppsPadding.left + allAppsPadding.right;
-            allAppsLeftRightMargin = Math.max(1, (mDeviceProperties.getAvailableWidthPx() - usedWidth) / 2);
-        } else if (!mIsResponsiveGrid) {
-            allAppsPadding.left = allAppsPadding.right =
-                    Math.max(0, desiredWorkspaceHorizontalMarginPx + cellLayoutHorizontalPadding
-                            - (getAllAppsProfile().getBorderSpacePx().x / 2));
+    /**
+     * Automatic, adaptive app-drawer spacing. Replaces the old manual
+     * Horizontal Padding / Top Padding factors: side padding, inter-icon
+     * gaps, row spacing and the top breathing gap are derived from the
+     * container width, the selected icon size, the icon shape's visual
+     * scale, the column count and the label font metrics. Runs on every
+     * profile rebuild, so icon-size, icon-shape, column, font, rotation
+     * and window-size changes recalculate immediately. In shortage the
+     * gaps shrink to their minimum first and only the display icon size
+     * clamps; stored user settings never change.
+     */
+    private void updateAllAppsContainerWidth(Context context) {
+        AllAppsProfile profile = getAllAppsProfile();
+        PreferenceManager prefMgr = PreferenceManager.getInstance(context);
+        boolean listLayout = prefMgr.isDrawerListLayout();
+        boolean showLabels = PreferenceCacheExtensionsKt.firstCached(
+                preferenceManager2.getShowIconLabelsInDrawer());
+        int labelLines = 0;
+        if (showLabels) {
+            labelLines = Math.max(profile.getMaxAllAppsTextLineCount(),
+                    inv.enableTwoLinesInAllApps ? 2 : 1);
         }
-        var allAppLeftRightMarginMultiplier = PreferenceCacheExtensionsKt
-                .firstCached(preferenceManager2.getDrawerLeftRightMarginFactor());
-        var marginMultiplier = allAppLeftRightMarginMultiplier * (!getDeviceProperties().isTablet() ? 100 : 10);
-        allAppsLeftRightMargin = (int) (allAppsLeftRightMargin * marginMultiplier);
+        int labelHeightPx = labelLines * Utilities.calculateTextHeight(
+                profile.getIconTextSizePx());
+        float labelOffsetDp = PreferenceCacheExtensionsKt.firstCached(
+                preferenceManager2.getDrawerIconLabelVerticalOffset());
+        boolean searchVisible = !PreferenceCacheExtensionsKt.firstCached(
+                preferenceManager2.getHideAppDrawerSearchBar());
+        boolean tabBarVisible = prefMgr.isDrawerTabsEnabled()
+                || prefMgr.isDrawerCategoryBarEnabled();
+        int availableWidthPx = mDeviceProperties.getAvailableWidthPx()
+                - (isVerticalBarLayout() ? hotseatBarSizePx : 0);
+        DrawerAdaptiveSpacing.Result spacing = DrawerAdaptiveSpacing.calculate(
+                availableWidthPx,
+                mDeviceProperties.getAvailableHeightPx(),
+                numShownAllAppsColumns,
+                profile.getIconSizePx(),
+                getDrawerIconShapeVisualScale(),
+                showLabels ? profile.getIconTextSizePx() : 0f,
+                labelHeightPx,
+                Math.round(labelOffsetDp * mMetrics.density),
+                profile.getIconDrawablePaddingPx(),
+                profile.getCellHeightPx(),
+                profile.getBorderSpacePx().x,
+                profile.getBorderSpacePx().y,
+                mMetrics.density,
+                shouldShowAllAppsOnSheet() ? mInsets.top : 0,
+                searchVisible,
+                tabBarVisible,
+                listLayout);
+        allAppsDisplayIconSizePx = spacing.getDisplayIconSizePx();
+        allAppsAdaptiveGapXPx = spacing.getHorizontalGapPx();
+        allAppsAdaptiveEdgeGapXPx = spacing.getEdgeGapPx();
+        allAppsAdaptiveRowGapPx = spacing.getRowGapPx();
+        allAppsAdaptiveTopGapPx = spacing.getTopGapPx();
+        // Outer margin centers the grid on wide screens; the recycler side
+        // padding carries the rest of the side inset so the visual edge gap
+        // equals the inter-icon gap.
+        allAppsLeftRightMargin = spacing.getOuterMarginPx();
+        int sidePadding = Math.max(0,
+                spacing.getSideInsetPx() - spacing.getOuterMarginPx());
+        allAppsPadding.left = sidePadding;
+        allAppsPadding.right = sidePadding;
+        float displayRatio = profile.getIconSizePx() > 0
+                ? (float) spacing.getDisplayIconSizePx() / profile.getIconSizePx() : 1f;
+        mAllAppsProfile = profile.copyWithAdaptiveSpacing(
+                new Point(spacing.getHorizontalGapPx(), spacing.getRowGapPx()),
+                spacing.getCellHeightPx(),
+                spacing.getDisplayIconSizePx(),
+                (int) Math.floor(profile.getIconDrawablePaddingPx() * displayRatio),
+                spacing.getCellWidthPx());
+    }
 
-        // todo fix how drawer padding values are calculated in responsive grid type
-        int leftPadding = (int) (allAppsPadding.left != 0 ? allAppsPadding.left * marginMultiplier : marginMultiplier);
-        int rightPadding = (int) (allAppsPadding.right != 0 ? allAppsPadding.right * marginMultiplier
-                : marginMultiplier);
-
-        allAppsPadding.left = leftPadding;
-        allAppsPadding.right = rightPadding;
+    /**
+     * Visual scale of the selected icon shape: mask bounds within the
+     * normalized 100x100 viewport times the shape's rendering scale.
+     * Shapes whose artwork occupies less of the cell (e.g. cookies) get
+     * proportionally wider visual gaps.
+     */
+    private float getDrawerIconShapeVisualScale() {
+        try {
+            IconShape shape = PreferenceCacheExtensionsKt.firstCached(
+                    preferenceManager2.getIconShape());
+            if (shape == null) {
+                return 1f;
+            }
+            RectF bounds = new RectF();
+            shape.getMaskPath().computeBounds(bounds, true);
+            float fraction = Math.min(bounds.width(), bounds.height()) / 100f;
+            if (fraction <= 0f) {
+                return shape.getIconScale();
+            }
+            return fraction * shape.getIconScale();
+        } catch (RuntimeException e) {
+            return 1f;
+        }
     }
 
     /** Whether All Apps should be presented on a bottom sheet. */

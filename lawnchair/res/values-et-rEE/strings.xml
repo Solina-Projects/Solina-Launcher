@@ -607,7 +607,6 @@
     <string name="home_screen_lock_description">Väldi avakuva paigutuse muutmist</string>
     <string name="horizontal_padding_label">Horisontaalne kaugus</string>
     <string name="vertical_padding_label">Vertikaalne vahe</string>
-    <string name="top_padding_label">Ülemine vahe</string>
     <string name="widget_padding_label">Vidina vahe</string>
     <string name="set_default_home_page">Määra vaikeleheks</string>
     <string name="default_home_page_set">Vaikeavalehte uuendati</string>
@@ -701,7 +700,6 @@
     <string name="app_drawer_columns">Rakendusesahtli tulbad</string>
     <string name="row_height_label">Rea kõrgus</string>
     <string name="app_drawer_haptic_feedback_label">Kompimistagasiside</string>
-    <string name="app_drawer_indent_label">Horisontaalne kaugus</string>
     <string name="app_drawer_bg_color_label">Tausta värv</string>
     <string name="work_profile_tab_background_label">Vahekaardi taustavärv</string>
     <string name="pref_all_apps_search_bar_background">Kuva otsinguriba taga taust</string>

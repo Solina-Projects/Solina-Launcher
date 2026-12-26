@@ -607,7 +607,6 @@
     <string name="home_screen_lock_description">Empêcher les changements d\'agencement de l\'écran d\'accueil</string>
     <string name="horizontal_padding_label">Marges horizontales</string>
     <string name="vertical_padding_label">Marges verticales</string>
-    <string name="top_padding_label">Décalage vers le bas</string>
     <string name="widget_padding_label">Marges du widget</string>
     <string name="set_default_home_page">Définir comme page par défaut</string>
     <string name="default_home_page_set">Page par défaut mise à jour</string>
@@ -701,7 +700,6 @@
     <string name="app_drawer_columns">Colonnes du tiroir des applis</string>
     <string name="row_height_label">Hauteur de ligne</string>
     <string name="app_drawer_haptic_feedback_label">Retour haptique</string>
-    <string name="app_drawer_indent_label">Marges horizontales</string>
     <string name="app_drawer_bg_color_label">Couleur d\'arrière-plan</string>
     <string name="work_profile_tab_background_label">Couleur d\'arrière-plan des onglets</string>
     <string name="pref_all_apps_search_bar_background">Afficher l\'arrière-plan derrière la barre de recherche</string>

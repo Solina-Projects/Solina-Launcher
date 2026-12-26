@@ -607,7 +607,6 @@
     <string name="home_screen_lock_description">Ana Ekran düzeninde değişiklik yapılmasının önle</string>
     <string name="horizontal_padding_label">Yatay dolgu</string>
     <string name="vertical_padding_label">Dikey dolgu</string>
-    <string name="top_padding_label">Üst dolgusu</string>
     <string name="widget_padding_label">Widget dolgusu</string>
     <string name="set_default_home_page">Varsayılan sayfa olarak ayarla</string>
     <string name="default_home_page_set">Varsayılan ana sayfa güncellendi</string>
@@ -701,7 +700,6 @@
     <string name="app_drawer_columns">Uygulama çekmecesi sütunları</string>
     <string name="row_height_label">Satır yüksekliği</string>
     <string name="app_drawer_haptic_feedback_label">Dokunsal geri bildirim</string>
-    <string name="app_drawer_indent_label">Yatay dolgu</string>
     <string name="app_drawer_bg_color_label">Arka plan rengi</string>
     <string name="work_profile_tab_background_label">Sekme arkaplan rengi</string>
     <string name="pref_all_apps_search_bar_background">Arama barının arkasında arkaplanı göster</string>

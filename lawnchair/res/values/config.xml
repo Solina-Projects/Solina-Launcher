@@ -171,7 +171,6 @@
     <item name="page_indicator_height_factor" type="dimen" format="float">1.0</item>
     <item name="config_default_drawer_icon_label_size_factor" type="dimen" format="float">1.0</item>
     <item name="config_default_drawer_cell_height_factor" type="dimen" format="float">1.0</item>
-    <item name="config_default_drawer_left_right_factor" type="dimen" format="float">0.1</item>
     <item name="config_default_search_max_result_count" type="dimen" format="integer">5</item>
     <item name="config_default_files_max_result_count" type="dimen" format="integer">3</item>
     <item name="config_default_people_max_result_count" type="dimen" format="integer">10</item>
@@ -183,7 +182,6 @@
     <item name="config_default_workspace_padding_horizontal" type="dimen" format="float">1.0</item>
     <item name="config_default_workspace_padding_vertical" type="dimen" format="float">1.0</item>
     <item name="config_default_widget_padding_factor" type="dimen" format="float">1.0</item>
-    <item name="config_default_drawer_padding_top" type="dimen" format="float">1.0</item>
 
 
     <!-- The max scale for the wallpaper when it's zoomed in -->

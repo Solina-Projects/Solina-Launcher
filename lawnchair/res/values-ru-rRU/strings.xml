@@ -619,7 +619,6 @@
     <string name="home_screen_lock_description">Предотвращать изменения макета глав. экрана</string>
     <string name="horizontal_padding_label">Горизонт. отступ</string>
     <string name="vertical_padding_label">Отступ по вертикали</string>
-    <string name="top_padding_label">Верхний отступ</string>
     <string name="widget_padding_label">Отступ виджета</string>
     <string name="set_default_home_page">Установить как страницу по умолчанию</string>
     <string name="default_home_page_set">Домашняя страница по умолчанию обновлена</string>
@@ -713,7 +712,6 @@
     <string name="app_drawer_columns">Кол-во столбцов в Меню приложений</string>
     <string name="row_height_label">Высота строки</string>
     <string name="app_drawer_haptic_feedback_label">Виброотклик</string>
-    <string name="app_drawer_indent_label">Горизонт. отступ</string>
     <string name="app_drawer_bg_color_label">Цвет фона</string>
     <string name="work_profile_tab_background_label">Фоновый цвет вкладок</string>
     <string name="pref_all_apps_search_bar_background">Показывать фон позади панели поиска</string>

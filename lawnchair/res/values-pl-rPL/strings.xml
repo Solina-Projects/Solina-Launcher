@@ -619,7 +619,6 @@
     <string name="home_screen_lock_description">Zapobiegaj zmianom w układzie ekranu głównego</string>
     <string name="horizontal_padding_label">Odstęp poziomy</string>
     <string name="vertical_padding_label">Vertical padding</string>
-    <string name="top_padding_label">Top padding</string>
     <string name="widget_padding_label">Widget padding</string>
     <string name="set_default_home_page">Set as default page</string>
     <string name="default_home_page_set">Default home page updated</string>
@@ -713,7 +712,6 @@
     <string name="app_drawer_columns">Kolumny szuflady aplikacji</string>
     <string name="row_height_label">Wysokość wiersza</string>
     <string name="app_drawer_haptic_feedback_label">Haptic feedback</string>
-    <string name="app_drawer_indent_label">Odstęp poziomy</string>
     <string name="app_drawer_bg_color_label">Kolor tła</string>
     <string name="work_profile_tab_background_label">Tab background color</string>
     <string name="pref_all_apps_search_bar_background">Show background behind search bar</string>

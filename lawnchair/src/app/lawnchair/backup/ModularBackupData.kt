@@ -167,8 +167,6 @@ internal object ModularBackupData {
         "drawer_icon_label_vertical_offset",
         "drawer_icon_label_color",
         "drawer_cell_height_factor",
-        "drawer_left_right_margin_factor",
-        "drawer_padding_top_factor",
         "app_drawer_bg_color",
         "all_apps_remember_position",
         "all_apps_show_scrollbar",

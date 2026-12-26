@@ -601,7 +601,6 @@
     <string name="home_screen_lock_description">ホーム画面のレイアウトを固定する</string>
     <string name="horizontal_padding_label">左右の余白</string>
     <string name="vertical_padding_label">上下の余白</string>
-    <string name="top_padding_label">上部の余白</string>
     <string name="widget_padding_label">ウィジェットの余白</string>
     <string name="set_default_home_page">デフォルトのページに設定</string>
     <string name="default_home_page_set">デフォルトのホームページを更新しました</string>
@@ -695,7 +694,6 @@
     <string name="app_drawer_columns">アプリドロワーの列数</string>
     <string name="row_height_label">行の高さ</string>
     <string name="app_drawer_haptic_feedback_label">触覚フィードバック</string>
-    <string name="app_drawer_indent_label">左右の余白</string>
     <string name="app_drawer_bg_color_label">背景色</string>
     <string name="work_profile_tab_background_label">タブの背景色</string>
     <string name="pref_all_apps_search_bar_background">検索バーの後ろに背景を表示する</string>

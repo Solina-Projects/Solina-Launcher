@@ -609,7 +609,6 @@
     <string name="home_screen_lock_description">جلوگیری از تغییر چیدمان صفحه اصلی</string>
     <string name="horizontal_padding_label">فاصله افقی</string>
     <string name="vertical_padding_label">فاصله عمودی</string>
-    <string name="top_padding_label">فاصله از بالا</string>
     <string name="widget_padding_label">فاصله ویجت</string>
     <string name="set_default_home_page">تنظیم به‌عنوان صفحه پیش‌فرض</string>
     <string name="default_home_page_set">صفحه پیش‌فرض خانه به‌روزرسانی شد</string>
@@ -728,7 +727,6 @@
     <string name="app_drawer_columns">ستون‌های کشوی برنامه‌ها</string>
     <string name="row_height_label">ارتفاع ردیف</string>
     <string name="app_drawer_haptic_feedback_label">بازخورد لمسی</string>
-    <string name="app_drawer_indent_label">فاصله افقی</string>
     <string name="app_drawer_bg_color_label">رنگ پس‌زمینه</string>
     <string name="work_profile_tab_background_label">رنگ پس‌زمینه زبانه</string>
     <string name="pref_all_apps_search_bar_background">نمایش پس‌زمینه پشت نوار جست‌وجو</string>

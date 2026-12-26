@@ -601,7 +601,6 @@
     <string name="home_screen_lock_description">固定主屏幕布局</string>
     <string name="horizontal_padding_label">水平边距</string>
     <string name="vertical_padding_label">垂直边距</string>
-    <string name="top_padding_label">顶部边距</string>
     <string name="widget_padding_label">小部件边距</string>
     <string name="set_default_home_page">设置为默认页面</string>
     <string name="default_home_page_set">默认主页面已更新</string>
@@ -695,7 +694,6 @@
     <string name="app_drawer_columns">应用程序抽屉列数</string>
     <string name="row_height_label">行高</string>
     <string name="app_drawer_haptic_feedback_label">触觉反馈</string>
-    <string name="app_drawer_indent_label">水平边距</string>
     <string name="app_drawer_bg_color_label">背景颜色</string>
     <string name="work_profile_tab_background_label">标签页背景颜色</string>
     <string name="pref_all_apps_search_bar_background">在搜索栏后显示背景</string>

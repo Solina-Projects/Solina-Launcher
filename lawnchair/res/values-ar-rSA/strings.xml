@@ -631,7 +631,6 @@
     <string name="home_screen_lock_description">منع التغييرات في تخطيط الشاشة الرئيسية</string>
     <string name="horizontal_padding_label">المسافة الجانبية</string>
     <string name="vertical_padding_label">المسافة العمودية</string>
-    <string name="top_padding_label">المسافة العلوية</string>
     <string name="widget_padding_label">المسافة حول التطبيقات المصغّرة</string>
     <string name="set_default_home_page">تعيين كصفحة افتراضية</string>
     <string name="default_home_page_set">تم تحديث الصفحة الرئيسية الافتراضية</string>
@@ -725,7 +724,6 @@
     <string name="app_drawer_columns">أعمدة درج التطبيقات</string>
     <string name="row_height_label">ارتفاع الصف</string>
     <string name="app_drawer_haptic_feedback_label">الاستجابة اللمسية</string>
-    <string name="app_drawer_indent_label">المسافة الجانبية</string>
     <string name="app_drawer_bg_color_label">لون الخلفية</string>
     <string name="work_profile_tab_background_label">لون خلفية علامة التبويب</string>
     <string name="pref_all_apps_search_bar_background">إظهار خلفية خلف شريط البحث</string>

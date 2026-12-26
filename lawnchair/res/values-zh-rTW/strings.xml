@@ -601,7 +601,6 @@
     <string name="home_screen_lock_description">防止主畫面版面更動</string>
     <string name="horizontal_padding_label">水平間距</string>
     <string name="vertical_padding_label">Vertical padding</string>
-    <string name="top_padding_label">Top padding</string>
     <string name="widget_padding_label">Widget padding</string>
     <string name="set_default_home_page">Set as default page</string>
     <string name="default_home_page_set">Default home page updated</string>
@@ -695,7 +694,6 @@
     <string name="app_drawer_columns">應用程式抽屜列數</string>
     <string name="row_height_label">清單高度</string>
     <string name="app_drawer_haptic_feedback_label">震動回饋</string>
-    <string name="app_drawer_indent_label">水平間距</string>
     <string name="app_drawer_bg_color_label">背景顏色</string>
     <string name="work_profile_tab_background_label">Tab background color</string>
     <string name="pref_all_apps_search_bar_background">Show background behind search bar</string>

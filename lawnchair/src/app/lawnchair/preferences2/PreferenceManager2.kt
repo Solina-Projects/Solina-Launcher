@@ -165,6 +165,8 @@ class PreferenceManager2 @Inject constructor(
         save = { it.toString() },
         onSet = {
             reloadHelper.reloadIcons()
+            // Drawer spacing adapts to the shape's visual scale.
+            reloadHelper.reloadGrid()
         },
     )
 
@@ -817,11 +819,11 @@ class PreferenceManager2 @Inject constructor(
         onSet = { reloadHelper.reloadGrid() },
     )
 
-    val drawerLeftRightMarginFactor = preference(
-        key = floatPreferencesKey(name = "drawer_left_right_factor"),
-        defaultValue = resourceProvider.getFloat(R.dimen.config_default_drawer_left_right_factor),
-        onSet = { reloadHelper.reloadGrid() },
-    )
+    // Drawer spacing is automatic and adaptive (DrawerAdaptiveSpacing); the
+    // old manual drawer_left_right_factor / drawer_padding_top preferences
+    // were removed. Values stored by older versions (or restored from old
+    // backups) are simply inert: no reader remains, so they cannot error or
+    // force an unwanted default.
 
     val hotseatBottomFactor = preference(
         key = floatPreferencesKey(name = "hotseat_bottom_factor"),
@@ -844,12 +846,6 @@ class PreferenceManager2 @Inject constructor(
     val widgetPaddingFactor = preference(
         key = floatPreferencesKey(name = "widget_padding_factor"),
         defaultValue = resourceProvider.getFloat(R.dimen.config_default_widget_padding_factor),
-        onSet = { reloadHelper.reloadGrid() },
-    )
-
-    val drawerPaddingTopFactor = preference(
-        key = floatPreferencesKey(name = "drawer_padding_top"),
-        defaultValue = 1.05f,
         onSet = { reloadHelper.reloadGrid() },
     )
 

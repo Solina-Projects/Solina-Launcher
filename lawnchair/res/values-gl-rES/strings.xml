@@ -607,7 +607,6 @@
     <string name="home_screen_lock_description">Impedir cambios no deseño da pantalla de inicio</string>
     <string name="horizontal_padding_label">Recheo horizontal</string>
     <string name="vertical_padding_label">Recheo vertical</string>
-    <string name="top_padding_label">Recheo superior</string>
     <string name="widget_padding_label">Recheo do widget</string>
     <string name="set_default_home_page">Establecer como páxina predeterminada</string>
     <string name="default_home_page_set">Páxina de inicio predeterminada actualizada</string>
@@ -701,7 +700,6 @@
     <string name="app_drawer_columns">Columnas do caixón de aplicacións</string>
     <string name="row_height_label">Altura da fila</string>
     <string name="app_drawer_haptic_feedback_label">Retroalimentación háptica</string>
-    <string name="app_drawer_indent_label">Recheo horizontal</string>
     <string name="app_drawer_bg_color_label">Cor do fondo</string>
     <string name="work_profile_tab_background_label">Cor de fondo da lapela</string>
     <string name="pref_all_apps_search_bar_background">Amosar o fondo detrás da barra de busca</string>

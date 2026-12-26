@@ -1411,14 +1411,15 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
         }
         setLayoutParams(mlp);
 
-        if (!grid.isVerticalBarLayout() || FeatureFlags.enableResponsiveWorkspace()) {
-            int topPadding = grid.allAppsPadding.top;
-            if (isSearchBarFloating() && !grid.shouldShowAllAppsOnSheet()) {
-                topPadding += getResources().getDimensionPixelSize(
-                        R.dimen.all_apps_additional_top_padding_floating_search);
-            }
-            setPadding(grid.allAppsLeftRightMargin, topPadding, grid.allAppsLeftRightMargin, 0);
+        // Adaptive drawer spacing: the outer margin centers the grid and
+        // the top padding carries the safe-area base plus the automatic
+        // top gap, in every layout including the vertical bar.
+        int topPadding = grid.allAppsPadding.top;
+        if (isSearchBarFloating() && !grid.shouldShowAllAppsOnSheet()) {
+            topPadding += getResources().getDimensionPixelSize(
+                    R.dimen.all_apps_additional_top_padding_floating_search);
         }
+        setPadding(grid.allAppsLeftRightMargin, topPadding, grid.allAppsLeftRightMargin, 0);
         InsettableFrameLayout.dispatchInsets(this, insets);
     }
 
