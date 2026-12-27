@@ -281,7 +281,7 @@
     <string name="calculator_search_result_copied_toast">نتیجه در تخته‌گیره کپی شد</string>
     <string name="google_folder_title" translatable="false">گوگل</string>
     <string name="wallpapers">تصاویر زمینه</string>
-    <string name="caddy_beta">کدی (آزمایشی)</string>
+    <string name="caddy_beta">دسته‌بندی خودکار (آزمایشی)</string>
     <string name="caddy">کدی</string>
     <string name="app_drawer_folder_settings">پوشهٔ کشوی برنامه‌ها</string>
     <string name="add_label">افزودن</string>
@@ -1449,4 +1449,13 @@ Solina Launcher فعالیت‌های شما را زیر نظر نمی‌گیر�
     <string name="home_style_label">سبک صفحهٔ خانه</string>
     <string name="home_style_current">فعلی</string>
     <string name="home_style_classic">کلاسیک (۱.۵.۵)</string>
+    <string name="solina_home_gestures_heading">حرکت‌ها و رفتار</string>
+    <string name="solina_home_wallpaper_heading">کاغذدیواری و رنگ</string>
+    <string name="solina_feed_cards_heading">کارت‌های فید</string>
+    <string name="solina_dock_background_heading">پس‌زمینه داک</string>
+    <string name="solina_dock_spacing_heading">فاصله‌ها</string>
+    <string name="solina_drawer_bar_heading">نوار بالای کشو</string>
+    <string name="solina_drawer_bar_type_label">نوع نوار</string>
+    <string name="solina_drawer_bar_none">خاموش (یک فهرست)</string>
+    <string name="solina_drawer_apps_heading">برنامه‌ها</string>
 </resources>

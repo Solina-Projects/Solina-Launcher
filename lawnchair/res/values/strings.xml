@@ -139,7 +139,7 @@
 
     <string name="wallpapers">Wallpapers</string>
 
-    <string name="caddy_beta">Caddy (beta)</string>
+    <string name="caddy_beta">Categories (beta)</string>
     <string name="caddy">Caddy</string>
 
     <string name="app_drawer_folder">App drawer folders</string>
@@ -1779,4 +1779,13 @@
     <string name="home_style_label">Home screen style</string>
     <string name="home_style_current">Current</string>
     <string name="home_style_classic">Classic (1.5.5)</string>
+    <string name="solina_home_gestures_heading">Gestures &amp; behavior</string>
+    <string name="solina_home_wallpaper_heading">Wallpaper &amp; colors</string>
+    <string name="solina_feed_cards_heading">Feed cards</string>
+    <string name="solina_dock_background_heading">Dock background</string>
+    <string name="solina_dock_spacing_heading">Spacing</string>
+    <string name="solina_drawer_bar_heading">Top bar</string>
+    <string name="solina_drawer_bar_type_label">Bar type</string>
+    <string name="solina_drawer_bar_none">Off (one list)</string>
+    <string name="solina_drawer_apps_heading">Apps</string>
 </resources>

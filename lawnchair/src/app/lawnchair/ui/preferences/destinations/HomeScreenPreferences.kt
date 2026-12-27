@@ -57,6 +57,7 @@ import app.lawnchair.ui.preferences.components.controls.ListPreferenceEntry
 import app.lawnchair.ui.preferences.components.controls.SliderPreference
 import app.lawnchair.ui.preferences.components.controls.SwitchPreference
 import app.lawnchair.ui.preferences.components.layout.AdvancedSection
+import app.lawnchair.ui.preferences.components.layout.DividerColumn
 import app.lawnchair.ui.preferences.components.layout.ExpandAndShrink
 import app.lawnchair.ui.preferences.components.layout.PreferenceGroup
 import app.lawnchair.ui.preferences.components.layout.PreferenceLayout
@@ -128,23 +129,15 @@ fun HomeScreenPreferences(
             )
         }
 
-        PreferenceGroup {
+        val columns by prefs.workspaceColumns.getAdapter()
+        val rows by prefs.workspaceRows.getAdapter()
+        PreferenceGroup(heading = stringResource(id = R.string.layout)) {
             NavigationActionPreference(
-                label = stringResource(id = R.string.smartspace_widget),
-                icon = Icons.Rounded.Today,
-                destination = Smartspace,
+                label = stringResource(id = R.string.home_screen_grid),
+                icon = Icons.Rounded.GridView,
+                destination = HomeScreenGrid,
+                subtitle = stringResource(id = R.string.x_by_y, columns, rows),
             )
-            // With the deck layout the App drawer category is hidden, so keep suggestions reachable.
-            if (prefs2.deckLayout.getAdapter().state.value) {
-                NavigationActionPreference(
-                    label = stringResource(id = R.string.suggestion_pref_screen_title),
-                    icon = Icons.Rounded.AutoAwesome,
-                    destination = Predictions,
-                )
-            }
-        }
-
-        PreferenceGroup(heading = stringResource(id = R.string.general_label)) {
             val addIconToHomeAdapter = prefs.addIconToHome.getAdapter()
             val isDeckLayoutAdapter = prefs2.deckLayout.getAdapter()
             ExpandAndShrink(visible = !isDeckLayoutAdapter.state.value) {
@@ -156,181 +149,6 @@ fun HomeScreenPreferences(
                     enabled = lockHomeScreenAdapter.state.value.not(),
                 )
             }
-            SwitchPreference(
-                prefs.infiniteScrolling.getAdapter(),
-                label = stringResource(id = R.string.infinite_scrolling_label),
-                description = stringResource(id = R.string.infinite_scrolling_description),
-            )
-            SwitchPreference(
-                prefs.pinchDesktopPreviews.getAdapter(),
-                label = stringResource(id = R.string.solina_pinch_previews),
-                description = stringResource(id = R.string.solina_pinch_previews_description),
-            )
-            SwitchPreference(
-                prefs.dropHaptics.getAdapter(),
-                label = stringResource(id = R.string.solina_drop_haptics),
-                description = stringResource(id = R.string.solina_drop_haptics_description),
-            )
-            SwitchPreference(
-                prefs.dropSpring.getAdapter(),
-                label = stringResource(id = R.string.solina_drop_spring),
-                description = stringResource(id = R.string.solina_drop_spring_description),
-            )
-            SwitchPreference(
-                prefs.homeMenuTiles.getAdapter(),
-                label = stringResource(id = R.string.solina_home_menu_tiles),
-                description = stringResource(id = R.string.solina_home_menu_tiles_description),
-            )
-            // Solina (Supernova borrow batch 9): Desktop Previews — an overlay with a
-            // thumbnail of every home page; tapping one jumps to that page.
-            ClickablePreference(
-                label = stringResource(id = R.string.solina_desktop_previews),
-                subtitle = stringResource(id = R.string.solina_desktop_previews_description),
-                onClick = {
-                    val launcher = Launcher.ACTIVITY_TRACKER.getCreatedContext() as? Launcher
-                    if (launcher != null) {
-                        SolinaDesktopPreviews.show(launcher)
-                    } else {
-                        Toast.makeText(
-                            context,
-                            R.string.solina_desktop_previews_unavailable,
-                            Toast.LENGTH_SHORT,
-                        ).show()
-                    }
-                },
-            )
-        }
-        PreferenceGroup(heading = stringResource(id = R.string.home_screen_actions)) {
-            ClickablePreference(
-                label = stringResource(id = R.string.remove_all_views_from_home_screen),
-                // Solina (Supernova borrow batch 9): removing every view changes the
-                // layout, so it is guarded while the desktop is locked.
-                confirmationText = if (lockHomeScreenAdapter.state.value) {
-                    null
-                } else {
-                    stringResource(id = R.string.remove_all_views_from_home_screen_desc)
-                },
-                onClick = {
-                    if (lockHomeScreenAdapter.state.value) {
-                        Toast.makeText(
-                            context,
-                            R.string.home_screen_locked,
-                            Toast.LENGTH_SHORT,
-                        ).show()
-                    } else {
-                        scope.launch {
-                            clearAllViewsFromHomeScreen(
-                                context,
-                                LauncherSettings.Favorites.CONTAINER_DESKTOP,
-                            )
-                        }
-                    }
-                },
-            )
-        }
-        val feedAvailable = OverlayCallbackImpl.minusOneAvailable(LocalContext.current)
-        val enableFeedAdapter = prefs2.enableFeed.getAdapter()
-        val solinaFeedAdapter = prefs.solinaFeedEnabled.getAdapter()
-        val solinaFeedEnabled = solinaFeedAdapter.state.value
-        PreferenceGroup(heading = stringResource(id = R.string.minus_one)) {
-            FeedSourcePreference(
-                systemFeedAdapter = enableFeedAdapter,
-                solinaFeedAdapter = solinaFeedAdapter,
-                systemFeedAvailable = feedAvailable,
-            )
-            ExpandAndShrink(visible = feedAvailable && enableFeedAdapter.state.value && !solinaFeedEnabled) {
-                FeedPreference()
-            }
-            ExpandAndShrink(visible = solinaFeedEnabled) {
-                var feedCards by remember(solinaFeedEnabled) {
-                    mutableStateOf(SolinaFeedStore.load(context))
-                }
-                val cardEnabled = { type: FeedCardType ->
-                    feedCards.find { it.type == type }?.enabled == true
-                }
-                val onCardToggle = { type: FeedCardType, enabled: Boolean ->
-                    SolinaFeedStore.setEnabled(context, type, enabled)
-                    feedCards = SolinaFeedStore.load(context)
-                }
-                SwitchPreference(
-                    checked = cardEnabled(FeedCardType.CALENDAR),
-                    onCheckedChange = { onCardToggle(FeedCardType.CALENDAR, it) },
-                    label = stringResource(id = R.string.solina_feed_card_calendar),
-                    description = stringResource(id = R.string.solina_feed_card_calendar_description),
-                )
-                SwitchPreference(
-                    checked = cardEnabled(FeedCardType.MEDIA),
-                    onCheckedChange = { onCardToggle(FeedCardType.MEDIA, it) },
-                    label = stringResource(id = R.string.solina_feed_card_media),
-                    description = stringResource(id = R.string.solina_feed_card_media_description),
-                )
-                SwitchPreference(
-                    checked = cardEnabled(FeedCardType.CONTACTS),
-                    onCheckedChange = { onCardToggle(FeedCardType.CONTACTS, it) },
-                    label = stringResource(id = R.string.solina_feed_card_contacts),
-                    description = stringResource(id = R.string.solina_feed_card_contacts_description),
-                )
-                SwitchPreference(
-                    checked = cardEnabled(FeedCardType.CUSTOM),
-                    onCheckedChange = { onCardToggle(FeedCardType.CUSTOM, it) },
-                    label = stringResource(id = R.string.solina_feed_card_custom),
-                    description = stringResource(id = R.string.solina_feed_card_custom_description),
-                )
-                SwitchPreference(
-                    checked = cardEnabled(FeedCardType.TODAY),
-                    onCheckedChange = { onCardToggle(FeedCardType.TODAY, it) },
-                    label = stringResource(id = R.string.solina_feed_card_today),
-                    description = stringResource(id = R.string.solina_feed_card_today_description),
-                )
-                SwitchPreference(
-                    checked = cardEnabled(FeedCardType.NOTES),
-                    onCheckedChange = { onCardToggle(FeedCardType.NOTES, it) },
-                    label = stringResource(id = R.string.solina_feed_card_notes),
-                    description = stringResource(id = R.string.solina_feed_card_notes_description),
-                )
-                SwitchPreference(
-                    checked = cardEnabled(FeedCardType.COUNTDOWN),
-                    onCheckedChange = { onCardToggle(FeedCardType.COUNTDOWN, it) },
-                    label = stringResource(id = R.string.solina_feed_card_countdown),
-                    description = stringResource(id = R.string.solina_feed_card_countdown_description),
-                )
-                SwitchPreference(
-                    checked = cardEnabled(FeedCardType.DEVICE),
-                    onCheckedChange = { onCardToggle(FeedCardType.DEVICE, it) },
-                    label = stringResource(id = R.string.solina_feed_card_device),
-                    description = stringResource(id = R.string.solina_feed_card_device_description),
-                )
-            }
-        }
-        PreferenceGroup(heading = stringResource(R.string.style)) {
-            HomeScreenTextColorPreference()
-        }
-        PreferenceGroup(heading = stringResource(id = R.string.wallpaper)) {
-            SwitchPreference(
-                prefs.wallpaperScrolling.getAdapter(),
-                label = stringResource(id = R.string.wallpaper_scrolling_label),
-            )
-            ExpandAndShrink(visible = Utilities.ATLEAST_R) {
-                SwitchPreference(
-                    prefs2.wallpaperDepthEffect.getAdapter(),
-                    label = stringResource(id = R.string.wallpaper_depth_effect_label),
-                    description = stringResource(id = R.string.wallpaper_depth_effect_description),
-                )
-            }
-            SwitchPreference(
-                adapter = prefs2.showTopShadow.getAdapter(),
-                label = stringResource(id = R.string.show_sys_ui_scrim),
-            )
-        }
-        val columns by prefs.workspaceColumns.getAdapter()
-        val rows by prefs.workspaceRows.getAdapter()
-        PreferenceGroup(heading = stringResource(id = R.string.layout)) {
-            NavigationActionPreference(
-                label = stringResource(id = R.string.home_screen_grid),
-                icon = Icons.Rounded.GridView,
-                destination = HomeScreenGrid,
-                subtitle = stringResource(id = R.string.x_by_y, columns, rows),
-            )
             // Home spacing is automatic and adaptive (HomeAdaptiveSpacing);
             // there are no manual horizontal/vertical padding sliders.
             SwitchPreference(
@@ -338,29 +156,6 @@ fun HomeScreenPreferences(
                 label = stringResource(id = R.string.home_screen_lock),
                 description = stringResource(id = R.string.home_screen_lock_description),
             )
-        }
-        PreferenceGroup(heading = stringResource(id = R.string.popup_menu)) {
-            LauncherPopupPreferenceItem()
-        }
-        val showStatusBarAdapter = prefs2.showStatusBar.getAdapter()
-        PreferenceGroup(heading = stringResource(id = R.string.status_bar_label)) {
-            SwitchPreference(
-                adapter = showStatusBarAdapter,
-                label = stringResource(id = R.string.show_status_bar),
-            )
-            ExpandAndShrink(visible = showStatusBarAdapter.state.value) {
-                SwitchPreference(
-                    adapter = prefs2.darkStatusBar.getAdapter(),
-                    label = stringResource(id = R.string.dark_status_bar_label),
-                )
-            }
-            ExpandAndShrink(visible = showStatusBarAdapter.state.value && LawnchairApp.isRecentsEnabled) {
-                SwitchPreference(
-                    adapter = prefs2.statusBarClock.getAdapter(),
-                    label = stringResource(id = R.string.status_bar_clock_label),
-                    description = stringResource(id = R.string.status_bar_clock_description),
-                )
-            }
         }
         val homeScreenLabelsAdapter = prefs2.showIconLabelsOnHomeScreen.getAdapter()
         PreferenceGroup(heading = stringResource(id = R.string.icons)) {
@@ -406,6 +201,196 @@ fun HomeScreenPreferences(
                 )
             }
         }
+        PreferenceGroup {
+            NavigationActionPreference(
+                label = stringResource(id = R.string.smartspace_widget),
+                icon = Icons.Rounded.Today,
+                destination = Smartspace,
+            )
+            // With the deck layout the App drawer category is hidden, so keep suggestions reachable.
+            if (prefs2.deckLayout.getAdapter().state.value) {
+                NavigationActionPreference(
+                    label = stringResource(id = R.string.suggestion_pref_screen_title),
+                    icon = Icons.Rounded.AutoAwesome,
+                    destination = Predictions,
+                )
+            }
+        }
+
+        PreferenceGroup(heading = stringResource(id = R.string.solina_home_wallpaper_heading)) {
+            HomeScreenTextColorPreference()
+            SwitchPreference(
+                prefs.wallpaperScrolling.getAdapter(),
+                label = stringResource(id = R.string.wallpaper_scrolling_label),
+            )
+            ExpandAndShrink(visible = Utilities.ATLEAST_R) {
+                SwitchPreference(
+                    prefs2.wallpaperDepthEffect.getAdapter(),
+                    label = stringResource(id = R.string.wallpaper_depth_effect_label),
+                    description = stringResource(id = R.string.wallpaper_depth_effect_description),
+                )
+            }
+            SwitchPreference(
+                adapter = prefs2.showTopShadow.getAdapter(),
+                label = stringResource(id = R.string.show_sys_ui_scrim),
+            )
+        }
+        val showStatusBarAdapter = prefs2.showStatusBar.getAdapter()
+        PreferenceGroup(heading = stringResource(id = R.string.status_bar_label)) {
+            SwitchPreference(
+                adapter = showStatusBarAdapter,
+                label = stringResource(id = R.string.show_status_bar),
+            )
+            ExpandAndShrink(visible = showStatusBarAdapter.state.value) {
+                SwitchPreference(
+                    adapter = prefs2.darkStatusBar.getAdapter(),
+                    label = stringResource(id = R.string.dark_status_bar_label),
+                )
+            }
+            ExpandAndShrink(visible = showStatusBarAdapter.state.value && LawnchairApp.isRecentsEnabled) {
+                SwitchPreference(
+                    adapter = prefs2.statusBarClock.getAdapter(),
+                    label = stringResource(id = R.string.status_bar_clock_label),
+                    description = stringResource(id = R.string.status_bar_clock_description),
+                )
+            }
+        }
+        val feedAvailable = OverlayCallbackImpl.minusOneAvailable(LocalContext.current)
+        val enableFeedAdapter = prefs2.enableFeed.getAdapter()
+        val solinaFeedAdapter = prefs.solinaFeedEnabled.getAdapter()
+        val solinaFeedEnabled = solinaFeedAdapter.state.value
+        PreferenceGroup(heading = stringResource(id = R.string.minus_one)) {
+            FeedSourcePreference(
+                systemFeedAdapter = enableFeedAdapter,
+                solinaFeedAdapter = solinaFeedAdapter,
+                systemFeedAvailable = feedAvailable,
+            )
+            ExpandAndShrink(visible = feedAvailable && enableFeedAdapter.state.value && !solinaFeedEnabled) {
+                FeedPreference()
+            }
+            ExpandAndShrink(visible = solinaFeedEnabled) {
+                AdvancedSection(
+                    title = stringResource(id = R.string.solina_feed_cards_heading),
+                    searchLabels = listOf(
+                        stringResource(id = R.string.solina_feed_card_calendar),
+                        stringResource(id = R.string.solina_feed_card_media),
+                        stringResource(id = R.string.solina_feed_card_contacts),
+                        stringResource(id = R.string.solina_feed_card_custom),
+                        stringResource(id = R.string.solina_feed_card_today),
+                        stringResource(id = R.string.solina_feed_card_notes),
+                        stringResource(id = R.string.solina_feed_card_countdown),
+                        stringResource(id = R.string.solina_feed_card_device),
+                    ),
+                ) {
+                    DividerColumn {
+                        var feedCards by remember(solinaFeedEnabled) {
+                            mutableStateOf(SolinaFeedStore.load(context))
+                        }
+                        val cardEnabled = { type: FeedCardType ->
+                            feedCards.find { it.type == type }?.enabled == true
+                        }
+                        val onCardToggle = { type: FeedCardType, enabled: Boolean ->
+                            SolinaFeedStore.setEnabled(context, type, enabled)
+                            feedCards = SolinaFeedStore.load(context)
+                        }
+                        SwitchPreference(
+                            checked = cardEnabled(FeedCardType.CALENDAR),
+                            onCheckedChange = { onCardToggle(FeedCardType.CALENDAR, it) },
+                            label = stringResource(id = R.string.solina_feed_card_calendar),
+                            description = stringResource(id = R.string.solina_feed_card_calendar_description),
+                        )
+                        SwitchPreference(
+                            checked = cardEnabled(FeedCardType.MEDIA),
+                            onCheckedChange = { onCardToggle(FeedCardType.MEDIA, it) },
+                            label = stringResource(id = R.string.solina_feed_card_media),
+                            description = stringResource(id = R.string.solina_feed_card_media_description),
+                        )
+                        SwitchPreference(
+                            checked = cardEnabled(FeedCardType.CONTACTS),
+                            onCheckedChange = { onCardToggle(FeedCardType.CONTACTS, it) },
+                            label = stringResource(id = R.string.solina_feed_card_contacts),
+                            description = stringResource(id = R.string.solina_feed_card_contacts_description),
+                        )
+                        SwitchPreference(
+                            checked = cardEnabled(FeedCardType.CUSTOM),
+                            onCheckedChange = { onCardToggle(FeedCardType.CUSTOM, it) },
+                            label = stringResource(id = R.string.solina_feed_card_custom),
+                            description = stringResource(id = R.string.solina_feed_card_custom_description),
+                        )
+                        SwitchPreference(
+                            checked = cardEnabled(FeedCardType.TODAY),
+                            onCheckedChange = { onCardToggle(FeedCardType.TODAY, it) },
+                            label = stringResource(id = R.string.solina_feed_card_today),
+                            description = stringResource(id = R.string.solina_feed_card_today_description),
+                        )
+                        SwitchPreference(
+                            checked = cardEnabled(FeedCardType.NOTES),
+                            onCheckedChange = { onCardToggle(FeedCardType.NOTES, it) },
+                            label = stringResource(id = R.string.solina_feed_card_notes),
+                            description = stringResource(id = R.string.solina_feed_card_notes_description),
+                        )
+                        SwitchPreference(
+                            checked = cardEnabled(FeedCardType.COUNTDOWN),
+                            onCheckedChange = { onCardToggle(FeedCardType.COUNTDOWN, it) },
+                            label = stringResource(id = R.string.solina_feed_card_countdown),
+                            description = stringResource(id = R.string.solina_feed_card_countdown_description),
+                        )
+                        SwitchPreference(
+                            checked = cardEnabled(FeedCardType.DEVICE),
+                            onCheckedChange = { onCardToggle(FeedCardType.DEVICE, it) },
+                            label = stringResource(id = R.string.solina_feed_card_device),
+                            description = stringResource(id = R.string.solina_feed_card_device_description),
+                        )
+                    }
+                }
+            }
+        }
+        PreferenceGroup(heading = stringResource(id = R.string.solina_home_gestures_heading)) {
+            SwitchPreference(
+                prefs.infiniteScrolling.getAdapter(),
+                label = stringResource(id = R.string.infinite_scrolling_label),
+                description = stringResource(id = R.string.infinite_scrolling_description),
+            )
+            SwitchPreference(
+                prefs.pinchDesktopPreviews.getAdapter(),
+                label = stringResource(id = R.string.solina_pinch_previews),
+                description = stringResource(id = R.string.solina_pinch_previews_description),
+            )
+            // Solina (Supernova borrow batch 9): Desktop Previews — an overlay with a
+            // thumbnail of every home page; tapping one jumps to that page.
+            ClickablePreference(
+                label = stringResource(id = R.string.solina_desktop_previews),
+                subtitle = stringResource(id = R.string.solina_desktop_previews_description),
+                onClick = {
+                    val launcher = Launcher.ACTIVITY_TRACKER.getCreatedContext() as? Launcher
+                    if (launcher != null) {
+                        SolinaDesktopPreviews.show(launcher)
+                    } else {
+                        Toast.makeText(
+                            context,
+                            R.string.solina_desktop_previews_unavailable,
+                            Toast.LENGTH_SHORT,
+                        ).show()
+                    }
+                },
+            )
+            SwitchPreference(
+                prefs.homeMenuTiles.getAdapter(),
+                label = stringResource(id = R.string.solina_home_menu_tiles),
+                description = stringResource(id = R.string.solina_home_menu_tiles_description),
+            )
+            LauncherPopupPreferenceItem()
+            SwitchPreference(
+                prefs.dropHaptics.getAdapter(),
+                label = stringResource(id = R.string.solina_drop_haptics),
+                description = stringResource(id = R.string.solina_drop_haptics_description),
+            )
+            SwitchPreference(
+                prefs.dropSpring.getAdapter(),
+                label = stringResource(id = R.string.solina_drop_spring),
+                description = stringResource(id = R.string.solina_drop_spring_description),
+            )
+        }
         HomeSelectionPreferences()
 
         AdvancedSection(
@@ -445,6 +430,34 @@ fun HomeScreenPreferences(
                     showAsPercentage = true,
                 )
             }
+        }
+        PreferenceGroup(heading = stringResource(id = R.string.home_screen_actions)) {
+            ClickablePreference(
+                label = stringResource(id = R.string.remove_all_views_from_home_screen),
+                // Solina (Supernova borrow batch 9): removing every view changes the
+                // layout, so it is guarded while the desktop is locked.
+                confirmationText = if (lockHomeScreenAdapter.state.value) {
+                    null
+                } else {
+                    stringResource(id = R.string.remove_all_views_from_home_screen_desc)
+                },
+                onClick = {
+                    if (lockHomeScreenAdapter.state.value) {
+                        Toast.makeText(
+                            context,
+                            R.string.home_screen_locked,
+                            Toast.LENGTH_SHORT,
+                        ).show()
+                    } else {
+                        scope.launch {
+                            clearAllViewsFromHomeScreen(
+                                context,
+                                LauncherSettings.Favorites.CONTAINER_DESKTOP,
+                            )
+                        }
+                    }
+                },
+            )
         }
         ResetSectionPreference {
             prefs.wallpaperScrolling.reset()

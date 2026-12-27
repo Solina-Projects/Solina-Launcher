@@ -92,18 +92,6 @@ fun DockPreferences(modifier: Modifier = Modifier) {
 
         MainSwitchPreference(adapter = prefs2.isHotseatEnabled.getAdapter(), label = stringResource(id = R.string.show_hotseat_title)) {
             DockPreferencesPreview()
-            PreferenceGroup(heading = stringResource(id = R.string.style)) {
-                SwitchPreference(
-                    adapter = hotseatBgAdapter,
-                    label = stringResource(id = R.string.hotseat_background),
-                )
-                ExpandAndShrink(
-                    visible = hotseatBgAdapter.state.value,
-                ) {
-                    HotseatBackgroundSettings(prefs, prefs2)
-                }
-            }
-            SearchBarPreference(SearchRoute.DOCK_SEARCH)
             GridSettings(prefs, prefs2)
             PreferenceGroup(heading = stringResource(id = R.string.icons)) {
                 SliderPreference(
@@ -136,6 +124,18 @@ fun DockPreferences(modifier: Modifier = Modifier) {
                         )
                         ColorPreference(preference = prefs2.dockIconLabelColor)
                     }
+                }
+            }
+            SearchBarPreference(SearchRoute.DOCK_SEARCH)
+            PreferenceGroup(heading = stringResource(id = R.string.solina_dock_background_heading)) {
+                SwitchPreference(
+                    adapter = hotseatBgAdapter,
+                    label = stringResource(id = R.string.hotseat_background),
+                )
+                ExpandAndShrink(
+                    visible = hotseatBgAdapter.state.value,
+                ) {
+                    HotseatBackgroundSettings(prefs, prefs2)
                 }
             }
         }
@@ -285,6 +285,8 @@ fun HotseatBackgroundSettings(prefs: PreferenceManager, prefs2: PreferenceManage
                     prefs.hotseatBGHorizontalInsetRight.set(prefs.hotseatBGHorizontalInsetRight.defaultValue)
                     prefs.hotseatBGVerticalInsetBottom.set(prefs.hotseatBGVerticalInsetBottom.defaultValue)
                     prefs.hotseatBGAlpha.set(prefs.hotseatBGAlpha.defaultValue)
+                    prefs2.hotseatBackgroundColor.set(prefs2.hotseatBackgroundColor.defaultValue)
+                    prefs2.hotseatBackgroundCornerRadius.set(prefs2.hotseatBackgroundCornerRadius.defaultValue)
                 },
             )
         }
@@ -317,48 +319,51 @@ private fun DockStylePresetBar(
             color = MaterialTheme.colorScheme.onSurface,
         )
         Spacer(modifier = Modifier.height(8.dp))
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            presets.forEach { (id, title) ->
-                val isSelected = selectedPreset == id
-                Surface(
-                    shape = RoundedCornerShape(14.dp),
-                    color = if (isSelected) {
-                        MaterialTheme.colorScheme.primaryContainer
-                    } else {
-                        MaterialTheme.colorScheme.surfaceContainerLow
-                    },
-                    border = BorderStroke(
-                        width = if (isSelected) 1.5.dp else 1.dp,
+        presets.chunked(3).forEach { rowPresets ->
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                rowPresets.forEach { (id, title) ->
+                    val isSelected = selectedPreset == id
+                    Surface(
+                        shape = RoundedCornerShape(14.dp),
                         color = if (isSelected) {
-                            MaterialTheme.colorScheme.primary
+                            MaterialTheme.colorScheme.primaryContainer
                         } else {
-                            MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+                            MaterialTheme.colorScheme.surfaceContainerLow
                         },
-                    ),
-                    modifier = Modifier
-                        .weight(1f)
-                        .clip(RoundedCornerShape(14.dp))
-                        .clickable { onSelectPreset(id) },
-                ) {
-                    Text(
-                        text = title,
-                        style = MaterialTheme.typography.labelSmall,
-                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                        color = if (isSelected) {
-                            MaterialTheme.colorScheme.onPrimaryContainer
-                        } else {
-                            MaterialTheme.colorScheme.onSurfaceVariant
-                        },
-                        textAlign = TextAlign.Center,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 10.dp),
-                    )
+                        border = BorderStroke(
+                            width = if (isSelected) 1.5.dp else 1.dp,
+                            color = if (isSelected) {
+                                MaterialTheme.colorScheme.primary
+                            } else {
+                                MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+                            },
+                        ),
+                        modifier = Modifier
+                            .weight(1f)
+                            .clip(RoundedCornerShape(14.dp))
+                            .clickable { onSelectPreset(id) },
+                    ) {
+                        Text(
+                            text = title,
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                            color = if (isSelected) {
+                                MaterialTheme.colorScheme.onPrimaryContainer
+                            } else {
+                                MaterialTheme.colorScheme.onSurfaceVariant
+                            },
+                            textAlign = TextAlign.Center,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 10.dp),
+                        )
+                    }
                 }
             }
+            Spacer(modifier = Modifier.height(8.dp))
         }
     }
 }
@@ -413,6 +418,8 @@ fun GridSettings(prefs: PreferenceManager, prefs2: PreferenceManager2) {
             valueRange = 1..5,
         )
         DockPagesNote()
+    }
+    PreferenceGroup(heading = stringResource(id = R.string.solina_dock_spacing_heading)) {
         SliderPreference(
             adapter = prefs2.hotseatBottomFactor.getAdapter(),
             label = stringResource(id = R.string.hotseat_bottom_space_label),

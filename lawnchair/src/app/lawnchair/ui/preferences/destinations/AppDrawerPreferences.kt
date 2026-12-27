@@ -61,7 +61,7 @@ import app.lawnchair.ui.preferences.components.controls.SliderPreference
 import app.lawnchair.ui.preferences.components.controls.SwitchPreference
 import app.lawnchair.ui.preferences.components.controls.SwitchPreferenceWithPreview
 import app.lawnchair.ui.preferences.components.controls.WarningPreference
-import app.lawnchair.ui.preferences.components.layout.AdvancedSection
+import app.lawnchair.ui.preferences.components.layout.DividerColumn
 import app.lawnchair.ui.preferences.components.layout.ExpandAndShrink
 import app.lawnchair.ui.preferences.components.layout.PreferenceGroup
 import app.lawnchair.ui.preferences.components.layout.PreferenceLayout
@@ -149,49 +149,6 @@ fun AppDrawerPreferences(
             )
         }
 
-        // 1. Drawer look & background: presets, colors, opacity, background toggles.
-        val lookPreset = prefs.drawerLookPreset.getAdapter().state.value
-        PreferenceGroup(heading = stringResource(id = R.string.drawer_look_background_heading)) {
-            listOf(
-                Triple(DrawerLook.PRESET_GLASS, R.string.drawer_look_glass, R.string.drawer_look_glass_summary),
-                Triple(DrawerLook.PRESET_MINIMAL, R.string.drawer_look_minimal, R.string.drawer_look_minimal_summary),
-                Triple(DrawerLook.PRESET_COLORFUL, R.string.drawer_look_colorful, R.string.drawer_look_colorful_summary),
-            ).forEach { (id, title, summary) ->
-                val selected = lookPreset == id
-                ClickablePreference(
-                    label = stringResource(id = title),
-                    subtitle = stringResource(id = summary) + if (selected) " \u2713" else "",
-                    confirmationText = stringResource(id = R.string.drawer_look_confirm),
-                    colors = ListItemDefaults.segmentedColors(
-                        containerColor = if (selected) {
-                            MaterialTheme.colorScheme.primaryContainer
-                        } else {
-                            MaterialTheme.colorScheme.surfaceContainer
-                        },
-                        disabledContainerColor = MaterialTheme.colorScheme.surfaceContainer,
-                    ),
-                    onClick = { DrawerLook.applyPreset(prefs, id) },
-                )
-            }
-            ColorPreference(preference = prefs2.appDrawerBackgroundColor)
-            SliderPreference(
-                label = stringResource(id = R.string.background_opacity),
-                adapter = prefs.drawerOpacity.getAdapter(),
-                step = 0.05f,
-                valueRange = 0f..1f,
-                showAsPercentage = true,
-            )
-            ColorPreference(preference = prefs2.workProfileTabBackgroundColor)
-            SwitchPreference(
-                label = stringResource(id = R.string.work_profile_tab_container_background_label),
-                adapter = prefs2.workProfileTabContainerBackground.getAdapter(),
-            )
-            SwitchPreference(
-                label = stringResource(id = R.string.pref_all_apps_search_bar_background),
-                adapter = prefs2.appDrawerSearchBarBackground.getAdapter(),
-            )
-        }
-
         // 2. Layout & grid: Default/Caddy, folders/caddy mode, list, columns, rows, icons.
         val drawerLayoutModeAdapter = prefs.drawerLayoutMode.getAdapter()
         val drawerListAdapter = rememberTransformAdapter(
@@ -267,119 +224,109 @@ fun AppDrawerPreferences(
             )
         }
         val showDrawerLabels = prefs2.showIconLabelsInDrawer.getAdapter()
-        AdvancedSection(
-            title = stringResource(id = R.string.icons),
-            searchLabels = listOf(
-                stringResource(id = R.string.icons),
-                stringResource(id = R.string.icon_sizes),
-                stringResource(id = R.string.show_labels),
-                stringResource(id = R.string.label_size),
-                stringResource(id = R.string.drawer_label_vertical_offset),
-                stringResource(id = R.string.twoline_label),
-            ),
-        ) {
-            PreferenceGroup(heading = stringResource(id = R.string.icons)) {
-                SliderPreference(
-                    label = stringResource(id = R.string.icon_sizes),
-                    adapter = prefs2.drawerIconSizeFactor.getAdapter(),
-                    step = 0.1f,
-                    valueRange = 0.5F..1.5F,
-                    showAsPercentage = true,
-                )
-                SwitchPreference(
-                    adapter = showDrawerLabels,
-                    label = stringResource(id = R.string.show_labels),
-                )
-                ExpandAndShrink(
-                    visible = showDrawerLabels.state.value,
-                ) {
-                    Column {
-                        SliderPreference(
-                            label = stringResource(id = R.string.label_size),
-                            adapter = prefs2.drawerIconLabelSizeFactor.getAdapter(),
-                            step = 0.1F,
-                            valueRange = 0.5F..1.5F,
-                            showAsPercentage = true,
-                        )
-                        SliderPreference(
-                            label = stringResource(id = R.string.drawer_label_vertical_offset),
-                            adapter = prefs2.drawerIconLabelVerticalOffset.getAdapter(),
-                            step = 1f,
-                            valueRange = -16f..16f,
-                            showUnit = "dp",
-                        )
-                        ColorPreference(preference = prefs2.drawerIconLabelColor)
-                    }
+        PreferenceGroup(heading = stringResource(id = R.string.icons)) {
+            SliderPreference(
+                label = stringResource(id = R.string.icon_sizes),
+                adapter = prefs2.drawerIconSizeFactor.getAdapter(),
+                step = 0.1f,
+                valueRange = 0.5F..1.5F,
+                showAsPercentage = true,
+            )
+            SwitchPreference(
+                adapter = showDrawerLabels,
+                label = stringResource(id = R.string.show_labels),
+            )
+            ExpandAndShrink(
+                visible = showDrawerLabels.state.value,
+            ) {
+                Column {
+                    SliderPreference(
+                        label = stringResource(id = R.string.label_size),
+                        adapter = prefs2.drawerIconLabelSizeFactor.getAdapter(),
+                        step = 0.1F,
+                        valueRange = 0.5F..1.5F,
+                        showAsPercentage = true,
+                    )
+                    SliderPreference(
+                        label = stringResource(id = R.string.drawer_label_vertical_offset),
+                        adapter = prefs2.drawerIconLabelVerticalOffset.getAdapter(),
+                        step = 1f,
+                        valueRange = -16f..16f,
+                        showUnit = "dp",
+                    )
+                    ColorPreference(preference = prefs2.drawerIconLabelColor)
                 }
-                ExpandAndShrink(
-                    visible = showDrawerLabels.state.value,
-                ) {
+            }
+            ExpandAndShrink(
+                visible = showDrawerLabels.state.value,
+            ) {
+                SwitchPreference(
+                    adapter = prefs2.twoLineAllApps.getAdapter(),
+                    label = stringResource(R.string.twoline_label),
+                )
+            }
+        }
+        // One choice instead of three switches that all wrote drawerBarMode.
+        val drawerBarModeAdapter = prefs.drawerBarMode.getAdapter()
+        val drawerBarChoiceAdapter = rememberTransformAdapter(
+            adapter = drawerBarModeAdapter,
+            transformGet = { it },
+            transformSet = { mode ->
+                if (mode != "none") prefs.drawerBarLastMode.set(mode)
+                mode
+            },
+        )
+        val barMode = drawerBarModeAdapter.state.value
+        PreferenceGroup(heading = stringResource(id = R.string.solina_drawer_bar_heading)) {
+            ListPreference(
+                adapter = drawerBarChoiceAdapter,
+                entries = listOf(
+                    ListPreferenceEntry("none") { stringResource(R.string.solina_drawer_bar_none) },
+                    ListPreferenceEntry("tabs") { stringResource(R.string.drawer_tabs_label) },
+                    ListPreferenceEntry("category") { stringResource(R.string.drawer_show_category_bar_label) },
+                ),
+                label = stringResource(id = R.string.solina_drawer_bar_type_label),
+            )
+            ExpandAndShrink(visible = barMode == "tabs") {
+                DividerColumn {
+                    NavigationActionPreference(
+                        label = stringResource(id = R.string.drawer_tab_manage_groups),
+                        icon = Icons.Rounded.Workspaces,
+                        destination = AppDrawerFolder,
+                    )
                     SwitchPreference(
-                        adapter = prefs2.twoLineAllApps.getAdapter(),
-                        label = stringResource(R.string.twoline_label),
+                        adapter = prefs.drawerNewTab.getAdapter(),
+                        label = stringResource(id = R.string.drawer_new_tab_label),
+                        description = stringResource(id = R.string.drawer_new_tab_summary),
+                    )
+                    SwitchPreference(
+                        adapter = prefs.drawerUnusedTab.getAdapter(),
+                        label = stringResource(id = R.string.drawer_unused_tab_label),
+                        description = stringResource(id = R.string.drawer_unused_tab_summary),
+                    )
+                    SwitchPreference(
+                        adapter = prefs.drawerRememberTab.getAdapter(),
+                        label = stringResource(id = R.string.drawer_remember_tab_label),
+                        description = stringResource(id = R.string.drawer_remember_tab_summary),
                     )
                 }
             }
-        }
-
-        // 3. Tabs & groups. The tabs toggle and the category-bar toggle both
-        // drive drawerBarMode; grouping them together is intentional and
-        // their behavior is unchanged.
-        val drawerTabsAdapter = rememberTransformAdapter(
-            adapter = prefs.drawerBarMode.getAdapter(),
-            transformGet = { it == "tabs" },
-            transformSet = { enabled ->
-                if (enabled) {
-                    prefs.drawerBarLastMode.set("tabs")
-                    "tabs"
-                } else {
-                    "none"
-                }
-            },
-        )
-        // Master on/off for the whole tabs/categories bar (the chips row
-        // at the top of the drawer). Off = one all-apps list; on restores
-        // the last used bar type. The switches below choose the type.
-        val drawerBarMasterAdapter = rememberTransformAdapter(
-            adapter = prefs.drawerBarMode.getAdapter(),
-            transformGet = { it != "none" },
-            transformSet = { show ->
-                if (show) prefs.drawerBarLastModeOrDefault() else "none"
-            },
-        )
-        PreferenceGroup(heading = stringResource(id = R.string.drawer_tabs_groups_heading)) {
-            SwitchPreference(
-                adapter = drawerBarMasterAdapter,
-                label = stringResource(id = R.string.drawer_bar_master_label),
-                description = stringResource(id = R.string.drawer_bar_master_summary),
-            )
-            SwitchPreference(
-                adapter = drawerTabsAdapter,
-                label = stringResource(id = R.string.drawer_tabs_label),
-                description = stringResource(id = R.string.drawer_tabs_summary),
-            )
-            ExpandAndShrink(visible = drawerTabsAdapter.state.value) {
-                NavigationActionPreference(
-                    label = stringResource(id = R.string.drawer_tab_manage_groups),
-                    icon = Icons.Rounded.Workspaces,
-                    destination = AppDrawerFolder,
+            ExpandAndShrink(visible = barMode == "category") {
+                ListPreference(
+                    adapter = prefs.drawerCategoryBarStyle.getAdapter(),
+                    entries = categoryBarStyleEntries,
+                    label = stringResource(id = R.string.drawer_category_bar_style_label),
                 )
             }
-            SwitchPreference(
-                adapter = prefs.drawerNewTab.getAdapter(),
-                label = stringResource(id = R.string.drawer_new_tab_label),
-                description = stringResource(id = R.string.drawer_new_tab_summary),
-            )
-            SwitchPreference(
-                adapter = prefs.drawerUnusedTab.getAdapter(),
-                label = stringResource(id = R.string.drawer_unused_tab_label),
-                description = stringResource(id = R.string.drawer_unused_tab_summary),
-            )
-            SwitchPreference(
-                adapter = prefs.drawerRememberTab.getAdapter(),
-                label = stringResource(id = R.string.drawer_remember_tab_label),
-                description = stringResource(id = R.string.drawer_remember_tab_summary),
-            )
+            ExpandAndShrink(visible = barMode != "none" || !drawerListAdapter.state.value) {
+                SwitchPreference(
+                    adapter = prefs.drawerCaddyShowCounts.getAdapter(),
+                    label = stringResource(id = R.string.drawer_caddy_show_counts_label),
+                    description = stringResource(id = R.string.drawer_caddy_show_counts_summary),
+                )
+            }
+        }
+        PreferenceGroup(heading = stringResource(id = R.string.solina_drawer_apps_heading)) {
             ListPreference(
                 adapter = prefs.drawerSortMode.getAdapter(),
                 entries = listOf(
@@ -398,77 +345,6 @@ fun AppDrawerPreferences(
                 subtitle = resources.getQuantityString(R.plurals.apps_count, hiddenApps.size, hiddenApps.size),
             )
         }
-        val drawerBarModeAdapter = prefs.drawerBarMode.getAdapter()
-        val showCategoryBarAdapter = rememberTransformAdapter(
-            adapter = drawerBarModeAdapter,
-            transformGet = { it == "category" },
-            transformSet = { show ->
-                if (show) {
-                    prefs.drawerBarLastMode.set("category")
-                    "category"
-                } else {
-                    "none"
-                }
-            },
-        )
-        val cardStyleAdapter = prefs.drawerCaddyCardStyle.getAdapter()
-        AdvancedSection(
-            title = stringResource(id = R.string.drawer_caddy_and_cards_heading),
-            searchLabels = listOf(
-                stringResource(id = R.string.drawer_caddy_and_cards_heading),
-                stringResource(id = R.string.drawer_show_category_bar_label),
-                stringResource(id = R.string.drawer_show_category_bar_summary),
-                stringResource(id = R.string.drawer_category_bar_style_label),
-                stringResource(id = R.string.drawer_caddy_show_counts_label),
-                stringResource(id = R.string.drawer_caddy_show_counts_summary),
-                stringResource(id = R.string.drawer_caddy_card_style_label),
-                stringResource(id = R.string.drawer_caddy_card_radius_label),
-                stringResource(id = R.string.drawer_apply_card_to_apps_label),
-                stringResource(id = R.string.drawer_apply_card_to_apps_summary),
-            ),
-        ) {
-            PreferenceGroup(heading = stringResource(id = R.string.drawer_caddy_and_cards_heading)) {
-                SwitchPreference(
-                    adapter = showCategoryBarAdapter,
-                    label = stringResource(id = R.string.drawer_show_category_bar_label),
-                    description = stringResource(id = R.string.drawer_show_category_bar_summary),
-                )
-                ExpandAndShrink(visible = showCategoryBarAdapter.state.value) {
-                    ListPreference(
-                        adapter = prefs.drawerCategoryBarStyle.getAdapter(),
-                        entries = categoryBarStyleEntries,
-                        label = stringResource(id = R.string.drawer_category_bar_style_label),
-                    )
-                }
-                SwitchPreference(
-                    adapter = prefs.drawerCaddyShowCounts.getAdapter(),
-                    label = stringResource(id = R.string.drawer_caddy_show_counts_label),
-                    description = stringResource(id = R.string.drawer_caddy_show_counts_summary),
-                )
-                ListPreference(
-                    adapter = cardStyleAdapter,
-                    entries = cardStyleEntries,
-                    label = stringResource(id = R.string.drawer_caddy_card_style_label),
-                )
-                ExpandAndShrink(visible = cardStyleAdapter.state.value != "none") {
-                    Column {
-                        SliderPreference(
-                            label = stringResource(id = R.string.drawer_caddy_card_radius_label),
-                            adapter = prefs.drawerCaddyCardRadius.getAdapter(),
-                            step = 2,
-                            valueRange = 8..32,
-                            showUnit = "dp",
-                        )
-                        SwitchPreference(
-                            adapter = prefs.drawerApplyCardToApps.getAdapter(),
-                            label = stringResource(id = R.string.drawer_apply_card_to_apps_label),
-                            description = stringResource(id = R.string.drawer_apply_card_to_apps_summary),
-                        )
-                    }
-                }
-            }
-        }
-
         // 4. Search & suggestions.
         PreferenceGroup(heading = stringResource(id = R.string.drawer_search_suggestions_heading)) {
             SearchBarPreference(SearchRoute.DRAWER_SEARCH, showLabel = false)
@@ -482,6 +358,71 @@ fun AppDrawerPreferences(
                 icon = Icons.Rounded.AutoAwesome,
                 destination = Predictions,
             )
+        }
+
+        // 1. Drawer look & background: presets, colors, opacity, background toggles.
+        val lookPreset = prefs.drawerLookPreset.getAdapter().state.value
+        PreferenceGroup(heading = stringResource(id = R.string.drawer_look_background_heading)) {
+            listOf(
+                Triple(DrawerLook.PRESET_GLASS, R.string.drawer_look_glass, R.string.drawer_look_glass_summary),
+                Triple(DrawerLook.PRESET_MINIMAL, R.string.drawer_look_minimal, R.string.drawer_look_minimal_summary),
+                Triple(DrawerLook.PRESET_COLORFUL, R.string.drawer_look_colorful, R.string.drawer_look_colorful_summary),
+            ).forEach { (id, title, summary) ->
+                val selected = lookPreset == id
+                ClickablePreference(
+                    label = stringResource(id = title),
+                    subtitle = stringResource(id = summary) + if (selected) " \u2713" else "",
+                    confirmationText = stringResource(id = R.string.drawer_look_confirm),
+                    colors = ListItemDefaults.segmentedColors(
+                        containerColor = if (selected) {
+                            MaterialTheme.colorScheme.primaryContainer
+                        } else {
+                            MaterialTheme.colorScheme.surfaceContainer
+                        },
+                        disabledContainerColor = MaterialTheme.colorScheme.surfaceContainer,
+                    ),
+                    onClick = { DrawerLook.applyPreset(prefs, id) },
+                )
+            }
+            ColorPreference(preference = prefs2.appDrawerBackgroundColor)
+            SliderPreference(
+                label = stringResource(id = R.string.background_opacity),
+                adapter = prefs.drawerOpacity.getAdapter(),
+                step = 0.05f,
+                valueRange = 0f..1f,
+                showAsPercentage = true,
+            )
+            ColorPreference(preference = prefs2.workProfileTabBackgroundColor)
+            SwitchPreference(
+                label = stringResource(id = R.string.work_profile_tab_container_background_label),
+                adapter = prefs2.workProfileTabContainerBackground.getAdapter(),
+            )
+            SwitchPreference(
+                label = stringResource(id = R.string.pref_all_apps_search_bar_background),
+                adapter = prefs2.appDrawerSearchBarBackground.getAdapter(),
+            )
+            val cardStyleAdapter = prefs.drawerCaddyCardStyle.getAdapter()
+            ListPreference(
+                adapter = cardStyleAdapter,
+                entries = cardStyleEntries,
+                label = stringResource(id = R.string.drawer_caddy_card_style_label),
+            )
+            ExpandAndShrink(visible = cardStyleAdapter.state.value != "none") {
+                DividerColumn {
+                    SliderPreference(
+                        label = stringResource(id = R.string.drawer_caddy_card_radius_label),
+                        adapter = prefs.drawerCaddyCardRadius.getAdapter(),
+                        step = 2,
+                        valueRange = 8..32,
+                        showUnit = "dp",
+                    )
+                    SwitchPreference(
+                        adapter = prefs.drawerApplyCardToApps.getAdapter(),
+                        label = stringResource(id = R.string.drawer_apply_card_to_apps_label),
+                        description = stringResource(id = R.string.drawer_apply_card_to_apps_summary),
+                    )
+                }
+            }
         }
 
         // 5. Behavior.
