@@ -544,7 +544,7 @@ class AllAppsSearchInput(context: Context, attrs: AttributeSet?) :
                 // Sheet mode already pads the container with status-bar insets; only clear the
                 // drag handle. Re-applying insets.top here created the large empty band under it.
                 launcher.deviceProfile.shouldShowAllAppsOnSheet() ->
-                    resources.getDimensionPixelSize(R.dimen.bottom_sheet_handle_area_height)
+                    resources.getDimensionPixelSize(R.dimen.all_apps_sheet_handle_area_height)
 
                 else -> max(-allAppsSearchVerticalOffset, insets.top - qsbMarginTopAdjusting)
             }

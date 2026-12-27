@@ -211,19 +211,21 @@ object DrawerAdaptiveSpacing {
         val cellHeight = max(baseCellHeightPx, contentHeight + rowGap)
         val effectiveRowGap = max(0, cellHeight - contentHeight)
 
-        // Top breathing gap: half the larger of the horizontal/row gaps
-        // above the search/tab header, a full row gap when there is no
-        // header at all, slightly more when both search and tabs show.
-        // Capped so short landscape screens keep their rows.
+        // Top breathing gap above the search/tab header. Kept small: the
+        // safe-area inset (and, on a sheet, the drag-handle area) already
+        // separates the header from the status bar, so this is only the
+        // extra air on top of that. Capped tight so the drawer never
+        // opens with a big empty band, and short landscape screens keep
+        // their rows.
         var topGap = when {
             searchVisible && tabBarVisible ->
-                (max(horizontal.gapPx, rowGap) * 0.625f).roundToInt()
-
-            searchVisible || tabBarVisible ->
                 (max(horizontal.gapPx, rowGap) * 0.5f).roundToInt()
 
-            else -> rowGap
-        }.coerceIn(dp(4f), dp(24f))
+            searchVisible || tabBarVisible ->
+                (max(horizontal.gapPx, rowGap) * 0.375f).roundToInt()
+
+            else -> (rowGap * 0.5f).roundToInt()
+        }.coerceIn(dp(4f), dp(12f))
         if (availableHeightPx > 0) {
             topGap = min(topGap, max(dp(4f), availableHeightPx / 36))
         }

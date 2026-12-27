@@ -752,11 +752,13 @@ public class DeviceProfile {
                     res.getDimensionPixelSize(R.dimen.all_apps_starting_vertical_translate);
         }
         // Automatic drawer top breathing gap (DrawerAdaptiveSpacing), derived
-        // from icon/label metrics and search/tab presence; the base above
-        // already carries the safe-area/sheet inset.
-        allAppsPadding.top += allAppsAdaptiveTopGapPx;
-        if (shouldShowAllAppsOnSheet()) {
-            allAppsShiftRange = Math.max(0, allAppsShiftRange - allAppsAdaptiveTopGapPx);
+        // from icon/label metrics and search/tab presence. On a sheet the
+        // base above already carries the status-bar inset and the search
+        // bar / header additionally clears the drag-handle area, so adding
+        // the gap there too stacked three separations into one big empty
+        // band under the status bar. Sheet mode keeps inset + handle only.
+        if (!shouldShowAllAppsOnSheet()) {
+            allAppsPadding.top += allAppsAdaptiveTopGapPx;
         }
         PreferenceManager prefMgr = PreferenceManager.getInstance(context);
         float animSpeedFactor = Utilities.boundToRange(

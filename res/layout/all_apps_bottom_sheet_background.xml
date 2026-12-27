@@ -21,14 +21,14 @@
     <View
         android:id="@+id/bottom_sheet_handle_area"
         android:layout_width="match_parent"
-        android:layout_height="@dimen/bottom_sheet_handle_area_height" />
+        android:layout_height="@dimen/all_apps_sheet_handle_area_height" />
 
     <View
         android:id="@+id/bottom_sheet_handle"
         android:layout_width="@dimen/bottom_sheet_handle_width"
         android:layout_height="@dimen/bottom_sheet_handle_height"
         android:layout_gravity="center_horizontal"
-        android:layout_marginTop="@dimen/bottom_sheet_handle_margin"
-        android:layout_marginBottom="@dimen/bottom_sheet_handle_margin"
+        android:layout_marginTop="@dimen/all_apps_sheet_handle_margin"
+        android:layout_marginBottom="@dimen/all_apps_sheet_handle_margin"
         android:background="@drawable/bg_rounded_corner_bottom_sheet_handle" />
 </FrameLayout>

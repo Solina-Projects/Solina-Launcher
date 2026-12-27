@@ -1135,7 +1135,7 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
         if (mActivityContext.getDeviceProfile().shouldShowAllAppsOnSheet()) {
             // Clear the bottom-sheet drag handle when search is not reserving that space.
             topMargin = getContext().getResources().getDimensionPixelSize(
-                    R.dimen.bottom_sheet_handle_area_height);
+                    R.dimen.all_apps_sheet_handle_area_height);
         }
         if (includeTabsMargin) {
             topMargin += getContext().getResources().getDimensionPixelSize(

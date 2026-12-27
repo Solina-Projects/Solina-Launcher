@@ -159,8 +159,11 @@ class DrawerAdaptiveSpacingTest {
         val neither = calculate(searchVisible = false, tabBarVisible = false)
         val search = calculate(searchVisible = true, tabBarVisible = false)
         val both = calculate(searchVisible = true, tabBarVisible = true)
-        assertTrue(neither.topGapPx > search.topGapPx)
+        // More header rows breathe slightly more, but the gap stays a
+        // small extra on top of the safe-area base (capped at 12dp).
+        assertTrue(search.topGapPx > neither.topGapPx)
         assertTrue(both.topGapPx > search.topGapPx)
+        assertTrue(both.topGapPx <= 36)
         // Base (safe-area) padding is preserved, gap added on top.
         assertEquals(80 + search.topGapPx, search.topPaddingPx)
         assertEquals(80 + neither.topGapPx, neither.topPaddingPx)
