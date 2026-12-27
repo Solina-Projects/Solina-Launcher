@@ -257,6 +257,9 @@ class PreferenceManager @Inject constructor(
     // Drawer redesign: which look preset was applied last ("custom" = hand-tuned), list layout,
     // search bar that hides while scrolling down, soft entrance animations, scroller bubble pop.
     val drawerLookPreset = StringPref("pref_drawerLookPreset", "custom")
+    // Manual drawer background opacity (restored 2026-12-27 at Nasser's order;
+    // same key as before the glass simplification, so his stored value revives).
+    val drawerOpacity = FloatPref("pref_drawerOpacity", 0.7f, recreate)
     val drawerAutoHideSearch = BoolPref("pref_drawerAutoHideSearch", true)
     val drawerEntryAnimations = BoolPref("pref_drawerEntryAnimations", true)
     val drawerScrollerPop = BoolPref("pref_drawerScrollerPop", true)

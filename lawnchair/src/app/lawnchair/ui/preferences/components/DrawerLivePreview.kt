@@ -59,6 +59,7 @@ fun DrawerLivePreview(
     showLabels: Boolean,
     tabsEnabled: Boolean,
     showCategoryBar: Boolean,
+    backgroundOpacity: Float = 0.7f,
     modifier: Modifier = Modifier,
 ) {
     val colors = MaterialTheme.colorScheme
@@ -67,6 +68,9 @@ fun DrawerLivePreview(
     LivePreviewFrame(
         label = stringResource(id = R.string.drawer_live_preview_label),
         modifier = modifier,
+        // The opacity slider drives the preview frame live (mapped so the
+        // mock content stays readable at both ends).
+        frameAlpha = 0.15f + 0.75f * backgroundOpacity.coerceIn(0f, 1f),
     ) {
         Column(
             modifier = Modifier.padding(14.dp),

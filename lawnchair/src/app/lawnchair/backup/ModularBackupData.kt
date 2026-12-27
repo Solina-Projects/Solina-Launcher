@@ -142,6 +142,7 @@ internal object ModularBackupData {
     )
 
     private val APP_DRAWER_KEYS = setOf(
+        "pref_drawerOpacity",
         "pref_drawerLayoutMode",
         // Legacy drawer keys: never exported anymore (migrated away on
         // launch), kept here so old backups still restore them and

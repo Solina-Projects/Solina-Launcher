@@ -71,6 +71,7 @@ fun LivePreviewFrame(
     label: String,
     modifier: Modifier = Modifier,
     contentModifier: Modifier = Modifier,
+    frameAlpha: Float = 0.6f,
     content: @Composable BoxScope.() -> Unit,
 ) {
     Column(modifier = modifier) {
@@ -84,7 +85,7 @@ fun LivePreviewFrame(
             modifier = Modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(28.dp))
-                .background(MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.6f))
+                .background(MaterialTheme.colorScheme.surfaceContainer.copy(alpha = frameAlpha.coerceIn(0f, 1f)))
                 .then(contentModifier),
             content = content,
         )

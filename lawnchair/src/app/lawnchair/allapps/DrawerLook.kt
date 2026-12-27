@@ -39,6 +39,7 @@ object DrawerLook {
     fun applyPreset(prefs: PreferenceManager, preset: String) {
         when (preset) {
             PRESET_GLASS -> {
+                prefs.drawerOpacity.set(0.55f)
                 prefs.liquidGlassEnabled.set(true)
                 prefs.drawerCategoryBarStyle.set("liquid_glass")
                 prefs.drawerCaddyCardStyle.set("liquid_glass")
@@ -50,6 +51,7 @@ object DrawerLook {
             }
 
             PRESET_MINIMAL -> {
+                prefs.drawerOpacity.set(0.92f)
                 prefs.drawerCategoryBarStyle.set("classic_tabs")
                 prefs.drawerCaddyCardStyle.set("none")
                 prefs.drawerCaddyCardRadius.set(16)
@@ -60,6 +62,7 @@ object DrawerLook {
             }
 
             PRESET_COLORFUL -> {
+                prefs.drawerOpacity.set(0.85f)
                 prefs.drawerCategoryBarStyle.set("tonal_segmented")
                 prefs.drawerCaddyCardStyle.set("tonal_pod")
                 prefs.drawerCaddyCardRadius.set(32)
@@ -75,16 +78,13 @@ object DrawerLook {
     }
 
     /**
-     * Drawer background opacity for the current look preset. There is no
-     * manual opacity slider anymore; the preset decides.
+     * Drawer background opacity: the manual slider value. Applying a look
+     * preset writes its opacity (glass 0.55, minimal 0.92, colorful 0.85)
+     * into the same pref, so presets still set it and the slider then
+     * shows and can override it.
      */
     @JvmStatic
-    fun opacity(prefs: PreferenceManager): Float = when (prefs.drawerLookPreset.get()) {
-        PRESET_GLASS -> 0.55f
-        PRESET_MINIMAL -> 0.92f
-        PRESET_COLORFUL -> 0.85f
-        else -> 0.7f
-    }
+    fun opacity(prefs: PreferenceManager): Float = prefs.drawerOpacity.get().coerceIn(0f, 1f)
 
     private const val TAG_HIDE_OFFSET = 0x534f4c01
 

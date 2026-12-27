@@ -66,19 +66,17 @@ fun AppDrawerFolderPreferenceItem(
     val mMSDLPlayerWrapper = MSDLPlayerWrapper.INSTANCE.get(LocalContext.current)
     val navController = LocalNavController.current
 
-    PreferenceGroup(
+    // No own PreferenceGroup: the caller places this inside its group, so
+    // the row keeps the same width and segmented shape as its neighbours.
+    ClickablePreference(
+        label = stringResource(R.string.app_drawer_folder),
         modifier = modifier,
-    ) {
-        ClickablePreference(
-            label = stringResource(R.string.app_drawer_folder),
-            modifier = Modifier,
-            hapticToken = null,
-            onClick = {
-                mMSDLPlayerWrapper.playToken(MSDLToken.TAP_HIGH_EMPHASIS)
-                navController.navigate(route = AppDrawerFolder)
-            },
-        )
-    }
+        hapticToken = null,
+        onClick = {
+            mMSDLPlayerWrapper.playToken(MSDLToken.TAP_HIGH_EMPHASIS)
+            navController.navigate(route = AppDrawerFolder)
+        },
+    )
 }
 
 @Composable

@@ -19,6 +19,9 @@ class LawnchairScrimView(context: Context, attrs: AttributeSet?) : ScrimView(con
         pm.drawerLookPreset.subscribeValues(this) {
             drawerOpacity = app.lawnchair.allapps.DrawerLook.opacity(pm)
         }
+        pm.drawerOpacity.subscribeValues(this) {
+            drawerOpacity = it.coerceIn(0f, 1f)
+        }
     }
 
     override fun updateSysUiColors() {
