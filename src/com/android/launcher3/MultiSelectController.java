@@ -93,6 +93,7 @@ public class MultiSelectController {
     private LinearLayout mPageActions;
     private TextView mClearButton;
     private Dialog mSheet;
+    private int mLastCount = -1;
 
     public MultiSelectController(Launcher launcher) {
         mLauncher = launcher;
@@ -170,6 +171,7 @@ public class MultiSelectController {
         Object tag = view.getTag();
         if (tag instanceof ItemInfo && isSelectable((ItemInfo) tag)) {
             toggle((ItemInfo) tag);
+            pulseItem(view);
         } else {
             toast(R.string.multi_select_not_supported);
         }
@@ -190,6 +192,9 @@ public class MultiSelectController {
         if (!mSelectionModeActive || !(view.getTag() instanceof ItemInfo info)
                 || !isSelectable(info)) return false;
         if (!canAct()) return false;
+        view.animate().cancel();
+        view.setScaleX(1f);
+        view.setScaleY(1f);
         if (!mSelection.contains(info.id)) {
             toggle(info);
         }
@@ -342,7 +347,7 @@ public class MultiSelectController {
             badge = new BadgeDrawable(number, dot ? 0xFF353249 : accentColor());
             mBadges.put(view, badge);
             view.getOverlay().add(badge);
-            ((BadgeDrawable) badge).pop();
+            if (motionEnabled()) ((BadgeDrawable) badge).pop();
         }
         int size = dp(26);
         int margin = dp(2);
@@ -446,6 +451,7 @@ public class MultiSelectController {
         button.setBackground(new android.graphics.drawable.RippleDrawable(
                 android.content.res.ColorStateList.valueOf(0x447F80FF), circle, null));
         button.setOnClickListener(v -> onClick.run());
+        pressFeedback(button);
         mActionBar.addView(button, new LinearLayout.LayoutParams(dp(48), dp(48)));
         return button;
     }
@@ -459,9 +465,11 @@ public class MultiSelectController {
         mActionBar.setGravity(Gravity.CENTER_VERTICAL);
         mActionBar.setPadding(dp(6), 0, dp(6), 0);
         mActionBar.setClickable(true);
-        GradientDrawable surface = new GradientDrawable();
+        GradientDrawable surface = new GradientDrawable(
+                GradientDrawable.Orientation.LEFT_RIGHT,
+                night ? new int[]{0xF52A2735, 0xF51F2B2A}
+                        : new int[]{0xF5F3EFFF, 0xF5E4F7F1});
         surface.setCornerRadius(dp(32));
-        surface.setColor(night ? 0xF523222B : 0xF5FAF9FF);
         surface.setStroke(dp(1), night ? 0x33FFFFFF : 0xC0FFFFFF);
         mActionBar.setBackground(surface);
         mActionBar.setElevation(dp(6));
@@ -478,8 +486,17 @@ public class MultiSelectController {
         mCountLabel.setSingleLine();
         mCountLabel.setEllipsize(TextUtils.TruncateAt.END);
         mCountLabel.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
-        mActionBar.addView(mCountLabel, new LinearLayout.LayoutParams(
-                0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+        mCountLabel.setPadding(dp(10), dp(5), dp(10), dp(5));
+        GradientDrawable countPill = new GradientDrawable(
+                GradientDrawable.Orientation.LEFT_RIGHT,
+                night ? new int[]{0xFF39304F, 0xFF193D3A}
+                        : new int[]{0xFFF0EAFF, 0xFFD8F6F0});
+        countPill.setCornerRadius(dp(20));
+        mCountLabel.setBackground(countPill);
+        LinearLayout.LayoutParams countLp = new LinearLayout.LayoutParams(
+                0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
+        countLp.setMargins(dp(6), 0, dp(6), 0);
+        mActionBar.addView(mCountLabel, countLp);
         mMore = action(R.drawable.ic_selection_more, R.string.selection_more, ink,
                 Color.TRANSPARENT, this::showActions);
         action(R.drawable.ic_tick, R.string.multi_select_done, night ? Color.BLACK : Color.WHITE,
@@ -561,6 +578,7 @@ public class MultiSelectController {
         button.setBackground(new android.graphics.drawable.RippleDrawable(
                 android.content.res.ColorStateList.valueOf(0x337F80FF), pill, null));
         button.setOnClickListener(v -> action.run());
+        pressFeedback(button);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, -1, 1);
         lp.setMargins(dp(3), 0, dp(3), 0);
         mPageActions.addView(button, lp);
@@ -568,7 +586,16 @@ public class MultiSelectController {
     }
 
     private void setPageActionsVisible(boolean visible) {
-        mPageActions.setVisibility(visible ? View.VISIBLE : View.GONE);
+        if (visible) {
+            mPageActions.animate().cancel();
+            mPageActions.setAlpha(1f);
+            mPageActions.setTranslationY(0f);
+            mPageActions.setScaleX(1f);
+            mPageActions.setScaleY(1f);
+            mPageActions.setVisibility(View.VISIBLE);
+        } else {
+            disappear(mPageActions);
+        }
         View strip = mLauncher.getDragLayer().findViewById(R.id.edit_mode_page_strip);
         if (strip != null && strip.getLayoutParams() instanceof DragLayer.LayoutParams lp) {
             lp.setMarginEnd(visible ? dp(188) : 0);
@@ -576,17 +603,19 @@ public class MultiSelectController {
         }
         if (visible) {
             mPageActions.bringToFront();
-            appear(mPageActions, 1);
+            for (int i = 0; i < mPageActions.getChildCount(); i++) {
+                appear(mPageActions.getChildAt(i), i + 1);
+            }
         }
     }
 
     private void updateActionBar() {
         if (!mSelectionModeActive) {
+            mLastCount = -1;
             if (mActionBar != null) {
                 setPageActionsVisible(false);
-                mActionBar.animate().cancel();
-                mActionBar.setVisibility(View.GONE);
-                if (mTools != null) mTools.setVisibility(View.GONE);
+                disappear(mActionBar);
+                if (mTools != null) disappear(mTools);
             }
             return;
         }
@@ -594,32 +623,172 @@ public class MultiSelectController {
         int count = mSelection.size();
         mCountLabel.setText(count == 0 ? mLauncher.getString(R.string.multi_select_select)
                 : mLauncher.getString(R.string.multi_select_selected_count, count));
-        mMore.setVisibility(count == 0 ? View.GONE : View.VISIBLE);
+        if (count != mLastCount) {
+            if (mLastCount >= 0 && mActionBar.getVisibility() == View.VISIBLE) popCount();
+            mLastCount = count;
+        }
+        if (count == 0) {
+            mMore.animate().cancel();
+            mMore.setVisibility(View.GONE);
+        } else if (mMore.getVisibility() != View.VISIBLE) {
+            mMore.setVisibility(View.VISIBLE);
+            if (motionEnabled()) {
+                mMore.setAlpha(0f);
+                mMore.setScaleX(0.55f);
+                mMore.setScaleY(0.55f);
+                mMore.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(240)
+                        .setInterpolator(new android.view.animation.OvershootInterpolator(1.6f))
+                        .start();
+            }
+        }
         mClearButton.setEnabled(count > 0);
-        mClearButton.setAlpha(count > 0 ? 1f : .65f);
+        float clearAlpha = count > 0 ? 1f : .65f;
+        if (motionEnabled()) {
+            mClearButton.animate().alpha(clearAlpha).setDuration(180).start();
+        } else {
+            mClearButton.animate().cancel();
+            mClearButton.setAlpha(clearAlpha);
+        }
         if (mActionBar.getVisibility() != View.VISIBLE) {
+            mActionBar.animate().cancel();
+            mActionBar.setClickable(true);
             setPageActionsVisible(true);
             if (mTools != null) {
+                mTools.animate().cancel();
+                mTools.setAlpha(1f);
+                mTools.setTranslationY(0f);
+                mTools.setScaleX(1f);
+                mTools.setScaleY(1f);
                 mTools.setVisibility(View.VISIBLE);
                 mTools.bringToFront();
                 for (int i = 0; i < mTools.getChildCount(); i++) {
                     appear(mTools.getChildAt(i), i);
                 }
             }
-            mActionBar.setAlpha(0f);
-            mActionBar.setTranslationY(-dp(6));
             mActionBar.setVisibility(View.VISIBLE);
-            mActionBar.animate().alpha(1f).translationY(0).setDuration(180).start();
+            if (motionEnabled()) {
+                mActionBar.setAlpha(0f);
+                mActionBar.setTranslationY(-dp(18));
+                mActionBar.setScaleX(0.94f);
+                mActionBar.setScaleY(0.94f);
+                mActionBar.animate().alpha(1f).translationY(0).scaleX(1f).scaleY(1f)
+                        .setDuration(340)
+                        .setInterpolator(new android.view.animation.OvershootInterpolator(1.15f))
+                        .start();
+            } else {
+                mActionBar.setAlpha(1f);
+                mActionBar.setTranslationY(0f);
+                mActionBar.setScaleX(1f);
+                mActionBar.setScaleY(1f);
+            }
         }
         mActionBar.bringToFront();
     }
 
+    private boolean motionEnabled() {
+        return PreferenceManager.getInstance(mLauncher).getSolimaMotion().get();
+    }
+
+    /** Count pill pops when the selected count changes. */
+    private void popCount() {
+        if (!motionEnabled() || mCountLabel == null) return;
+        mCountLabel.animate().cancel();
+        mCountLabel.setScaleX(1f);
+        mCountLabel.setScaleY(1f);
+        mCountLabel.animate().scaleX(1.16f).scaleY(1.16f).setDuration(110)
+                .withEndAction(() -> mCountLabel.animate().scaleX(1f).scaleY(1f)
+                        .setDuration(190)
+                        .setInterpolator(new android.view.animation.OvershootInterpolator(2f))
+                        .start())
+                .start();
+    }
+
+    /** Subtle scale pulse on the tapped item; always settles back to 1. */
+    private void pulseItem(View view) {
+        if (!motionEnabled() || mLauncher.getDragController().isDragging()) return;
+        view.animate().cancel();
+        view.setScaleX(0.92f);
+        view.setScaleY(0.92f);
+        view.animate().scaleX(1f).scaleY(1f).setDuration(260)
+                .setInterpolator(new android.view.animation.OvershootInterpolator(1.8f))
+                .withEndAction(() -> {
+                    view.setScaleX(1f);
+                    view.setScaleY(1f);
+                })
+                .start();
+    }
+
+    /** Press scale that never consumes the touch, so clicks/ripples still work. */
+    private void pressFeedback(View view) {
+        view.setOnTouchListener((v, event) -> {
+            if (motionEnabled()) {
+                switch (event.getActionMasked()) {
+                    case android.view.MotionEvent.ACTION_DOWN:
+                        v.animate().scaleX(0.93f).scaleY(0.93f).setDuration(90).start();
+                        break;
+                    case android.view.MotionEvent.ACTION_UP:
+                    case android.view.MotionEvent.ACTION_CANCEL:
+                        v.animate().scaleX(1f).scaleY(1f).setDuration(220)
+                                .setInterpolator(
+                                        new android.view.animation.OvershootInterpolator(1.6f))
+                                .start();
+                        break;
+                    default:
+                        break;
+                }
+            }
+            return false;
+        });
+    }
+
+    /** Brief exit instead of vanishing; ends GONE with transforms reset. */
+    private void disappear(View v) {
+        v.animate().cancel();
+        if (v.getVisibility() != View.VISIBLE || !motionEnabled()) {
+            v.setVisibility(View.GONE);
+            v.setAlpha(1f);
+            v.setTranslationY(0f);
+            v.setScaleX(1f);
+            v.setScaleY(1f);
+            return;
+        }
+        v.setClickable(false);
+        v.animate().alpha(0f).translationY(-dp(10)).scaleX(0.96f).scaleY(0.96f)
+                .setDuration(150)
+                .setInterpolator(new android.view.animation.AccelerateInterpolator())
+                .withEndAction(() -> {
+                    v.setVisibility(View.GONE);
+                    v.setAlpha(1f);
+                    v.setTranslationY(0f);
+                    v.setScaleX(1f);
+                    v.setScaleY(1f);
+                })
+                .start();
+    }
+
+    private static int blend(int color, int other, float fraction) {
+        int r = Math.round(Color.red(color) + (Color.red(other) - Color.red(color)) * fraction);
+        int g = Math.round(Color.green(color) + (Color.green(other) - Color.green(color)) * fraction);
+        int b = Math.round(Color.blue(color) + (Color.blue(other) - Color.blue(color)) * fraction);
+        return Color.argb(Color.alpha(color), r, g, b);
+    }
+
     private void appear(View v, int index) {
         v.animate().cancel();
-        v.setTranslationY(dp(12));
+        if (!motionEnabled()) {
+            v.setTranslationY(0f);
+            v.setAlpha(1f);
+            v.setScaleX(1f);
+            v.setScaleY(1f);
+            return;
+        }
+        v.setTranslationY(dp(16));
         v.setAlpha(0f);
-        v.animate().translationY(0).alpha(1).setStartDelay(index * 38L).setDuration(210)
-                .setInterpolator(new android.view.animation.DecelerateInterpolator()).start();
+        v.setScaleX(0.9f);
+        v.setScaleY(0.9f);
+        v.animate().translationY(0).alpha(1).scaleX(1f).scaleY(1f)
+                .setStartDelay(index * 42L).setDuration(300)
+                .setInterpolator(new android.view.animation.OvershootInterpolator(1.25f)).start();
     }
 
     private void tile(LinearLayout row, int icon, int title, int tone, Runnable action) {
@@ -643,13 +812,16 @@ public class MultiSelectController {
         graphic.setBounds(0, 0, dp(24), dp(24));
         button.setCompoundDrawables(null, graphic, null, null);
         button.setCompoundDrawablePadding(dp(5));
-        GradientDrawable shape = new GradientDrawable();
-        shape.setColor((night ? dark : light)[tone]);
+        int tileColor = (night ? dark : light)[tone];
+        GradientDrawable shape = new GradientDrawable(
+                GradientDrawable.Orientation.TL_BR,
+                new int[]{tileColor, blend(tileColor, night ? 0xFF000000 : 0xFFFFFFFF, 0.14f)});
         shape.setCornerRadius(dp(22));
         shape.setStroke(dp(1), night ? 0x20FFFFFF : 0xA0FFFFFF);
         button.setBackground(new android.graphics.drawable.RippleDrawable(
                 android.content.res.ColorStateList.valueOf(0x337F80FF), shape, null));
         button.setOnClickListener(v -> action.run());
+        pressFeedback(button);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0,
                 LinearLayout.LayoutParams.MATCH_PARENT, 1);
         lp.setMargins(dp(4), dp(4), dp(4), dp(4));
@@ -686,6 +858,7 @@ public class MultiSelectController {
         heading.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
         heading.setGravity(Gravity.CENTER);
         body.addView(heading, -1, dp(48));
+        appear(heading, 0);
         List<Runnable> actions = new ArrayList<>();
         List<Integer> titles = new ArrayList<>();
         List<Integer> icons = new ArrayList<>();
@@ -732,7 +905,9 @@ public class MultiSelectController {
         cancel.setTextColor(night ? Color.WHITE : 0xFF37314D);
         cancel.setTextSize(16);
         cancel.setOnClickListener(v -> sheet.dismiss());
+        pressFeedback(cancel);
         body.addView(cancel, -1, dp(52));
+        appear(cancel, titles.size() + 1);
         sheet.setContentView(scroll);
         android.view.Window window = sheet.getWindow();
         window.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
@@ -740,6 +915,13 @@ public class MultiSelectController {
         window.setDimAmount(.32f);
         window.setLayout(Math.min(mLauncher.getDragLayer().getWidth(), dp(560)), -2);
         sheet.show();
+        if (motionEnabled()) {
+            scroll.setTranslationY(dp(44));
+            scroll.setAlpha(0f);
+            scroll.animate().translationY(0f).alpha(1f).setDuration(320)
+                    .setInterpolator(new android.view.animation.DecelerateInterpolator(1.4f))
+                    .start();
+        }
     }
 
     private void done() {
@@ -1046,6 +1228,7 @@ public class MultiSelectController {
             workspace.addInScreen(item.view, CONTAINER_DESKTOP, targetScreenId,
                     cell[0], cell[1], item.info.spanX, item.info.spanY);
             movedInfos.add(item.info);
+            if (!motionEnabled()) continue;
             android.view.animation.Animation settle = new android.view.animation.ScaleAnimation(
                     .74f, 1f, .74f, 1f, android.view.animation.Animation.RELATIVE_TO_SELF, .5f,
                     android.view.animation.Animation.RELATIVE_TO_SELF, .5f);
