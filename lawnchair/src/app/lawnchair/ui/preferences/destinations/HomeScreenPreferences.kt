@@ -22,7 +22,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AutoAwesome
-import androidx.compose.material.icons.rounded.Folder
 import androidx.compose.material.icons.rounded.GridView
 import androidx.compose.material.icons.rounded.Today
 import androidx.compose.runtime.Composable
@@ -63,7 +62,6 @@ import app.lawnchair.ui.preferences.components.layout.PreferenceGroup
 import app.lawnchair.ui.preferences.components.layout.PreferenceLayout
 import app.lawnchair.ui.preferences.components.layout.ResetSectionPreference
 import app.lawnchair.ui.preferences.components.layout.reset
-import app.lawnchair.ui.preferences.navigation.Folders
 import app.lawnchair.ui.preferences.navigation.HomeScreenGrid
 import app.lawnchair.ui.preferences.navigation.Predictions
 import app.lawnchair.ui.preferences.navigation.Smartspace
@@ -131,11 +129,6 @@ fun HomeScreenPreferences(
         }
 
         PreferenceGroup {
-            NavigationActionPreference(
-                label = stringResource(id = R.string.folders_label),
-                icon = Icons.Rounded.Folder,
-                destination = Folders,
-            )
             NavigationActionPreference(
                 label = stringResource(id = R.string.smartspace_widget),
                 icon = Icons.Rounded.Today,

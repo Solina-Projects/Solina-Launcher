@@ -213,6 +213,7 @@
     <string name="drawer_search_description">Web suggestions, global search</string>
 
     <string name="folders_label">Folders</string>
+    <string name="folders_category_description">Shape, size, glass and large folders</string>
     <string name="folders_description">Row and column count</string>
 
     <string name="gestures_label">Gestures</string>
@@ -1620,6 +1621,11 @@
     <string name="solina_one_handed_right">Right hand</string>
     <string name="solina_one_handed_left">Left hand</string>
     <string name="drawer_look_heading">Drawer look</string>
+    <string name="drawer_behavior_heading">Behavior</string>
+    <string name="drawer_search_suggestions_heading">Search &amp; suggestions</string>
+    <string name="drawer_tabs_groups_heading">Tabs &amp; groups</string>
+    <string name="drawer_layout_grid_heading">Layout &amp; grid</string>
+    <string name="drawer_look_background_heading">Drawer look &amp; background</string>
     <string name="drawer_look_glass">Glass</string>
     <string name="drawer_look_glass_summary">Frosted, translucent surfaces</string>
     <string name="drawer_look_minimal">Minimal</string>

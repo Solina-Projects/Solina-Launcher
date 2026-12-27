@@ -62,7 +62,7 @@ internal enum class SectionStyle(
     Search(Color(0xFFEC407A), DashboardArt.Search, R.drawable.ic_search, R.string.search_bar_label),
     Motion(Color(0xFF66BB6A), DashboardArt.Motion, R.drawable.ic_gestures, R.string.settings_motion_label),
     System(Color(0xFFEF5350), DashboardArt.Shield, R.drawable.ic_lock, R.string.settings_system_label),
-    Folders(Color(0xFF26A69A), DashboardArt.HomeGrid, R.drawable.ic_home_screen, R.string.folders_label),
+    Folders(Color(0xFFFF8A65), DashboardArt.Folders, R.drawable.ic_folder, R.string.folders_label),
     Smartspace(Color(0xFF26A69A), DashboardArt.HomeGrid, R.drawable.ic_home_screen, R.string.smartspace_widget),
     Gestures(Color(0xFF66BB6A), DashboardArt.Motion, R.drawable.ic_gestures, R.string.gestures_label),
     About(Color(0xFFFFA000), DashboardArt.About, R.drawable.ic_about, R.string.about_solina_label),

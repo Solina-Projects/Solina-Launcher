@@ -135,6 +135,7 @@
     <string name="dock_label">داک</string>
     <string name="app_drawer_label">کشوی برنامه‌ها</string>
     <string name="folders_label">پوشه‌ها</string>
+    <string name="folders_category_description">شکل، اندازه، شیشه و پوشه‌های بزرگ</string>
     <string name="gestures_label">ژست‌ها</string>
     <string name="backup_and_restore_label">پشتیبان‌گیری و بازیابی</string>
     <string name="about_label">درباره</string>
@@ -1290,6 +1291,11 @@ Solina Launcher فعالیت‌های شما را زیر نظر نمی‌گیر�
     <string name="solina_one_handed_right">دست راست</string>
     <string name="solina_one_handed_left">دست چپ</string>
     <string name="drawer_look_heading">ظاهر کشو</string>
+    <string name="drawer_behavior_heading">رفتار</string>
+    <string name="drawer_search_suggestions_heading">جست‌وجو و پیشنهادها</string>
+    <string name="drawer_tabs_groups_heading">سربرگ‌ها و گروه‌ها</string>
+    <string name="drawer_layout_grid_heading">چیدمان و شبکه</string>
+    <string name="drawer_look_background_heading">ظاهر و پس‌زمینه کشو</string>
     <string name="drawer_look_glass">شیشه‌ای</string>
     <string name="drawer_look_glass_summary">سطوح مات و شفاف مثل شیشه</string>
     <string name="drawer_look_minimal">مینیمال</string>

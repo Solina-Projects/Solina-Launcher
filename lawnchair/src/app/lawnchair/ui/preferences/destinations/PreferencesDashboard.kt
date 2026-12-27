@@ -145,7 +145,15 @@ fun PreferencesDashboard(
             route = HomeScreen,
             art = DashboardArt.HomeGrid,
             accentColor = SectionStyle.Home.accent,
-            children = listOf(Folders, Smartspace),
+            children = listOf(Smartspace),
+        ),
+        DashboardCategoryItem(
+            label = stringResource(R.string.folders_label),
+            description = stringResource(R.string.folders_category_description),
+            iconResource = R.drawable.ic_folder,
+            route = Folders,
+            art = DashboardArt.Folders,
+            accentColor = SectionStyle.Folders.accent,
         ),
         DashboardCategoryItem(
             label = stringResource(R.string.dock_label),

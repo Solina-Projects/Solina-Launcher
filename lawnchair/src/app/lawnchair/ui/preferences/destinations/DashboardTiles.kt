@@ -18,7 +18,10 @@ package app.lawnchair.ui.preferences.destinations
 
 import android.widget.Toast
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
@@ -34,10 +37,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -79,6 +80,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.lawnchair.preferences.getAdapter
 import app.lawnchair.preferences.preferenceManager
@@ -96,7 +98,7 @@ import java.util.Calendar
 import kotlinx.coroutines.delay
 
 /** The small drawing on a category tile, a hint of what the category changes. */
-internal enum class DashboardArt { Palette, HomeGrid, Dock, Drawer, Search, Motion, Shield, About }
+internal enum class DashboardArt { Palette, HomeGrid, Folders, Dock, Drawer, Search, Motion, Shield, About }
 
 private const val ENTRANCE_STAGGER_MS = 45L
 
@@ -325,7 +327,7 @@ private fun PhoneZone(
     )
 }
 
-/** Appearance across the top, the other categories in pairs below it. */
+/** Every category full width, one per row, compact (about 25% shorter than the old paired tiles). */
 @Composable
 internal fun DashboardBento(
     items: List<DashboardCategoryItem>,
@@ -335,46 +337,42 @@ internal fun DashboardBento(
 ) {
     val motion = preferenceManager().solimaMotion.getAdapter().state.value
     var entered by rememberSaveable { mutableStateOf(false) }
-    // The first and the last tile span the width, the others sit in pairs.
-    val rows = remember(items) {
-        listOf(items.take(1)) + items.drop(1).dropLast(1).chunked(2) + listOf(items.takeLast(1))
-    }
 
     Column(
         modifier = modifier.padding(horizontal = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        rows.forEachIndexed { index, row ->
+        items.forEachIndexed { index, item ->
             val progress = remember { Animatable(if (entered || !motion) 1f else 0f) }
             LaunchedEffect(Unit) {
                 if (progress.value < 1f) {
                     delay(index * ENTRANCE_STAGGER_MS)
-                    progress.animateTo(1f, tween(durationMillis = 320, easing = FastOutSlowInEasing))
+                    progress.animateTo(
+                        1f,
+                        spring(
+                            dampingRatio = Spring.DampingRatioMediumBouncy,
+                            stiffness = Spring.StiffnessMediumLow,
+                        ),
+                    )
                 }
                 entered = true
             }
-            Row(
+            DashboardTile(
+                item = item,
+                selected = currentRoute == item.route ||
+                    currentRoute in item.children ||
+                    (item.route is Search && currentRoute is Search),
+                onClick = { onNavigate(item.route) },
                 modifier = Modifier
-                    .height(IntrinsicSize.Max)
+                    .fillMaxWidth()
                     .graphicsLayer {
-                        alpha = progress.value
-                        translationY = (1f - progress.value) * 40.dp.toPx()
+                        alpha = progress.value.coerceIn(0f, 1f)
+                        translationY = (1f - progress.value) * 28.dp.toPx()
+                        val entranceScale = 0.96f + 0.04f * progress.value
+                        scaleX = entranceScale
+                        scaleY = entranceScale
                     },
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                row.forEach { item ->
-                    DashboardTile(
-                        item = item,
-                        selected = currentRoute == item.route ||
-                            currentRoute in item.children ||
-                            (item.route is Search && currentRoute is Search),
-                        onClick = { onNavigate(item.route) },
-                        modifier = Modifier
-                            .weight(1f)
-                            .fillMaxHeight(),
-                    )
-                }
-            }
+            )
         }
     }
 }
@@ -389,7 +387,26 @@ private fun DashboardTile(
     val colors = MaterialTheme.colorScheme
     val interactionSource = remember { MutableInteractionSource() }
     val pressed by interactionSource.collectIsPressedAsState()
-    val scale by animateFloatAsState(if (pressed) 0.96f else 1f, label = "tile press")
+    val motion = preferenceManager().solimaMotion.getAdapter().state.value
+    val scale by animateFloatAsState(
+        targetValue = if (pressed) 0.97f else 1f,
+        animationSpec = if (motion) {
+            spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMedium)
+        } else {
+            tween(durationMillis = 0)
+        },
+        label = "tile press",
+    )
+    val borderWidth by animateDpAsState(
+        targetValue = if (selected) 2.dp else 1.dp,
+        animationSpec = if (motion) spring(stiffness = Spring.StiffnessMediumLow) else tween(0),
+        label = "tile border width",
+    )
+    val borderColor by animateColorAsState(
+        targetValue = item.accentColor.copy(alpha = if (selected) 1f else 0.25f),
+        animationSpec = if (motion) tween(durationMillis = 220) else tween(0),
+        label = "tile border color",
+    )
     val base = colors.surfaceContainer
     val shape = RoundedCornerShape(28.dp)
 
@@ -405,13 +422,9 @@ private fun DashboardTile(
                     listOf(lerp(base, item.accentColor, 0.30f), lerp(base, item.accentColor, 0.07f)),
                 ),
             )
-            .border(
-                width = if (selected) 2.dp else 1.dp,
-                color = item.accentColor.copy(alpha = if (selected) 1f else 0.25f),
-                shape = shape,
-            )
+            .border(width = borderWidth, color = borderColor, shape = shape)
             .clickable(interactionSource = interactionSource, indication = null, onClick = onClick)
-            .padding(16.dp),
+            .padding(horizontal = 14.dp, vertical = 12.dp),
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -419,7 +432,7 @@ private fun DashboardTile(
         ) {
             Box(
                 modifier = Modifier
-                    .size(38.dp)
+                    .size(30.dp)
                     .clip(CircleShape)
                     .background(item.accentColor),
                 contentAlignment = Alignment.Center,
@@ -428,31 +441,34 @@ private fun DashboardTile(
                     painter = painterResource(item.iconResource),
                     contentDescription = null,
                     tint = Color.White,
-                    modifier = Modifier.size(20.dp),
+                    modifier = Modifier.size(17.dp),
                 )
             }
             Spacer(modifier = Modifier.width(10.dp))
             Canvas(
                 modifier = Modifier
                     .weight(1f)
-                    .height(38.dp),
+                    .height(30.dp),
             ) {
                 drawArt(item.art, item.accentColor)
             }
         }
-        Spacer(modifier = Modifier.height(14.dp))
+        Spacer(modifier = Modifier.height(8.dp))
         Text(
             text = item.label,
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.Bold,
             color = colors.onSurface,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
         )
-        Spacer(modifier = Modifier.height(2.dp))
+        Spacer(modifier = Modifier.height(1.dp))
         Text(
             text = item.description,
             style = MaterialTheme.typography.bodySmall,
             color = colors.onSurfaceVariant,
-            maxLines = 2,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
         )
     }
 }
@@ -479,6 +495,31 @@ internal fun DrawScope.drawArt(art: DashboardArt, color: Color) {
                     size = Size(h * 0.38f, h * 0.38f),
                     cornerRadius = CornerRadius(h * 0.11f),
                 )
+            }
+        }
+
+        DashboardArt.Folders -> {
+            // Folder outline with four mini icons inside, right-aligned like the other art.
+            val folderW = h * 1.7f
+            val left = w - folderW
+            drawRoundRect(
+                color = soft,
+                topLeft = Offset(left, h * 0.08f),
+                size = Size(folderW, h * 0.84f),
+                cornerRadius = CornerRadius(h * 0.24f),
+            )
+            repeat(2) { row ->
+                repeat(2) { column ->
+                    drawRoundRect(
+                        color = if ((row + column) % 2 == 0) color else color.copy(alpha = 0.55f),
+                        topLeft = Offset(
+                            left + h * (0.22f + column * 0.62f),
+                            h * (0.24f + row * 0.42f),
+                        ),
+                        size = Size(h * 0.42f, h * 0.34f),
+                        cornerRadius = CornerRadius(h * 0.12f),
+                    )
+                }
             }
         }
 
