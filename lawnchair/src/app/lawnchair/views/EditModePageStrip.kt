@@ -448,16 +448,14 @@ class EditModePageStrip @JvmOverloads constructor(
         holder.homeButton.imageTintList = ColorStateList.valueOf(pin)
     }
 
-    private fun chipShape(fill: Int, stroke: Int, radiusDp: Float, strokeDp: Int) =
-        GradientDrawable().apply {
-            shape = GradientDrawable.RECTANGLE
-            cornerRadius = radiusDp * resources.displayMetrics.density
-            setColor(fill)
-            setStroke((strokeDp * resources.displayMetrics.density).toInt(), stroke)
-        }
+    private fun chipShape(fill: Int, stroke: Int, radiusDp: Float, strokeDp: Int) = GradientDrawable().apply {
+        shape = GradientDrawable.RECTANGLE
+        cornerRadius = radiusDp * resources.displayMetrics.density
+        setColor(fill)
+        setStroke((strokeDp * resources.displayMetrics.density).toInt(), stroke)
+    }
 
-    private fun withAlpha(color: Int, alpha: Int): Int =
-        Color.argb(alpha, Color.red(color), Color.green(color), Color.blue(color))
+    private fun withAlpha(color: Int, alpha: Int): Int = Color.argb(alpha, Color.red(color), Color.green(color), Color.blue(color))
 
     private fun themeColor(attr: Int): Int {
         val value = TypedValue()
