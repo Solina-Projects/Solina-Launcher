@@ -1,7 +1,12 @@
 package app.lawnchair.views
 
 import android.content.Context
+import android.content.res.ColorStateList
+import android.graphics.Color
+import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.StateListDrawable
 import android.util.AttributeSet
+import android.util.TypedValue
 import android.view.LayoutInflater
 import android.view.View
 import android.view.View.GONE
@@ -38,6 +43,9 @@ class EditModePageStrip @JvmOverloads constructor(
     init {
         layoutManager = LinearLayoutManager(context, HORIZONTAL, false)
         overScrollMode = OVER_SCROLL_NEVER
+        // Faded edges tell the user the chips scroll when they overflow.
+        isHorizontalFadingEdgeEnabled = true
+        setFadingEdgeLength((24 * resources.displayMetrics.density).toInt())
         itemAnimator = DefaultItemAnimator().apply {
             moveDuration = 200
             changeDuration = 150
@@ -167,10 +175,46 @@ class EditModePageStrip @JvmOverloads constructor(
         }
         val starts = ws.reorderablePageGroupStarts
         val defaultGroupIndex = ws.defaultPageGroupIndex
+        val currentGroupIndex = currentGroupIndex(ws)
         val items = (0 until starts.size()).map { i ->
-            PageItem(isDefault = i == defaultGroupIndex)
+            PageItem(isDefault = i == defaultGroupIndex, isCurrent = i == currentGroupIndex)
         }
         pageStripAdapter.setItems(items)
+        ensureCurrentChipVisible(smooth = false)
+    }
+
+    /** Re-highlight the chip for the page the workspace settled on. */
+    fun refreshCurrentPage() {
+        val ws = workspace ?: return
+        pageStripAdapter.updateCurrent(currentGroupIndex(ws))
+        ensureCurrentChipVisible(smooth = true)
+    }
+
+    private fun currentGroupIndex(ws: Workspace<*>): Int {
+        val starts = ws.reorderablePageGroupStarts
+        val leftmost = ws.getLeftmostVisiblePageForIndex(ws.nextPage)
+        return starts.indexOf(leftmost)
+    }
+
+    private fun ensureCurrentChipVisible(smooth: Boolean) {
+        val index = pageStripAdapter.indexOfCurrent()
+        if (index < 0) {
+            return
+        }
+        post {
+            val manager = layoutManager as? LinearLayoutManager ?: return@post
+            val child = manager.findViewByPosition(index)
+            val fullyVisible = child != null &&
+                child.left >= paddingStart &&
+                child.right <= width - paddingEnd
+            if (!fullyVisible) {
+                if (smooth) {
+                    smoothScrollToPosition(index)
+                } else {
+                    scrollToPosition(index)
+                }
+            }
+        }
     }
 
     private fun moveGroup(from: Int, to: Int): Boolean {
@@ -247,6 +291,8 @@ class EditModePageStrip @JvmOverloads constructor(
         override fun clearView(recyclerView: RecyclerView, viewHolder: ViewHolder) {
             super.clearView(recyclerView, viewHolder)
             resetDragView(viewHolder.itemView)
+            // Reorder may have shifted which index the current page sits at.
+            refreshCurrentPage()
         }
     }
 
@@ -271,6 +317,18 @@ class EditModePageStrip @JvmOverloads constructor(
         }
 
         fun indexOfDefault(): Int = items.indexOfFirst { it.isDefault }
+
+        fun indexOfCurrent(): Int = items.indexOfFirst { it.isCurrent }
+
+        fun updateCurrent(currentIndex: Int) {
+            for (i in items.indices) {
+                val isCurrent = i == currentIndex
+                if (items[i].isCurrent != isCurrent) {
+                    items[i] = items[i].copy(isCurrent = isCurrent)
+                    notifyItemChanged(i)
+                }
+            }
+        }
 
         fun updateDefaultHome(oldIndex: Int, newIndex: Int) {
             if (oldIndex in items.indices) {
@@ -299,13 +357,15 @@ class EditModePageStrip @JvmOverloads constructor(
 
         override fun onBindViewHolder(holder: PageStripViewHolder, position: Int) {
             val item = items[position]
-            holder.itemView.isSelected = item.isDefault
+            // Selected = the page you are on; the home pin alone marks default.
+            holder.itemView.isSelected = item.isCurrent
             holder.title.text = if (item.isDefault) {
                 resources.getString(R.string.edit_mode_page_strip_default)
             } else {
                 resources.getString(R.string.edit_mode_page_strip_page, position + 1)
             }
             holder.homeButton.isSelected = item.isDefault
+            styleChip(holder, item)
             holder.homeButton.contentDescription = if (item.isDefault) {
                 resources.getString(R.string.edit_mode_page_strip_home_selected)
             } else {
@@ -321,13 +381,91 @@ class EditModePageStrip @JvmOverloads constructor(
                 val ws = workspace ?: return@setOnClickListener
                 val starts = ws.reorderablePageGroupStarts
                 val index = holder.bindingAdapterPosition
-                if (index in 0 until starts.size()) {
-                    ws.snapToPage(starts[index])
+                if (index in 0 until starts.size() && ws.snapToPage(starts[index])) {
+                    // Highlight immediately; onPageEndTransition re-syncs after.
+                    updateCurrent(index)
+                    ensureCurrentChipVisible(smooth = true)
                 }
             }
         }
 
         override fun getItemCount(): Int = items.size
+    }
+
+    /**
+     * Current page = strong filled chip with light text. Other pages = light
+     * translucent chip with dark text. The home pin is accent only on the
+     * default page, muted elsewhere, so the two states never read inverted.
+     */
+    private fun styleChip(holder: PageStripViewHolder, item: PageItem) {
+        val classic = SolinaHomeStyle.isClassic(context)
+        val background: Int
+        val stroke: Int
+        val text: Int
+        val pin: Int
+        if (classic) {
+            val primary = context.getColor(R.color.materialColorPrimary)
+            val onPrimary = context.getColor(R.color.materialColorOnPrimary)
+            if (item.isCurrent) {
+                background = primary
+                stroke = primary
+                text = onPrimary
+                pin = if (item.isDefault) 0xFF7CF2D3.toInt() else onPrimary
+            } else {
+                background = 0x33FFFFFF
+                stroke = if (item.isDefault) primary else 0x00FFFFFF
+                text = themeColor(android.R.attr.textColorPrimary)
+                pin = if (item.isDefault) {
+                    primary
+                } else {
+                    themeColor(android.R.attr.textColorSecondary)
+                }
+            }
+        } else if (item.isCurrent) {
+            background = 0xF0292937.toInt()
+            stroke = 0x66FFFFFF
+            text = Color.WHITE
+            pin = if (item.isDefault) 0xFF7CF2D3.toInt() else Color.WHITE
+        } else {
+            background = 0xE6F5F7F5.toInt()
+            stroke = Color.WHITE
+            text = 0xFF332A52.toInt()
+            pin = if (item.isDefault) 0xFF0B7A6B.toInt() else 0xFF8A8496.toInt()
+        }
+        val radius = if (classic) 16f else 25f
+        val strokeWidth = if (classic) 2 else 1
+        holder.itemView.background = StateListDrawable().apply {
+            addState(
+                intArrayOf(android.R.attr.state_pressed),
+                chipShape(withAlpha(background, 0xC8), stroke, radius, strokeWidth),
+            )
+            addState(
+                intArrayOf(),
+                chipShape(background, stroke, radius, strokeWidth),
+            )
+        }
+        holder.title.setTextColor(text)
+        holder.homeButton.imageTintList = ColorStateList.valueOf(pin)
+    }
+
+    private fun chipShape(fill: Int, stroke: Int, radiusDp: Float, strokeDp: Int) =
+        GradientDrawable().apply {
+            shape = GradientDrawable.RECTANGLE
+            cornerRadius = radiusDp * resources.displayMetrics.density
+            setColor(fill)
+            setStroke((strokeDp * resources.displayMetrics.density).toInt(), stroke)
+        }
+
+    private fun withAlpha(color: Int, alpha: Int): Int =
+        Color.argb(alpha, Color.red(color), Color.green(color), Color.blue(color))
+
+    private fun themeColor(attr: Int): Int {
+        val value = TypedValue()
+        return if (context.theme.resolveAttribute(attr, value, true)) {
+            if (value.resourceId != 0) context.getColor(value.resourceId) else value.data
+        } else {
+            Color.WHITE
+        }
     }
 
     private class PageStripViewHolder(itemView: View) : ViewHolder(itemView) {
@@ -337,5 +475,6 @@ class EditModePageStrip @JvmOverloads constructor(
 
     private data class PageItem(
         val isDefault: Boolean,
+        val isCurrent: Boolean = false,
     )
 }

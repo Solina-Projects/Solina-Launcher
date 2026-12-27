@@ -2462,7 +2462,16 @@ public class Launcher extends StatefulActivity<LauncherState>
      * Informs us that the page transition has ended, so that we can react to the newly selected
      * page if we want to.
      */
-    public void onPageEndTransition() {}
+    public void onPageEndTransition() {
+        // Keep the edit-mode page strip highlight and page actions in sync
+        // with the page the workspace settled on.
+        if (mEditModePageStrip != null) {
+            mEditModePageStrip.refreshCurrentPage();
+        }
+        if (mMultiSelectController != null) {
+            mMultiSelectController.onPageChanged();
+        }
+    }
 
     /**
      * See {@code LauncherBindingDelegate}
