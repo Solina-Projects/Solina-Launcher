@@ -147,6 +147,7 @@ fun HotseatBackgroundSettings(prefs: PreferenceManager, prefs2: PreferenceManage
     val presetAdapter = prefs.hotseatBGStylePreset.getAdapter()
     val cornerRadiusAdapter = prefs2.hotseatBackgroundCornerRadius.getAdapter()
     val alphaAdapter = prefs.hotseatBGAlpha.getAdapter()
+    val colorAdapter = prefs2.hotseatBackgroundColor.getAdapter()
     val insetLeftAdapter = prefs.hotseatBGHorizontalInsetLeft.getAdapter()
     val insetRightAdapter = prefs.hotseatBGHorizontalInsetRight.getAdapter()
     val insetTopAdapter = prefs.hotseatBGVerticalInsetTop.getAdapter()
@@ -285,8 +286,8 @@ fun HotseatBackgroundSettings(prefs: PreferenceManager, prefs2: PreferenceManage
                     prefs.hotseatBGHorizontalInsetRight.set(prefs.hotseatBGHorizontalInsetRight.defaultValue)
                     prefs.hotseatBGVerticalInsetBottom.set(prefs.hotseatBGVerticalInsetBottom.defaultValue)
                     prefs.hotseatBGAlpha.set(prefs.hotseatBGAlpha.defaultValue)
-                    prefs2.hotseatBackgroundColor.set(prefs2.hotseatBackgroundColor.defaultValue)
-                    prefs2.hotseatBackgroundCornerRadius.set(prefs2.hotseatBackgroundCornerRadius.defaultValue)
+                    colorAdapter.onChange(prefs2.hotseatBackgroundColor.defaultValue)
+                    cornerRadiusAdapter.onChange(prefs2.hotseatBackgroundCornerRadius.defaultValue)
                 },
             )
         }
