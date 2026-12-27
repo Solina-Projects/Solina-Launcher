@@ -328,9 +328,31 @@ fun AppDrawerPreferences(
         val drawerTabsAdapter = rememberTransformAdapter(
             adapter = prefs.drawerBarMode.getAdapter(),
             transformGet = { it == "tabs" },
-            transformSet = { enabled -> if (enabled) "tabs" else "none" },
+            transformSet = { enabled ->
+                if (enabled) {
+                    prefs.drawerBarLastMode.set("tabs")
+                    "tabs"
+                } else {
+                    "none"
+                }
+            },
+        )
+        // Master on/off for the whole tabs/categories bar (the chips row
+        // at the top of the drawer). Off = one all-apps list; on restores
+        // the last used bar type. The switches below choose the type.
+        val drawerBarMasterAdapter = rememberTransformAdapter(
+            adapter = prefs.drawerBarMode.getAdapter(),
+            transformGet = { it != "none" },
+            transformSet = { show ->
+                if (show) prefs.drawerBarLastModeOrDefault() else "none"
+            },
         )
         PreferenceGroup(heading = stringResource(id = R.string.drawer_tabs_groups_heading)) {
+            SwitchPreference(
+                adapter = drawerBarMasterAdapter,
+                label = stringResource(id = R.string.drawer_bar_master_label),
+                description = stringResource(id = R.string.drawer_bar_master_summary),
+            )
             SwitchPreference(
                 adapter = drawerTabsAdapter,
                 label = stringResource(id = R.string.drawer_tabs_label),
@@ -380,7 +402,14 @@ fun AppDrawerPreferences(
         val showCategoryBarAdapter = rememberTransformAdapter(
             adapter = drawerBarModeAdapter,
             transformGet = { it == "category" },
-            transformSet = { show -> if (show) "category" else "none" },
+            transformSet = { show ->
+                if (show) {
+                    prefs.drawerBarLastMode.set("category")
+                    "category"
+                } else {
+                    "none"
+                }
+            },
         )
         val cardStyleAdapter = prefs.drawerCaddyCardStyle.getAdapter()
         AdvancedSection(
@@ -499,7 +528,8 @@ fun AppDrawerPreferences(
             prefs.drawerCaddyShowCounts.reset()
             prefs.drawerCategoryBarStyle.reset()
             // Old reset only turned the category bar off (tabs untouched):
-            // category -> none, other bar modes unchanged.
+            // category -> none, other bar modes unchanged. The remembered
+            // bar type is kept, so the master switch can restore it.
             if (prefs.drawerBarMode.get() == "category") {
                 prefs.drawerBarMode.set("none")
             }

@@ -114,6 +114,7 @@ private val settingsSearchIndex = listOf(
     SettingsSearchEntry(R.string.app_drawer_columns, AppDrawer, R.string.app_drawer_label),
     SettingsSearchEntry(R.string.row_height_label, AppDrawer, R.string.app_drawer_label),
     SettingsSearchEntry(R.string.hidden_apps_label, AppDrawer, R.string.app_drawer_label),
+    SettingsSearchEntry(R.string.drawer_bar_master_label, AppDrawer, R.string.app_drawer_label),
     SettingsSearchEntry(R.string.drawer_tabs_label, AppDrawer, R.string.app_drawer_label),
     SettingsSearchEntry(R.string.drawer_show_category_bar_label, AppDrawer, R.string.app_drawer_label),
     SettingsSearchEntry(R.string.drawer_caddy_card_style_label, AppDrawer, R.string.app_drawer_label),

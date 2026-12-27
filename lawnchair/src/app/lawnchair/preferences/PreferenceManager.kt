@@ -244,6 +244,11 @@ class PreferenceManager @Inject constructor(
     // "none". When tabs were on the category bar was never shown, so the old
     // tabs+category combination migrates to "tabs" with identical behavior.
     val drawerBarMode = StringPref("pref_drawerBarMode", "tabs", recreate)
+
+    // Last visible drawer bar type ("tabs" or "category"), remembered so
+    // the master "show tabs & categories bar" switch can turn the bar off
+    // (drawerBarMode = "none") and back on to the type the user last used.
+    val drawerBarLastMode = StringPref("pref_drawerBarLastMode", "tabs")
     val drawerCategoryBarStyle = StringPref("pref_drawerCategoryBarStyle", "liquid_glass", recreate)
     val drawerCaddyShowCounts = BoolPref("pref_drawerCaddyShowCounts", true, recreate)
     val drawerCaddyDisplayMode = StringPref("pref_drawerCaddyDisplayMode", "folders", recreate)
@@ -413,6 +418,18 @@ class PreferenceManager @Inject constructor(
 
     fun isDrawerCategoryBarEnabled() = drawerBarMode.get() == "category"
 
+    /** Bar type the master switch restores when turned back on. */
+    fun drawerBarLastModeOrDefault(): String =
+        drawerBarLastMode.get().takeIf { it == "tabs" || it == "category" } ?: "tabs"
+
+    /** Sets the bar mode, remembering visible types for the master switch. */
+    fun setDrawerBarMode(mode: String) {
+        if (mode == "tabs" || mode == "category") {
+            drawerBarLastMode.set(mode)
+        }
+        drawerBarMode.set(mode)
+    }
+
     /**
      * Migrates the legacy drawer booleans (pref_drawerList,
      * pref_drawerListMode, pref_drawerTabsEnabled, pref_drawerShowCategoryBar)
@@ -451,17 +468,16 @@ class PreferenceManager @Inject constructor(
             editor.putString("pref_drawerLayoutMode", "classic_grid")
             changed = true
         }
+        var effectiveBarMode = sp.getString("pref_drawerBarMode", null)
         if (sp.contains("pref_drawerTabsEnabled") || sp.contains("pref_drawerShowCategoryBar")) {
             val tabs = legacyBoolean("pref_drawerTabsEnabled", true)
             val category = legacyBoolean("pref_drawerShowCategoryBar", false)
-            editor.putString(
-                "pref_drawerBarMode",
-                when {
-                    tabs -> "tabs"
-                    category -> "category"
-                    else -> "none"
-                },
-            )
+            effectiveBarMode = when {
+                tabs -> "tabs"
+                category -> "category"
+                else -> "none"
+            }
+            editor.putString("pref_drawerBarMode", effectiveBarMode)
             editor.remove("pref_drawerTabsEnabled")
             editor.remove("pref_drawerShowCategoryBar")
             changed = true
@@ -469,6 +485,22 @@ class PreferenceManager @Inject constructor(
             sp.getString("pref_drawerBarMode", null) !in setOf("tabs", "category", "none")
         ) {
             editor.putString("pref_drawerBarMode", "tabs")
+            effectiveBarMode = "tabs"
+            changed = true
+        }
+        // Seed the master switch's remembered bar type from the current
+        // visible mode, so turning the bar off and on restores the type
+        // the user already had (e.g. category) instead of the default.
+        val currentBarMode = effectiveBarMode
+        if (!sp.contains("pref_drawerBarLastMode") &&
+            (currentBarMode == "tabs" || currentBarMode == "category")
+        ) {
+            editor.putString("pref_drawerBarLastMode", currentBarMode)
+            changed = true
+        } else if (sp.contains("pref_drawerBarLastMode") &&
+            sp.getString("pref_drawerBarLastMode", null) !in setOf("tabs", "category")
+        ) {
+            editor.putString("pref_drawerBarLastMode", "tabs")
             changed = true
         }
         if (changed) {
@@ -478,6 +510,7 @@ class PreferenceManager @Inject constructor(
             editor.commit()
             drawerLayoutMode.invalidate()
             drawerBarMode.invalidate()
+            drawerBarLastMode.invalidate()
         }
     }
 

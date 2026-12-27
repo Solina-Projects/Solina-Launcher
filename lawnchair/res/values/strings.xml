@@ -1293,6 +1293,8 @@
     <string name="smartspace_date_text_scale_label">Date &amp; time font scale</string>
     <string name="all_apps_category_all">All</string>
     <string name="drawer_tabs_heading">Drawer tabs</string>
+    <string name="drawer_bar_master_label">Show tabs &amp; categories bar</string>
+    <string name="drawer_bar_master_summary">Turn off to see all apps in one list</string>
     <string name="drawer_tabs_label">Drawer tabs</string>
     <string name="drawer_tabs_summary">Show All, group and Work tabs at the top of the app drawer — swipe left or right to switch tabs</string>
     <string name="drawer_tab_work">Work</string>

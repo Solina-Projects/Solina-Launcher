@@ -933,6 +933,8 @@ Solina Launcher فعالیت‌های شما را زیر نظر نمی‌گیر�
     <string name="smartspace_date_text_scale_label">مقیاس اندازه فونت تاریخ و ساعت</string>
     <string name="all_apps_category_all">همه</string>
     <string name="drawer_tabs_heading">تب‌های کشو</string>
+    <string name="drawer_bar_master_label">نمایش نوار زبانه‌ها و دسته‌بندی‌ها</string>
+    <string name="drawer_bar_master_summary">خاموش باشد، همه برنامه‌ها در یک فهرست می‌آیند</string>
     <string name="drawer_tabs_label">تب‌های کشو</string>
     <string name="drawer_tabs_summary">نمایش تب‌های «همه»، گروه‌ها و «کاری» در بالای کشوی برنامه‌ها — برای جابه‌جایی بین تب‌ها به چپ یا راست سوایپ کنید</string>
     <string name="drawer_tab_work">کاری</string>

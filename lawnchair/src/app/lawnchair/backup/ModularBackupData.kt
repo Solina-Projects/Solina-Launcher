@@ -169,6 +169,7 @@ internal object ModularBackupData {
         "hidden_apps",
         "hidden_apps_in_search",
         "pref_drawerBarMode",
+        "pref_drawerBarLastMode",
         // Legacy, see pref_drawerList above.
         "pref_drawerTabsEnabled",
         "pref_drawerShowCategoryBar",
