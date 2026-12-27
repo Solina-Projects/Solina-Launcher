@@ -419,8 +419,7 @@ class PreferenceManager @Inject constructor(
     fun isDrawerCategoryBarEnabled() = drawerBarMode.get() == "category"
 
     /** Bar type the master switch restores when turned back on. */
-    fun drawerBarLastModeOrDefault(): String =
-        drawerBarLastMode.get().takeIf { it == "tabs" || it == "category" } ?: "tabs"
+    fun drawerBarLastModeOrDefault(): String = drawerBarLastMode.get().takeIf { it == "tabs" || it == "category" } ?: "tabs"
 
     /** Sets the bar mode, remembering visible types for the master switch. */
     fun setDrawerBarMode(mode: String) {
