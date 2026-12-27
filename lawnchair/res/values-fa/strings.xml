@@ -1385,6 +1385,7 @@ Solina Launcher فعالیت‌های شما را زیر نظر نمی‌گیر�
     <string name="multi_select_badge_check">شماره با رنگ اصلی</string>
     <string name="multi_select_badge_dot">شماره با زمینهٔ تیره</string>
     <string name="multi_select_select">انتخاب</string>
+    <string name="multi_select_tap_hint">روی برنامه‌ها بزن تا انتخاب بشن</string>
     <string name="multi_select_group">گروه</string>
     <string name="multi_select_add_to_folder">افزودن به پوشه</string>
     <string name="multi_select_move_to_screen">جابه‌جایی</string>

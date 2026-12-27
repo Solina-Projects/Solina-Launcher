@@ -1715,6 +1715,7 @@
     <string name="multi_select_badge_check">Accent numbers</string>
     <string name="multi_select_badge_dot">Dark numbers</string>
     <string name="multi_select_select">Select</string>
+    <string name="multi_select_tap_hint">Tap apps to select</string>
     <string name="multi_select_group">Group</string>
     <string name="multi_select_add_to_folder">Add to folder</string>
     <string name="multi_select_move_to_screen">Move</string>

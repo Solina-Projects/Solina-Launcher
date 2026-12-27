@@ -44,8 +44,11 @@ class EditModeState(id: Int) : LauncherState(id, StatsLogManager.LAUNCHER_STATE_
             val gap = res.getDimension(R.dimen.edit_mode_workspace_bottom_gap)
             val top = insets.top + res.getDimension(R.dimen.edit_selection_height) +
                 res.getDimension(R.dimen.edit_tools_height) + 2 * gap
+            // Reserve the page strip plus the Select page / Deselect all row above
+            // it, so the scaled page preview never hides under either row.
             val bottom = launcher.dragLayer.height - insets.bottom -
-                res.getDimension(R.dimen.edit_mode_page_strip_height) - gap
+                res.getDimension(R.dimen.edit_mode_page_strip_height) -
+                res.getDimension(R.dimen.edit_mode_page_actions_height) - gap
             return top to bottom
         }
 

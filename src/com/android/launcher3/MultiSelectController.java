@@ -79,6 +79,8 @@ import java.util.WeakHashMap;
  */
 public class MultiSelectController {
 
+    private static final float DISABLED_ALPHA = 0.45f;
+
     private final Launcher mLauncher;
     private final MultiSelectState<Integer> mSelection = new MultiSelectState<>();
     private final WeakHashMap<View, Drawable> mBadges = new WeakHashMap<>();
@@ -91,6 +93,7 @@ public class MultiSelectController {
     private ImageButton mMore;
     private LinearLayout mTools;
     private LinearLayout mPageActions;
+    private TextView mSelectPageButton;
     private TextView mClearButton;
     private Dialog mSheet;
     private int mLastCount = -1;
@@ -510,36 +513,46 @@ public class MultiSelectController {
         mPageActions = new LinearLayout(mLauncher);
         mPageActions.setGravity(Gravity.CENTER);
         mPageActions.setVisibility(View.GONE);
-        pageButton(R.string.solina_select_page, ink, night ? 0xFF193D3A : 0xFFD8F6F0, () -> {
-            if (!canAct()) return;
-            Workspace<?> workspace = mLauncher.getWorkspace();
-            for (int id : workspace.getCurrentPageScreenIds()) {
-                CellLayout page = workspace.getScreenWithId(id);
-                if (page == null) continue;
-                ShortcutAndWidgetContainer children = page.getShortcutsAndWidgets();
-                List<ItemInfo> items = new ArrayList<>();
-                for (int i = 0; i < children.getChildCount(); i++) {
-                    if (children.getChildAt(i).getTag() instanceof ItemInfo item && isSelectable(item)) {
-                        items.add(item);
+        mSelectPageButton = pageButton(R.string.solina_select_page, ink,
+                night ? 0xFF193D3A : 0xFFD8F6F0, () -> {
+                    if (!canAct()) return;
+                    Workspace<?> workspace = mLauncher.getWorkspace();
+                    for (int id : workspace.getCurrentPageScreenIds()) {
+                        CellLayout page = workspace.getScreenWithId(id);
+                        if (page == null) continue;
+                        ShortcutAndWidgetContainer children = page.getShortcutsAndWidgets();
+                        List<ItemInfo> items = new ArrayList<>();
+                        for (int i = 0; i < children.getChildCount(); i++) {
+                            if (children.getChildAt(i).getTag() instanceof ItemInfo item
+                                    && isSelectable(item)) {
+                                items.add(item);
+                            }
+                        }
+                        items.sort(Comparator.comparingInt((ItemInfo item) -> item.cellY)
+                                .thenComparingInt(item -> item.cellX));
+                        for (ItemInfo item : items) mSelection.select(item.id);
                     }
-                }
-                items.sort(Comparator.comparingInt((ItemInfo item) -> item.cellY)
-                        .thenComparingInt(item -> item.cellX));
-                for (ItemInfo item : items) mSelection.select(item.id);
-            }
-            refreshBadges();
-            updateActionBar();
-        });
+                    refreshBadges();
+                    updateActionBar();
+                });
         mClearButton = pageButton(R.string.solina_clear_selection, ink,
                 night ? 0xFF39304F : 0xFFF0EAFF, () -> {
                     if (!canAct()) return;
                     clearSelection();
                     updateActionBar();
                 });
-        DragLayer.LayoutParams bottom = new DragLayer.LayoutParams(dp(176), dp(54));
-        bottom.gravity = Gravity.BOTTOM | Gravity.END;
+        // Two equal halves in their own row directly above the page strip, so
+        // the strip keeps the full width and chips never clip under the buttons.
+        DragLayer.LayoutParams bottom = new DragLayer.LayoutParams(
+                DragLayer.LayoutParams.MATCH_PARENT, dp(48));
+        bottom.gravity = Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL;
+        bottom.setMarginStart(dp(12));
         bottom.setMarginEnd(dp(12));
-        bottom.bottomMargin = dp(18);
+        int stripHeight = mLauncher.getResources()
+                .getDimensionPixelSize(R.dimen.edit_mode_page_strip_height);
+        int bottomGap = mLauncher.getResources()
+                .getDimensionPixelSize(R.dimen.edit_mode_workspace_bottom_gap);
+        bottom.bottomMargin = stripHeight + bottomGap;
         mLauncher.getDragLayer().addView(mPageActions, bottom);
         int toolsHeight = mLauncher.getResources().getDimensionPixelSize(R.dimen.edit_tools_height);
         if (toolsHeight > 0) {
@@ -567,10 +580,12 @@ public class MultiSelectController {
         button.setGravity(Gravity.CENTER);
         button.setText(label);
         button.setTextColor(ink);
-        button.setTextSize(13);
-        button.setMaxLines(2);
+        button.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
+        button.setTypeface(android.graphics.Typeface.create("sans-serif-medium", 0));
+        button.setSingleLine();
         button.setEllipsize(TextUtils.TruncateAt.END);
-        button.setPadding(dp(6), 0, dp(6), 0);
+        button.setPadding(dp(12), 0, dp(12), 0);
+        button.setElevation(dp(3));
         GradientDrawable pill = new GradientDrawable();
         pill.setColor(fill);
         pill.setCornerRadius(dp(24));
@@ -596,15 +611,18 @@ public class MultiSelectController {
         } else {
             disappear(mPageActions);
         }
+        // The strip always keeps the full width; the actions live above it now.
         View strip = mLauncher.getDragLayer().findViewById(R.id.edit_mode_page_strip);
-        if (strip != null && strip.getLayoutParams() instanceof DragLayer.LayoutParams lp) {
-            lp.setMarginEnd(visible ? dp(188) : 0);
+        if (strip != null && strip.getLayoutParams() instanceof DragLayer.LayoutParams lp
+                && lp.getMarginEnd() != 0) {
+            lp.setMarginEnd(0);
             strip.setLayoutParams(lp);
         }
         if (visible) {
             mPageActions.bringToFront();
             for (int i = 0; i < mPageActions.getChildCount(); i++) {
-                appear(mPageActions.getChildAt(i), i + 1);
+                View child = mPageActions.getChildAt(i);
+                appear(child, i + 1, child.isEnabled() ? 1f : DISABLED_ALPHA);
             }
         }
     }
@@ -621,7 +639,7 @@ public class MultiSelectController {
         }
         ensureActionBar();
         int count = mSelection.size();
-        mCountLabel.setText(count == 0 ? mLauncher.getString(R.string.multi_select_select)
+        mCountLabel.setText(count == 0 ? mLauncher.getString(R.string.multi_select_tap_hint)
                 : mLauncher.getString(R.string.multi_select_selected_count, count));
         if (count != mLastCount) {
             if (mLastCount >= 0 && mActionBar.getVisibility() == View.VISIBLE) popCount();
@@ -641,14 +659,8 @@ public class MultiSelectController {
                         .start();
             }
         }
-        mClearButton.setEnabled(count > 0);
-        float clearAlpha = count > 0 ? 1f : .65f;
-        if (motionEnabled()) {
-            mClearButton.animate().alpha(clearAlpha).setDuration(180).start();
-        } else {
-            mClearButton.animate().cancel();
-            mClearButton.setAlpha(clearAlpha);
-        }
+        updatePageButtonState(mClearButton, count > 0);
+        updatePageButtonState(mSelectPageButton, hasUnselectedSelectableOnCurrentPage());
         if (mActionBar.getVisibility() != View.VISIBLE) {
             mActionBar.animate().cancel();
             mActionBar.setClickable(true);
@@ -683,6 +695,41 @@ public class MultiSelectController {
             }
         }
         mActionBar.bringToFront();
+    }
+
+    /** Page settled on a new screen: Select page availability may have changed. */
+    public void onPageChanged() {
+        if (mSelectionModeActive) {
+            updateActionBar();
+        }
+    }
+
+    private void updatePageButtonState(TextView button, boolean enabled) {
+        button.setEnabled(enabled);
+        float alpha = enabled ? 1f : DISABLED_ALPHA;
+        if (motionEnabled() && mPageActions.getVisibility() == View.VISIBLE) {
+            button.animate().alpha(alpha).setDuration(180).start();
+        } else {
+            button.animate().cancel();
+            button.setAlpha(alpha);
+        }
+    }
+
+    private boolean hasUnselectedSelectableOnCurrentPage() {
+        Workspace<?> workspace = mLauncher.getWorkspace();
+        if (workspace == null) return false;
+        for (int id : workspace.getCurrentPageScreenIds()) {
+            CellLayout page = workspace.getScreenWithId(id);
+            if (page == null) continue;
+            ShortcutAndWidgetContainer children = page.getShortcutsAndWidgets();
+            for (int i = 0; i < children.getChildCount(); i++) {
+                if (children.getChildAt(i).getTag() instanceof ItemInfo item
+                        && isSelectable(item) && !mSelection.contains(item.id)) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     private boolean motionEnabled() {
@@ -774,10 +821,14 @@ public class MultiSelectController {
     }
 
     private void appear(View v, int index) {
+        appear(v, index, 1f);
+    }
+
+    private void appear(View v, int index, float targetAlpha) {
         v.animate().cancel();
         if (!motionEnabled()) {
             v.setTranslationY(0f);
-            v.setAlpha(1f);
+            v.setAlpha(targetAlpha);
             v.setScaleX(1f);
             v.setScaleY(1f);
             return;
@@ -786,7 +837,7 @@ public class MultiSelectController {
         v.setAlpha(0f);
         v.setScaleX(0.9f);
         v.setScaleY(0.9f);
-        v.animate().translationY(0).alpha(1).scaleX(1f).scaleY(1f)
+        v.animate().translationY(0).alpha(targetAlpha).scaleX(1f).scaleY(1f)
                 .setStartDelay(index * 42L).setDuration(300)
                 .setInterpolator(new android.view.animation.OvershootInterpolator(1.25f)).start();
     }
@@ -806,12 +857,12 @@ public class MultiSelectController {
         button.setTypeface(android.graphics.Typeface.create("sans-serif-medium", 0));
         button.setMaxLines(2);
         button.setEllipsize(TextUtils.TruncateAt.END);
-        button.setPadding(dp(6), dp(8), dp(6), dp(8));
+        button.setPadding(dp(6), dp(6), dp(6), dp(6));
         Drawable graphic = mLauncher.getDrawable(icon).mutate();
         graphic.setTint(ink);
         graphic.setBounds(0, 0, dp(24), dp(24));
         button.setCompoundDrawables(null, graphic, null, null);
-        button.setCompoundDrawablePadding(dp(5));
+        button.setCompoundDrawablePadding(dp(4));
         int tileColor = (night ? dark : light)[tone];
         GradientDrawable shape = new GradientDrawable(
                 GradientDrawable.Orientation.TL_BR,
