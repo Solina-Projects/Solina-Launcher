@@ -59,8 +59,8 @@ fun DrawerLivePreview(
     showLabels: Boolean,
     tabsEnabled: Boolean,
     showCategoryBar: Boolean,
-    backgroundOpacity: Float = 0.7f,
     modifier: Modifier = Modifier,
+    backgroundOpacity: Float = 0.7f,
 ) {
     val colors = MaterialTheme.colorScheme
     val tileColors = miniTileColors()
