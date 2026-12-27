@@ -119,7 +119,6 @@ public class PreviewBackground extends DelegatedCellDrawing {
     // Per-folder color/shape (POCO borrow): null for temporary previews (folder
     // creation, leave-behind), which always use the global style.
     private FolderInfo mFolderInfo;
-    private float mGlassFrameWidthPx;
     private final Rect mGlassFrameBounds = new Rect();
 
     // When the PreviewBackground is drawn under an icon (for creating a folder) the
@@ -283,8 +282,8 @@ public class PreviewBackground extends DelegatedCellDrawing {
      * open-folder liquid glass). Corner radius is set per draw because the
      * accept/hover scale animation changes the preview size. The frame is
      * automatic with the folder style: it shows when folders render liquid
-     * glass, or for this folder alone (itemStyle glass bit). Theme, width and
-     * opacity are fixed at the former setting defaults (auto, 3dp, 85%).
+     * glass, or for this folder alone (itemStyle glass bit). Theme and
+     * opacity are fixed at the former setting defaults (auto, 85%).
      */
     private void rebuildGlassFrame(Context context) {
         PreferenceManager glassPrefs = PreferenceManager.getInstance(context);
@@ -294,13 +293,10 @@ public class PreviewBackground extends DelegatedCellDrawing {
                 context, glassPrefs.getFolderSurfaceStyle().get())
                 || FolderStyleResolver.hasGlassFrame(context, mFolderInfo);
         if (showFrame) {
-            float density = context.getResources().getDisplayMetrics().density;
-            mGlassFrameWidthPx = 3f * density;
             mGlassFrameDrawable = LiquidGlassStyleHelper.createDrawableWithTheme(
                     context, getRadius(), mBgColor, 0.85f, "auto");
         } else {
             mGlassFrameDrawable = null;
-            mGlassFrameWidthPx = 0f;
         }
     }
 
@@ -412,13 +408,16 @@ public class PreviewBackground extends DelegatedCellDrawing {
     }
 
     /**
-     * Glass frame: liquid-glass surface over the whole preview bounds, then the
-     * normal folder fill inset by the frame width, leaving a glass ring visible
-     * around the mini icons. The frame stays inside the preview bounds so large
+     * Glass folder: ONE liquid-glass surface over the whole preview bounds,
+     * already tinted with the folder color in rebuildGlassFrame(). No inset
+     * normal fill on top of it — that second fill read as two stacked
+     * backgrounds (outer glass circle + inner lighter circle). The glass
+     * drawable is a rounded rect, so a custom icon shape is approximated by
+     * the corner radius here, exactly as before; non-glass folders keep the
+     * real shape via getShape(). Bounds stay inside the preview so large
      * folders never overlap neighbouring cells.
      */
     private void drawGlassFrame(Canvas canvas) {
-        float frame = Math.min(mGlassFrameWidthPx, getScaledRadius() * 0.45f);
         float corner = isRectangular() ? rectCorner() : getScaledRadius();
         mGlassFrameBounds.set(getOffsetX(), getOffsetY(),
                 getOffsetX() + Math.round(scaledWidth()),
@@ -426,17 +425,6 @@ public class PreviewBackground extends DelegatedCellDrawing {
         mGlassFrameDrawable.setCornerRadius(corner);
         mGlassFrameDrawable.setBounds(mGlassFrameBounds);
         mGlassFrameDrawable.draw(canvas);
-
-        if (isRectangular()) {
-            float innerCorner = Math.max(0f, corner - frame);
-            canvas.drawRoundRect(getOffsetX() + frame, getOffsetY() + frame,
-                    getOffsetX() + scaledWidth() - frame,
-                    getOffsetY() + scaledHeight() - frame,
-                    innerCorner, innerCorner, mPaint);
-        } else {
-            getShape().drawShape(canvas, getOffsetX() + frame, getOffsetY() + frame,
-                    Math.max(1f, getScaledRadius() - frame), mPaint);
-        }
     }
 
     private ShapeDelegate getShape() {
