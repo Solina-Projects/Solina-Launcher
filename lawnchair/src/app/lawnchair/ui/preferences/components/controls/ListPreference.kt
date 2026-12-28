@@ -17,12 +17,26 @@
 package app.lawnchair.ui.preferences.components.controls
 
 import android.R as AndroidR
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItemDefaults
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -76,6 +90,10 @@ fun <T> ListPreference(
     description: String? = null,
     endWidget: (@Composable () -> Unit)? = null,
 ) {
+    if (entries.size in 2..3 && endWidget == null && entries.all { it.enabled && it.endWidget == null }) {
+        InlineChoicePreference(entries, value, onValueChange, label, modifier, enabled, description)
+        return
+    }
     val bottomSheetHandler = bottomSheetHandler
     val currentDescription = description ?: entries
         .firstOrNull { it.value == value }
@@ -140,6 +158,63 @@ fun <T> ListPreference(
             null
         },
     )
+}
+
+/** Short lists need no bottom sheet: all choices are visible and one tap applies. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun <T> InlineChoicePreference(
+    entries: List<ListPreferenceEntry<T>>,
+    value: T,
+    onValueChange: (T) -> Unit,
+    label: String,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    description: String? = null,
+) {
+    val haptics = MSDLPlayerWrapper.INSTANCE.get(LocalContext.current)
+    Surface(
+        color = MaterialTheme.colorScheme.surfaceContainer,
+        modifier = modifier
+            .fillMaxWidth()
+            .searchHighlight(label),
+    ) {
+        Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
+            Text(text = label, style = MaterialTheme.typography.bodyLarge)
+            if (description != null) {
+                Text(
+                    text = description,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                entries.forEach { item ->
+                    val selected = item.value == value
+                    FilterChip(
+                        selected = selected,
+                        enabled = enabled,
+                        onClick = {
+                            haptics.playToken(MSDLToken.TAP_LOW_EMPHASIS)
+                            onValueChange(item.value)
+                        },
+                        label = { Text(item.label()) },
+                        leadingIcon = if (selected) {
+                            {
+                                Icon(
+                                    imageVector = Icons.Rounded.Check,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(FilterChipDefaults.IconSize),
+                                )
+                            }
+                        } else {
+                            null
+                        },
+                    )
+                }
+            }
+        }
+    }
 }
 
 class ListPreferenceEntry<T>(

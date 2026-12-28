@@ -16,13 +16,20 @@
 
 package app.lawnchair.ui.preferences.destinations
 
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.BlurOn
+import androidx.compose.material.icons.rounded.CropSquare
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import app.lawnchair.preferences.PreferenceManager
+import app.lawnchair.preferences.getAdapter
 import app.lawnchair.preferences.preferenceManager
-import app.lawnchair.ui.preferences.components.controls.ClickablePreference
+import app.lawnchair.ui.preferences.components.controls.ChoiceCard
+import app.lawnchair.ui.preferences.components.controls.ChoiceCardsPreference
+import app.lawnchair.ui.preferences.components.controls.PreferenceClickConfirmation
 import app.lawnchair.ui.preferences.components.layout.PreferenceGroup
+import app.lawnchair.ui.util.bottomSheetHandler
 import com.android.launcher3.R
 
 /**
@@ -36,15 +43,35 @@ fun SurfaceStyleSection(modifier: Modifier = Modifier) {
         modifier = modifier,
         heading = stringResource(id = R.string.settings_surface_style_heading),
     ) {
-        ClickablePreference(
-            label = stringResource(id = R.string.settings_surface_glass),
-            confirmationText = stringResource(id = R.string.settings_surface_confirm),
-            onClick = { applySurfaceStyle(prefs, glass = true) },
-        )
-        ClickablePreference(
-            label = stringResource(id = R.string.settings_surface_plain),
-            confirmationText = stringResource(id = R.string.settings_surface_confirm),
-            onClick = { applySurfaceStyle(prefs, glass = false) },
+        val sheet = bottomSheetHandler
+        val enabled = prefs.liquidGlassEnabled.getAdapter().state.value
+        val search = prefs.searchCardStyle.getAdapter().state.value
+        val folder = prefs.folderSurfaceStyle.getAdapter().state.value
+        val current = when {
+            enabled && search == "liquid_glass" && folder == "liquid_glass" -> "glass"
+            search == "flat" && folder == "classic" -> "plain"
+            else -> "mixed"
+        }
+        val glassLabel = stringResource(id = R.string.settings_surface_glass)
+        val plainLabel = stringResource(id = R.string.settings_surface_plain)
+        val confirmation = stringResource(id = R.string.settings_surface_confirm)
+        ChoiceCardsPreference(
+            label = stringResource(id = R.string.style),
+            choices = listOf(
+                ChoiceCard("glass", glassLabel, Icons.Rounded.BlurOn),
+                ChoiceCard("plain", plainLabel, Icons.Rounded.CropSquare),
+            ),
+            value = current,
+            onValueChange = { choice ->
+                sheet.show {
+                    PreferenceClickConfirmation(
+                        title = if (choice == "glass") glassLabel else plainLabel,
+                        text = confirmation,
+                        onDismissRequest = { sheet.hide() },
+                        onConfirm = { applySurfaceStyle(prefs, glass = choice == "glass") },
+                    )
+                }
+            },
         )
     }
 }
