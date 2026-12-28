@@ -1791,4 +1791,6 @@
     <string name="solina_drawer_app_view_label">App view</string>
     <string name="solina_drawer_view_grid">Grid</string>
     <string name="solina_drawer_view_list">List</string>
+    <string name="solina_drawer_background_heading">Background</string>
+    <string name="solina_drawer_cards_heading">Folder &amp; category cards</string>
 </resources>

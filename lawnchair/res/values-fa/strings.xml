@@ -1461,4 +1461,6 @@ Solina Launcher فعالیت‌های شما را زیر نظر نمی‌گیر�
     <string name="solina_drawer_app_view_label">نمای برنامه‌ها</string>
     <string name="solina_drawer_view_grid">شبکه</string>
     <string name="solina_drawer_view_list">فهرست</string>
+    <string name="solina_drawer_background_heading">پس‌زمینه</string>
+    <string name="solina_drawer_cards_heading">کارت پوشه‌ها و دسته‌ها</string>
 </resources>

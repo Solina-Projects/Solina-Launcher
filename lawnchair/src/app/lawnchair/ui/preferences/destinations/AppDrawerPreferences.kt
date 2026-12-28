@@ -41,7 +41,6 @@ import androidx.compose.material.icons.rounded.ViewAgenda
 import androidx.compose.material.icons.rounded.ViewList
 import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material.icons.rounded.Workspaces
-import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -64,6 +63,7 @@ import app.lawnchair.ui.preferences.components.colorpreference.ColorPreference
 import app.lawnchair.ui.preferences.components.controls.ChoiceCard
 import app.lawnchair.ui.preferences.components.controls.ChoiceCardsPreference
 import app.lawnchair.ui.preferences.components.controls.ClickablePreference
+import app.lawnchair.ui.preferences.components.controls.DrawerLookCards
 import app.lawnchair.ui.preferences.components.controls.ListPreference
 import app.lawnchair.ui.preferences.components.controls.ListPreferenceEntry
 import app.lawnchair.ui.preferences.components.controls.SliderPreference
@@ -368,30 +368,12 @@ fun AppDrawerPreferences(
             )
         }
 
-        // 1. Drawer look & background: presets, colors, opacity, background toggles.
+        // Ready-made looks first; the individual settings follow in their own groups.
         val lookPreset = prefs.drawerLookPreset.getAdapter().state.value
-        PreferenceGroup(heading = stringResource(id = R.string.drawer_look_background_heading)) {
-            listOf(
-                Triple(DrawerLook.PRESET_GLASS, R.string.drawer_look_glass, R.string.drawer_look_glass_summary),
-                Triple(DrawerLook.PRESET_MINIMAL, R.string.drawer_look_minimal, R.string.drawer_look_minimal_summary),
-                Triple(DrawerLook.PRESET_COLORFUL, R.string.drawer_look_colorful, R.string.drawer_look_colorful_summary),
-            ).forEach { (id, title, summary) ->
-                val selected = lookPreset == id
-                ClickablePreference(
-                    label = stringResource(id = title),
-                    subtitle = stringResource(id = summary) + if (selected) " \u2713" else "",
-                    confirmationText = stringResource(id = R.string.drawer_look_confirm),
-                    colors = ListItemDefaults.segmentedColors(
-                        containerColor = if (selected) {
-                            MaterialTheme.colorScheme.primaryContainer
-                        } else {
-                            MaterialTheme.colorScheme.surfaceContainer
-                        },
-                        disabledContainerColor = MaterialTheme.colorScheme.surfaceContainer,
-                    ),
-                    onClick = { DrawerLook.applyPreset(prefs, id) },
-                )
-            }
+        PreferenceGroup(heading = stringResource(id = R.string.drawer_look_heading)) {
+            DrawerLookCards(selected = lookPreset, onApply = { DrawerLook.applyPreset(prefs, it) })
+        }
+        PreferenceGroup(heading = stringResource(id = R.string.solina_drawer_background_heading)) {
             ColorPreference(preference = prefs2.appDrawerBackgroundColor)
             SliderPreference(
                 label = stringResource(id = R.string.background_opacity),
@@ -400,15 +382,20 @@ fun AppDrawerPreferences(
                 valueRange = 0f..1f,
                 showAsPercentage = true,
             )
-            ColorPreference(preference = prefs2.workProfileTabBackgroundColor)
-            SwitchPreference(
-                label = stringResource(id = R.string.work_profile_tab_container_background_label),
-                adapter = prefs2.workProfileTabContainerBackground.getAdapter(),
-            )
             SwitchPreference(
                 label = stringResource(id = R.string.pref_all_apps_search_bar_background),
                 adapter = prefs2.appDrawerSearchBarBackground.getAdapter(),
             )
+            val tabBackgroundAdapter = prefs2.workProfileTabContainerBackground.getAdapter()
+            SwitchPreference(
+                label = stringResource(id = R.string.work_profile_tab_container_background_label),
+                adapter = tabBackgroundAdapter,
+            )
+            ExpandAndShrink(visible = tabBackgroundAdapter.state.value) {
+                ColorPreference(preference = prefs2.workProfileTabBackgroundColor)
+            }
+        }
+        PreferenceGroup(heading = stringResource(id = R.string.solina_drawer_cards_heading)) {
             val cardStyleAdapter = prefs.drawerCaddyCardStyle.getAdapter()
             ListPreference(
                 adapter = cardStyleAdapter,
