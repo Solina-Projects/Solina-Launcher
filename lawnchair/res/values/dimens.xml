@@ -32,8 +32,7 @@
     <dimen name="edit_mode_page_strip_height">64dp</dimen>
     <dimen name="edit_mode_page_strip_height_classic">88dp</dimen>
     <!-- Select page / Deselect all row above the page strip: 48dp buttons + 8dp gap. -->
-    <dimen name="edit_mode_page_actions_height">56dp</dimen>
-    <dimen name="edit_tools_height">78dp</dimen>
+    <dimen name="edit_mode_page_actions_height">80dp</dimen>
     <dimen name="edit_selection_height">60dp</dimen>
     <dimen name="edit_mode_workspace_bottom_gap">8dp</dimen>
     <dimen name="edit_mode_page_strip_tip_margin">8dp</dimen>

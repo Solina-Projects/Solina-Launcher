@@ -91,10 +91,10 @@ public class MultiSelectController {
     private LinearLayout mActionBar;
     private TextView mCountLabel;
     private ImageButton mMore;
-    private LinearLayout mTools;
+    private String mRowKey;
     private LinearLayout mPageActions;
     private TextView mSelectPageButton;
-    private TextView mClearButton;
+    private ImageButton mClearButton;
     private Dialog mSheet;
     private int mLastCount = -1;
 
@@ -477,10 +477,12 @@ public class MultiSelectController {
         mActionBar.setBackground(surface);
         mActionBar.setElevation(dp(6));
         mActionBar.setVisibility(View.GONE);
-        // Solina: settings button opens launcher settings directly; the options
-        // menu is redundant here (the tools cards below already cover it).
-        action(R.drawable.ic_selection_settings, R.string.settings_button_text, ink,
-                0x147F80FF, () -> OptionsPopupView.startSettings(mActionBar));
+        mClearButton = action(R.drawable.ic_remove_no_shadow, R.string.solina_clear_selection, ink,
+                0x147F80FF, () -> {
+                    if (!canAct()) return;
+                    clearSelection();
+                    updateActionBar();
+                });
         mCountLabel = new TextView(mLauncher);
         mCountLabel.setTextColor(ink);
         mCountLabel.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
@@ -490,12 +492,6 @@ public class MultiSelectController {
         mCountLabel.setEllipsize(TextUtils.TruncateAt.END);
         mCountLabel.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
         mCountLabel.setPadding(dp(10), dp(5), dp(10), dp(5));
-        GradientDrawable countPill = new GradientDrawable(
-                GradientDrawable.Orientation.LEFT_RIGHT,
-                night ? new int[]{0xFF39304F, 0xFF193D3A}
-                        : new int[]{0xFFF0EAFF, 0xFFD8F6F0});
-        countPill.setCornerRadius(dp(20));
-        mCountLabel.setBackground(countPill);
         LinearLayout.LayoutParams countLp = new LinearLayout.LayoutParams(
                 0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
         countLp.setMargins(dp(6), 0, dp(6), 0);
@@ -510,94 +506,96 @@ public class MultiSelectController {
         params.gravity = Gravity.TOP | Gravity.CENTER_HORIZONTAL;
         params.setMargins(dp(16), dp(8), dp(16), 0);
         mLauncher.getDragLayer().addView(mActionBar, params);
+        // One thumb-reachable row above the page strip; its tiles follow the selection.
         mPageActions = new LinearLayout(mLauncher);
         mPageActions.setGravity(Gravity.CENTER);
         mPageActions.setVisibility(View.GONE);
-        mSelectPageButton = pageButton(R.string.solina_select_page, ink,
-                night ? 0xFF193D3A : 0xFFD8F6F0, () -> {
-                    if (!canAct()) return;
-                    Workspace<?> workspace = mLauncher.getWorkspace();
-                    for (int id : workspace.getCurrentPageScreenIds()) {
-                        CellLayout page = workspace.getScreenWithId(id);
-                        if (page == null) continue;
-                        ShortcutAndWidgetContainer children = page.getShortcutsAndWidgets();
-                        List<ItemInfo> items = new ArrayList<>();
-                        for (int i = 0; i < children.getChildCount(); i++) {
-                            if (children.getChildAt(i).getTag() instanceof ItemInfo item
-                                    && isSelectable(item)) {
-                                items.add(item);
-                            }
-                        }
-                        items.sort(Comparator.comparingInt((ItemInfo item) -> item.cellY)
-                                .thenComparingInt(item -> item.cellX));
-                        for (ItemInfo item : items) mSelection.select(item.id);
-                    }
-                    refreshBadges();
-                    updateActionBar();
-                });
-        mClearButton = pageButton(R.string.solina_clear_selection, ink,
-                night ? 0xFF39304F : 0xFFF0EAFF, () -> {
-                    if (!canAct()) return;
-                    clearSelection();
-                    updateActionBar();
-                });
-        // Two equal halves in their own row directly above the page strip, so
-        // the strip keeps the full width and chips never clip under the buttons.
+        mRowKey = null;
         DragLayer.LayoutParams bottom = new DragLayer.LayoutParams(
-                DragLayer.LayoutParams.MATCH_PARENT, dp(48));
+                DragLayer.LayoutParams.MATCH_PARENT,
+                mLauncher.getResources()
+                        .getDimensionPixelSize(R.dimen.edit_mode_page_actions_height));
         bottom.gravity = Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL;
-        bottom.setMarginStart(dp(12));
-        bottom.setMarginEnd(dp(12));
-        int stripHeight = mLauncher.getResources()
+        bottom.setMarginStart(dp(8));
+        bottom.setMarginEnd(dp(8));
+        bottom.bottomMargin = mLauncher.getResources()
                 .getDimensionPixelSize(R.dimen.edit_mode_page_strip_height);
-        int bottomGap = mLauncher.getResources()
-                .getDimensionPixelSize(R.dimen.edit_mode_workspace_bottom_gap);
-        bottom.bottomMargin = stripHeight + bottomGap;
         mLauncher.getDragLayer().addView(mPageActions, bottom);
-        int toolsHeight = mLauncher.getResources().getDimensionPixelSize(R.dimen.edit_tools_height);
-        if (toolsHeight > 0) {
-            mTools = new LinearLayout(mLauncher);
-            mTools.setGravity(Gravity.CENTER);
-            mTools.setVisibility(View.GONE);
-            tile(mTools, R.drawable.ic_wallpaper, R.string.wallpapers, 0,
-                    () -> OptionsPopupView.startWallpaperPicker(mActionBar));
-            tile(mTools, R.drawable.ic_widget, R.string.widget_button_text, 1, () -> {
-                done();
-                mLauncher.openWidgetPicker();
-            });
-            tile(mTools, R.drawable.ic_home_screen, R.string.settings_button_text, 2,
-                    () -> OptionsPopupView.startSettings(mActionBar));
-            DragLayer.LayoutParams layout = new DragLayer.LayoutParams(
-                    DragLayer.LayoutParams.MATCH_PARENT, toolsHeight);
-            layout.gravity = Gravity.TOP | Gravity.CENTER_HORIZONTAL;
-            layout.setMargins(dp(12), height + dp(12), dp(12), 0);
-            mLauncher.getDragLayer().addView(mTools, layout);
+    }
+
+    /** Idle: home screen tools. With a selection: what can be done with it. */
+    private void updateToolRow(int count) {
+        List<SelectedItem> selection = count > 0 ? resolveSelected() : new ArrayList<>();
+        boolean folderOk = !selection.isEmpty() && allFolderAcceptable(selection);
+        String key = count == 0 ? "tools" : "selection" + folderOk + (count > 1);
+        if (!key.equals(mRowKey)) {
+            mRowKey = key;
+            mPageActions.removeAllViews();
+            mSelectPageButton = null;
+            if (count == 0) {
+                tile(mPageActions, R.drawable.ic_wallpaper, R.string.wallpapers, 0,
+                        () -> OptionsPopupView.startWallpaperPicker(mActionBar));
+                tile(mPageActions, R.drawable.ic_widget, R.string.widget_button_text, 1, () -> {
+                    done();
+                    mLauncher.openWidgetPicker();
+                });
+                mSelectPageButton = tile(mPageActions, R.drawable.ic_tick,
+                        R.string.solina_select_page, 2, this::selectPage);
+                tile(mPageActions, R.drawable.ic_setting, R.string.settings_button_text, 0,
+                        () -> OptionsPopupView.startSettings(mActionBar));
+            } else {
+                mSelectPageButton = tile(mPageActions, R.drawable.ic_tick,
+                        R.string.solina_select_page, 2, this::selectPage);
+                if (folderOk && count > 1) {
+                    selectionTile(R.drawable.ic_apps, R.string.multi_select_group, 0,
+                            this::groupSelected);
+                }
+                if (folderOk) {
+                    selectionTile(R.drawable.ic_folder, R.string.multi_select_add_to_folder, 1,
+                            this::showAddToFolderPicker);
+                }
+                selectionTile(R.drawable.ic_home_pin, R.string.multi_select_move_to_screen, 2,
+                        this::showMoveToScreenPicker);
+                selectionTile(R.drawable.ic_remove_no_shadow, R.string.multi_select_remove, 3,
+                        this::removeSelected);
+            }
+            if (mPageActions.getVisibility() == View.VISIBLE) {
+                for (int i = 0; i < mPageActions.getChildCount(); i++) {
+                    appear(mPageActions.getChildAt(i), i);
+                }
+            }
+        }
+        if (mSelectPageButton != null) {
+            updatePageButtonState(mSelectPageButton, hasUnselectedSelectableOnCurrentPage());
         }
     }
 
-    private TextView pageButton(int label, int ink, int fill, Runnable action) {
-        TextView button = new TextView(mLauncher);
-        button.setGravity(Gravity.CENTER);
-        button.setText(label);
-        button.setTextColor(ink);
-        button.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
-        button.setTypeface(android.graphics.Typeface.create("sans-serif-medium", 0));
-        button.setSingleLine();
-        button.setEllipsize(TextUtils.TruncateAt.END);
-        button.setPadding(dp(12), 0, dp(12), 0);
-        button.setElevation(dp(3));
-        GradientDrawable pill = new GradientDrawable();
-        pill.setColor(fill);
-        pill.setCornerRadius(dp(24));
-        pill.setStroke(dp(1), 0x60FFFFFF);
-        button.setBackground(new android.graphics.drawable.RippleDrawable(
-                android.content.res.ColorStateList.valueOf(0x337F80FF), pill, null));
-        button.setOnClickListener(v -> action.run());
-        pressFeedback(button);
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, -1, 1);
-        lp.setMargins(dp(3), 0, dp(3), 0);
-        mPageActions.addView(button, lp);
-        return button;
+    private void selectionTile(int icon, int title, int tone, Runnable action) {
+        tile(mPageActions, icon, title, tone, () -> {
+            if (canAct()) action.run();
+        });
+    }
+
+    private void selectPage() {
+        if (!canAct()) return;
+        Workspace<?> workspace = mLauncher.getWorkspace();
+        for (int id : workspace.getCurrentPageScreenIds()) {
+            CellLayout page = workspace.getScreenWithId(id);
+            if (page == null) continue;
+            ShortcutAndWidgetContainer children = page.getShortcutsAndWidgets();
+            List<ItemInfo> items = new ArrayList<>();
+            for (int i = 0; i < children.getChildCount(); i++) {
+                if (children.getChildAt(i).getTag() instanceof ItemInfo item
+                        && isSelectable(item)) {
+                    items.add(item);
+                }
+            }
+            items.sort(Comparator.comparingInt((ItemInfo item) -> item.cellY)
+                    .thenComparingInt(item -> item.cellX));
+            for (ItemInfo item : items) mSelection.select(item.id);
+        }
+        refreshBadges();
+        updateActionBar();
     }
 
     private void setPageActionsVisible(boolean visible) {
@@ -633,7 +631,6 @@ public class MultiSelectController {
             if (mActionBar != null) {
                 setPageActionsVisible(false);
                 disappear(mActionBar);
-                if (mTools != null) disappear(mTools);
             }
             return;
         }
@@ -645,38 +642,14 @@ public class MultiSelectController {
             if (mLastCount >= 0 && mActionBar.getVisibility() == View.VISIBLE) popCount();
             mLastCount = count;
         }
-        if (count == 0) {
-            mMore.animate().cancel();
-            mMore.setVisibility(View.GONE);
-        } else if (mMore.getVisibility() != View.VISIBLE) {
-            mMore.setVisibility(View.VISIBLE);
-            if (motionEnabled()) {
-                mMore.setAlpha(0f);
-                mMore.setScaleX(0.55f);
-                mMore.setScaleY(0.55f);
-                mMore.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(240)
-                        .setInterpolator(new android.view.animation.OvershootInterpolator(1.6f))
-                        .start();
-            }
-        }
-        updatePageButtonState(mClearButton, count > 0);
-        updatePageButtonState(mSelectPageButton, hasUnselectedSelectableOnCurrentPage());
+        mClearButton.setVisibility(count > 0 ? View.VISIBLE : View.GONE);
+        // The overflow sheet only adds something for a single item (its shortcuts).
+        mMore.setVisibility(count == 1 ? View.VISIBLE : View.GONE);
+        updateToolRow(count);
         if (mActionBar.getVisibility() != View.VISIBLE) {
             mActionBar.animate().cancel();
             mActionBar.setClickable(true);
             setPageActionsVisible(true);
-            if (mTools != null) {
-                mTools.animate().cancel();
-                mTools.setAlpha(1f);
-                mTools.setTranslationY(0f);
-                mTools.setScaleX(1f);
-                mTools.setScaleY(1f);
-                mTools.setVisibility(View.VISIBLE);
-                mTools.bringToFront();
-                for (int i = 0; i < mTools.getChildCount(); i++) {
-                    appear(mTools.getChildAt(i), i);
-                }
-            }
             mActionBar.setVisibility(View.VISIBLE);
             if (motionEnabled()) {
                 mActionBar.setAlpha(0f);
@@ -842,7 +815,7 @@ public class MultiSelectController {
                 .setInterpolator(new android.view.animation.OvershootInterpolator(1.25f)).start();
     }
 
-    private void tile(LinearLayout row, int icon, int title, int tone, Runnable action) {
+    private TextView tile(LinearLayout row, int icon, int title, int tone, Runnable action) {
         boolean night = (mLauncher.getResources().getConfiguration().uiMode
                 & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
         int[] light = {0xFFF0EAFF, 0xFFD8F6F0, 0xFFE4EDFF, 0xFFFFE6E9};
@@ -853,7 +826,7 @@ public class MultiSelectController {
         button.setGravity(Gravity.CENTER);
         button.setText(title);
         button.setTextColor(ink);
-        button.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
+        button.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
         button.setTypeface(android.graphics.Typeface.create("sans-serif-medium", 0));
         button.setMaxLines(2);
         button.setEllipsize(TextUtils.TruncateAt.END);
@@ -875,8 +848,9 @@ public class MultiSelectController {
         pressFeedback(button);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0,
                 LinearLayout.LayoutParams.MATCH_PARENT, 1);
-        lp.setMargins(dp(4), dp(4), dp(4), dp(4));
+        lp.setMargins(dp(3), dp(3), dp(3), dp(3));
         row.addView(button, lp);
+        return button;
     }
 
     private void showActions() {

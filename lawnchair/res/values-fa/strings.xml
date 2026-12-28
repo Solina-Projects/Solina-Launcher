@@ -612,7 +612,7 @@
     <string name="move_page_left">انتقال صفحه به چپ</string>
     <string name="move_page_right">انتقال صفحه به راست</string>
     <string name="page_order_updated">ترتیب صفحات به‌روزرسانی شد</string>
-    <string name="edit_mode_page_strip_default">پیش‌فرض</string>
+    <string name="edit_mode_page_strip_default">صفحه اصلی</string>
     <string name="edit_mode_page_strip_page">صفحه %1$d</string>
     <string name="edit_mode_page_strip_set_home">تنظیم به‌عنوان صفحه اصلی</string>
     <string name="edit_mode_page_strip_home_selected">صفحه اصلی پیش‌فرض</string>

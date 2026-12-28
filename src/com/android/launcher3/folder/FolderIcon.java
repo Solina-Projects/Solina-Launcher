@@ -1347,20 +1347,20 @@ public class FolderIcon extends FrameLayout implements FloatingIconViewCompanion
         }
         gripGlass.setBounds(gripBounds);
         gripGlass.draw(canvas);
-        float x = Math.min(getWidth() - 13 * d, gripBounds.right - 5 * d);
-        float y = Math.min(getHeight() - 13 * d, gripBounds.bottom - 5 * d);
+        float x = Math.min(getWidth() - 10 * d, gripBounds.right - 4 * d);
+        float y = Math.min(getHeight() - 10 * d, gripBounds.bottom - 4 * d);
         gripPaint.setStyle(Paint.Style.FILL);
         gripPaint.setColor(0xF32F455A);
-        canvas.drawCircle(x, y, 12 * d, gripPaint);
+        canvas.drawCircle(x, y, 9 * d, gripPaint);
         gripPaint.setStyle(Paint.Style.STROKE);
         gripPaint.setStrokeWidth(1.5f * d);
         gripPaint.setColor(0xEEFFFFFF);
-        canvas.drawCircle(x, y, 12 * d, gripPaint);
+        canvas.drawCircle(x, y, 9 * d, gripPaint);
         gripPaint.setStrokeCap(Paint.Cap.ROUND);
         gripPaint.setStrokeWidth(2.2f * d);
-        canvas.drawLine(x - 5*d, y + 4*d, x + 4*d, y + 4*d, gripPaint);
-        canvas.drawLine(x + 4*d, y + 4*d, x + 4*d, y - 5*d, gripPaint);
-        canvas.drawLine(x - 4*d, y - 4*d, x + 3*d, y + 3*d, gripPaint);
+        canvas.drawLine(x - 3.5f*d, y + 3*d, x + 3*d, y + 3*d, gripPaint);
+        canvas.drawLine(x + 3*d, y + 3*d, x + 3*d, y - 3.5f*d, gripPaint);
+        canvas.drawLine(x - 3*d, y - 3*d, x + 3*d, y + 3*d, gripPaint);
     }
 
     private boolean handleGrip(MotionEvent event) {
