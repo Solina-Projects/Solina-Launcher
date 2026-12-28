@@ -32,6 +32,13 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Animation
 import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.Block
+import androidx.compose.material.icons.rounded.FilterList
+import androidx.compose.material.icons.rounded.Folder
+import androidx.compose.material.icons.rounded.GridView
+import androidx.compose.material.icons.rounded.Tab
+import androidx.compose.material.icons.rounded.ViewAgenda
+import androidx.compose.material.icons.rounded.ViewList
 import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material.icons.rounded.Workspaces
 import androidx.compose.material3.ListItemDefaults
@@ -54,6 +61,8 @@ import app.lawnchair.ui.preferences.components.AppDrawerHapticFeedbackPreference
 import app.lawnchair.ui.preferences.components.DrawerLivePreview
 import app.lawnchair.ui.preferences.components.NavigationActionPreference
 import app.lawnchair.ui.preferences.components.colorpreference.ColorPreference
+import app.lawnchair.ui.preferences.components.controls.ChoiceCard
+import app.lawnchair.ui.preferences.components.controls.ChoiceCardsPreference
 import app.lawnchair.ui.preferences.components.controls.ClickablePreference
 import app.lawnchair.ui.preferences.components.controls.ListPreference
 import app.lawnchair.ui.preferences.components.controls.ListPreferenceEntry
@@ -88,13 +97,6 @@ fun AppDrawerPreferences(
     val resources = context.resources
 
     val isFoldable = InvariantDeviceProfile.deviceType == InvariantDeviceProfile.TYPE_MULTI_DISPLAY
-
-    val caddyDisplayModeEntries = remember {
-        listOf(
-            ListPreferenceEntry("folders") { stringResource(R.string.drawer_caddy_mode_folders) },
-            ListPreferenceEntry("expanded_sections") { stringResource(R.string.drawer_caddy_mode_sections) },
-        )
-    }
 
     val categoryBarStyleEntries = remember {
         listOf(
@@ -165,25 +167,30 @@ fun AppDrawerPreferences(
                 AppDrawerFolderPreferenceItem()
             }
             ExpandAndShrink(visible = !drawerListAdapter.state.value) {
-                ListPreference(
-                    adapter = prefs.drawerCaddyDisplayMode.getAdapter(),
-                    entries = caddyDisplayModeEntries,
+                val caddyModeAdapter = prefs.drawerCaddyDisplayMode.getAdapter()
+                ChoiceCardsPreference(
                     label = stringResource(R.string.drawer_caddy_display_mode_label),
+                    choices = listOf(
+                        ChoiceCard("folders", stringResource(R.string.drawer_caddy_mode_folders), Icons.Rounded.Folder),
+                        ChoiceCard("expanded_sections", stringResource(R.string.drawer_caddy_mode_sections), Icons.Rounded.ViewAgenda),
+                    ),
+                    value = caddyModeAdapter.state.value,
+                    onValueChange = caddyModeAdapter::onChange,
                 )
             }
-            SwitchPreference(
-                // Row rendering is one dimension of the canonical layout
-                // value; toggling it preserves classic/caddy grouping.
-                adapter = rememberTransformAdapter(
-                    adapter = drawerLayoutModeAdapter,
-                    transformGet = { it.endsWith("list") },
-                    transformSet = { list ->
-                        val grouping = drawerLayoutModeAdapter.state.value.substringBefore("_")
-                        grouping + "_" + if (list) "list" else "grid"
-                    },
+            // Row rendering is one dimension of the canonical layout
+            // value; changing it preserves classic/caddy grouping.
+            ChoiceCardsPreference(
+                label = stringResource(id = R.string.solina_drawer_app_view_label),
+                choices = listOf(
+                    ChoiceCard("grid", stringResource(R.string.solina_drawer_view_grid), Icons.Rounded.GridView),
+                    ChoiceCard("list", stringResource(R.string.solina_drawer_view_list), Icons.Rounded.ViewList),
                 ),
-                label = stringResource(id = R.string.drawer_list_mode_label),
-                description = stringResource(id = R.string.drawer_list_mode_summary),
+                value = if (drawerLayoutModeAdapter.state.value.endsWith("list")) "list" else "grid",
+                onValueChange = { view ->
+                    val grouping = drawerLayoutModeAdapter.state.value.substringBefore("_")
+                    drawerLayoutModeAdapter.onChange(grouping + "_" + view)
+                },
             )
             val drawerColumnsAdapter = prefs2.drawerColumns.getAdapter()
             val drawerColumnsUnfoldedAdapter = prefs2.drawerColumnsUnfolded.getAdapter()
@@ -278,14 +285,15 @@ fun AppDrawerPreferences(
         )
         val barMode = drawerBarModeAdapter.state.value
         PreferenceGroup(heading = stringResource(id = R.string.solina_drawer_bar_heading)) {
-            ListPreference(
-                adapter = drawerBarChoiceAdapter,
-                entries = listOf(
-                    ListPreferenceEntry("none") { stringResource(R.string.solina_drawer_bar_none) },
-                    ListPreferenceEntry("tabs") { stringResource(R.string.drawer_tabs_label) },
-                    ListPreferenceEntry("category") { stringResource(R.string.drawer_show_category_bar_label) },
-                ),
+            ChoiceCardsPreference(
                 label = stringResource(id = R.string.solina_drawer_bar_type_label),
+                choices = listOf(
+                    ChoiceCard("none", stringResource(R.string.solina_drawer_bar_none), Icons.Rounded.Block),
+                    ChoiceCard("tabs", stringResource(R.string.drawer_tabs_label), Icons.Rounded.Tab),
+                    ChoiceCard("category", stringResource(R.string.drawer_show_category_bar_label), Icons.Rounded.FilterList),
+                ),
+                value = barMode,
+                onValueChange = drawerBarChoiceAdapter::onChange,
             )
             ExpandAndShrink(visible = barMode == "tabs") {
                 DividerColumn {

@@ -1788,4 +1788,7 @@
     <string name="solina_drawer_bar_type_label">Bar type</string>
     <string name="solina_drawer_bar_none">Off (one list)</string>
     <string name="solina_drawer_apps_heading">Apps</string>
+    <string name="solina_drawer_app_view_label">App view</string>
+    <string name="solina_drawer_view_grid">Grid</string>
+    <string name="solina_drawer_view_list">List</string>
 </resources>

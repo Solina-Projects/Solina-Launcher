@@ -22,7 +22,11 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.Block
+import androidx.compose.material.icons.rounded.DynamicFeed
 import androidx.compose.material.icons.rounded.GridView
+import androidx.compose.material.icons.rounded.History
+import androidx.compose.material.icons.rounded.Public
 import androidx.compose.material.icons.rounded.Today
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -51,6 +55,8 @@ import app.lawnchair.ui.preferences.components.HomeLayoutSettings
 import app.lawnchair.ui.preferences.components.HomeLivePreview
 import app.lawnchair.ui.preferences.components.NavigationActionPreference
 import app.lawnchair.ui.preferences.components.colorpreference.ColorPreference
+import app.lawnchair.ui.preferences.components.controls.ChoiceCard
+import app.lawnchair.ui.preferences.components.controls.ChoiceCardsPreference
 import app.lawnchair.ui.preferences.components.controls.ClickablePreference
 import app.lawnchair.ui.preferences.components.controls.ListPreference
 import app.lawnchair.ui.preferences.components.controls.ListPreferenceEntry
@@ -513,17 +519,14 @@ fun HomeScreenTextColorPreference(
 
 @Composable
 private fun HomeStylePreference(classicAdapter: PreferenceAdapter<Boolean>) {
-    val entries = remember {
-        listOf(
-            ListPreferenceEntry("current") { stringResource(R.string.home_style_current) },
-            ListPreferenceEntry("classic") { stringResource(R.string.home_style_classic) },
-        )
-    }
-    ListPreference(
-        entries = entries,
-        value = if (classicAdapter.state.value) "classic" else "current",
-        onValueChange = { classicAdapter.onChange(it == "classic") },
+    ChoiceCardsPreference(
         label = stringResource(id = R.string.home_style_label),
+        choices = listOf(
+            ChoiceCard(false, stringResource(R.string.home_style_current), Icons.Rounded.AutoAwesome),
+            ChoiceCard(true, stringResource(R.string.home_style_classic), Icons.Rounded.History),
+        ),
+        value = classicAdapter.state.value,
+        onValueChange = classicAdapter::onChange,
     )
 }
 
@@ -539,22 +542,20 @@ private fun FeedSourcePreference(
         systemFeedAvailable && systemFeedAdapter.state.value -> "system"
         else -> "off"
     }
-    val entries = remember(systemFeedAvailable) {
-        listOfNotNull(
-            ListPreferenceEntry("off") { stringResource(R.string.feed_source_off) },
-            ListPreferenceEntry("system") { stringResource(R.string.feed_source_system) }
-                .takeIf { systemFeedAvailable },
-            ListPreferenceEntry("solina") { stringResource(R.string.solina_feed_enable) },
-        )
-    }
-    ListPreference(
-        entries = entries,
+    val choices = listOfNotNull(
+        ChoiceCard("off", stringResource(R.string.feed_source_off), Icons.Rounded.Block),
+        ChoiceCard("system", stringResource(R.string.feed_source_system), Icons.Rounded.Public)
+            .takeIf { systemFeedAvailable },
+        ChoiceCard("solina", stringResource(R.string.solina_feed_enable), Icons.Rounded.DynamicFeed),
+    )
+    ChoiceCardsPreference(
+        label = stringResource(id = R.string.minus_one),
+        choices = choices,
         value = current,
         onValueChange = { choice ->
             solinaFeedAdapter.onChange(choice == "solina")
             systemFeedAdapter.onChange(choice == "system")
         },
-        label = stringResource(id = R.string.minus_one),
         modifier = modifier,
     )
 }

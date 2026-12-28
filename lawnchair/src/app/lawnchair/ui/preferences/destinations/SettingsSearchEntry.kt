@@ -107,7 +107,7 @@ private val settingsSearchIndex = listOf(
     SettingsSearchEntry(R.string.drawer_look_glass, AppDrawer, R.string.app_drawer_label),
     SettingsSearchEntry(R.string.drawer_look_minimal, AppDrawer, R.string.app_drawer_label),
     SettingsSearchEntry(R.string.drawer_look_colorful, AppDrawer, R.string.app_drawer_label),
-    SettingsSearchEntry(R.string.drawer_list_mode_label, AppDrawer, R.string.app_drawer_label),
+    SettingsSearchEntry(R.string.solina_drawer_app_view_label, AppDrawer, R.string.app_drawer_label),
     SettingsSearchEntry(R.string.drawer_auto_hide_search_label, AppDrawer, R.string.app_drawer_label),
     SettingsSearchEntry(R.string.drawer_entry_animations_label, AppDrawer, R.string.app_drawer_label),
     SettingsSearchEntry(R.string.drawer_scroller_pop_label, AppDrawer, R.string.app_drawer_label),

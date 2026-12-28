@@ -1458,4 +1458,7 @@ Solina Launcher فعالیت‌های شما را زیر نظر نمی‌گیر�
     <string name="solina_drawer_bar_type_label">نوع نوار</string>
     <string name="solina_drawer_bar_none">خاموش (یک فهرست)</string>
     <string name="solina_drawer_apps_heading">برنامه‌ها</string>
+    <string name="solina_drawer_app_view_label">نمای برنامه‌ها</string>
+    <string name="solina_drawer_view_grid">شبکه</string>
+    <string name="solina_drawer_view_list">فهرست</string>
 </resources>
