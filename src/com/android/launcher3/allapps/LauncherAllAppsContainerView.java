@@ -82,7 +82,10 @@ public class LauncherAllAppsContainerView extends ActivityAllAppsContainerView<L
         if (app.lawnchair.preferences.PreferenceManager.getInstance(getContext())
                 .getCardsPlayerEnabled().get()) {
             mPlayerCardController = new app.lawnchair.cards.PlayerCardController(
-                    getContext(), this::onPlayerChanged);
+                    getContext(), controller -> {
+                        onPlayerChanged(controller);
+                        return kotlin.Unit.INSTANCE;
+                    });
         }
     }
 
