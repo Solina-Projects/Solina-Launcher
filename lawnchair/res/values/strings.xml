@@ -1793,4 +1793,20 @@
     <string name="solina_drawer_view_list">List</string>
     <string name="solina_drawer_background_heading">Background</string>
     <string name="solina_drawer_cards_heading">Folder &amp; category cards</string>
+    <string name="solina_cards_label">Cards</string>
+    <string name="solina_cards_description">Media player in the app drawer</string>
+    <string name="solina_cards_player_label">Media player</string>
+    <string name="solina_cards_player_switch">Show the player card</string>
+    <string name="solina_cards_player_summary">Appears above your apps when music or video starts playing</string>
+    <string name="solina_cards_access_label">Allow notification access</string>
+    <string name="solina_cards_access_summary">Required to see what is playing. Tap to allow.</string>
+    <string name="solina_cards_color_label">Card color</string>
+    <string name="solina_cards_color_surface">Plain</string>
+    <string name="solina_cards_color_accent">Accent</string>
+    <string name="solina_cards_color_dark">Dark</string>
+    <string name="solina_cards_progress_label">Progress bar</string>
+    <string name="solina_cards_progress_wavy">Wavy</string>
+    <string name="solina_cards_progress_line">Straight</string>
+    <string name="solina_cards_progress_none">Hidden</string>
+    <string name="solina_cards_artwork_label">Show cover art</string>
 </resources>

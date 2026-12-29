@@ -21,6 +21,7 @@ import static android.multiuser.Flags.enableMovingContentIntoPrivateSpace;
 
 import static com.android.launcher3.Utilities.ATLEAST_BAKLAVA;
 import static com.android.launcher3.allapps.BaseAllAppsAdapter.VIEW_TYPE_BOTTOM_VIEW_TO_SCROLL_TO;
+import static com.android.launcher3.allapps.BaseAllAppsAdapter.VIEW_TYPE_PLAYER_CARD;
 import static com.android.launcher3.allapps.BaseAllAppsAdapter.VIEW_TYPE_SUGGESTION_FOOTER;
 import static com.android.launcher3.allapps.BaseAllAppsAdapter.VIEW_TYPE_MASK_PRIVATE_SPACE_HEADER;
 import static com.android.launcher3.allapps.SectionDecorationInfo.ROUND_BOTTOM_LEFT;
@@ -293,6 +294,30 @@ public class AlphabeticalAppsList<T extends Context & ActivityContext> implement
         }
     }
 
+    @Nullable private View mPlayerCard;
+
+    /** Shows the media player card above the apps, or removes it when null. */
+    public void setPlayerCard(@Nullable View card) {
+        if (mPlayerCard == card) {
+            return;
+        }
+        mPlayerCard = card;
+        if (mSearchResults.isEmpty()) {
+            updateAdapterItems();
+        }
+    }
+
+    void attachPlayerCard(ViewGroup host) {
+        View card = mPlayerCard;
+        if (card == null || card.getParent() == host) {
+            return;
+        }
+        if (card.getParent() instanceof ViewGroup) {
+            ((ViewGroup) card.getParent()).removeView(card);
+        }
+        host.addView(card);
+    }
+
     /**
      * Sets the suggestion view shown as the last item of this list, or null to remove it.
      * The view is owned by the caller; the adapter only hosts it while the item is bound.
@@ -355,6 +380,10 @@ public class AlphabeticalAppsList<T extends Context & ActivityContext> implement
                 // Top-positioned suggestions are the first item of the list, so they scroll with
                 // the apps exactly like any other row instead of floating in the header.
                 mAdapterItems.add(new AdapterItem(VIEW_TYPE_SUGGESTION_FOOTER));
+                position++;
+            }
+            if (mPlayerCard != null && addApps && mWorkProviderManager == null) {
+                mAdapterItems.add(new AdapterItem(VIEW_TYPE_PLAYER_CARD));
                 position++;
             }
             if (addApps) {

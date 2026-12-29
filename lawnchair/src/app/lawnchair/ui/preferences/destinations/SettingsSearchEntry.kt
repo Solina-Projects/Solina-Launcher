@@ -22,6 +22,7 @@ import androidx.annotation.StringRes
 import app.lawnchair.LawnchairApp
 import app.lawnchair.ui.preferences.navigation.About
 import app.lawnchair.ui.preferences.navigation.AppDrawer
+import app.lawnchair.ui.preferences.navigation.Cards
 import app.lawnchair.ui.preferences.navigation.Dock
 import app.lawnchair.ui.preferences.navigation.Folders
 import app.lawnchair.ui.preferences.navigation.General
@@ -99,6 +100,7 @@ private val settingsSearchIndex = listOf(
     SettingsSearchEntry(R.string.page_indicator_height, Dock, R.string.dock_label),
     SettingsSearchEntry(R.string.drawer_look_heading, AppDrawer, R.string.app_drawer_label),
     SettingsSearchEntry(R.string.background_opacity, AppDrawer, R.string.app_drawer_label),
+    SettingsSearchEntry(R.string.solina_cards_player_label, Cards, R.string.solina_cards_label),
     SettingsSearchEntry(R.string.drawer_remember_tab_label, AppDrawer, R.string.app_drawer_label),
     SettingsSearchEntry(R.string.drawer_new_tab_label, AppDrawer, R.string.app_drawer_label),
     SettingsSearchEntry(R.string.drawer_unused_tab_label, AppDrawer, R.string.app_drawer_label),

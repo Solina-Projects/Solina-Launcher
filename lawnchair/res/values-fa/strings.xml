@@ -1463,4 +1463,20 @@ Solina Launcher فعالیت‌های شما را زیر نظر نمی‌گیر�
     <string name="solina_drawer_view_list">فهرست</string>
     <string name="solina_drawer_background_heading">پس‌زمینه</string>
     <string name="solina_drawer_cards_heading">کارت پوشه‌ها و دسته‌ها</string>
+    <string name="solina_cards_label">کارت‌ها</string>
+    <string name="solina_cards_description">پلیر رسانه در کشوی برنامه‌ها</string>
+    <string name="solina_cards_player_label">پلیر رسانه</string>
+    <string name="solina_cards_player_switch">نمایش کارت پلیر</string>
+    <string name="solina_cards_player_summary">با شروع پخش موسیقی یا ویدیو، بالای برنامه‌ها ظاهر می‌شود</string>
+    <string name="solina_cards_access_label">اجازه دسترسی به اعلان‌ها</string>
+    <string name="solina_cards_access_summary">برای دیدن رسانه در حال پخش لازم است. برای اجازه دادن بزنید.</string>
+    <string name="solina_cards_color_label">رنگ کارت</string>
+    <string name="solina_cards_color_surface">ساده</string>
+    <string name="solina_cards_color_accent">رنگ اصلی</string>
+    <string name="solina_cards_color_dark">تیره</string>
+    <string name="solina_cards_progress_label">نوار پیشرفت</string>
+    <string name="solina_cards_progress_wavy">موج‌دار</string>
+    <string name="solina_cards_progress_line">صاف</string>
+    <string name="solina_cards_progress_none">پنهان</string>
+    <string name="solina_cards_artwork_label">نمایش تصویر جلد</string>
 </resources>

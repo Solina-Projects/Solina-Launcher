@@ -74,6 +74,11 @@ data object AppDrawer : PreferenceRootRoute, PreferenceDeepLink {
     override val deepLink = "$URI/app-drawer"
 }
 
+@Serializable
+data object Cards : PreferenceRootRoute, PreferenceDeepLink {
+    override val deepLink = "$URI/cards"
+}
+
 // technically the search screen, selectedId selects the default tab inside this
 @Serializable
 data class Search(val selectedId: SearchRoute = SearchRoute.DOCK_SEARCH) :

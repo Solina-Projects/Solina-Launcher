@@ -98,7 +98,7 @@ import java.util.Calendar
 import kotlinx.coroutines.delay
 
 /** The small drawing on a category tile, a hint of what the category changes. */
-internal enum class DashboardArt { Palette, HomeGrid, Folders, Dock, Drawer, Search, Motion, Shield, About }
+internal enum class DashboardArt { Palette, HomeGrid, Folders, Dock, Drawer, Cards, Search, Motion, Shield, About }
 
 private const val ENTRANCE_STAGGER_MS = 45L
 
@@ -541,6 +541,17 @@ internal fun DrawScope.drawArt(art: DashboardArt, color: Color) {
                     center = Offset(w - h * 0.15f - column * h * 0.36f, h * (0.15f + row * 0.35f)),
                 )
             }
+        }
+
+        DashboardArt.Cards -> {
+            drawRoundRect(
+                color = soft,
+                topLeft = Offset(w - h * 1.9f, h * 0.08f),
+                size = Size(h * 1.9f, h * 0.84f),
+                cornerRadius = CornerRadius(h * 0.22f),
+            )
+            drawCircle(color, h * 0.2f, Offset(w - h * 0.42f, h * 0.42f))
+            drawLine(color, Offset(w - h * 1.65f, h * 0.7f), Offset(w - h * 0.85f, h * 0.7f), h * 0.08f, StrokeCap.Round)
         }
 
         DashboardArt.Search -> {

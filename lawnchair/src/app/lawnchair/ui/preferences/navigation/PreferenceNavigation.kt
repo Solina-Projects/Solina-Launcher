@@ -29,6 +29,7 @@ import app.lawnchair.ui.preferences.destinations.AppDrawerFoldersPreference
 import app.lawnchair.ui.preferences.destinations.AppDrawerPreferences
 import app.lawnchair.ui.preferences.destinations.AppLockPreferences
 import app.lawnchair.ui.preferences.destinations.BackupAndRestorePreference
+import app.lawnchair.ui.preferences.destinations.CardsPreferences
 import app.lawnchair.ui.preferences.destinations.CustomIconShapePreference
 import app.lawnchair.ui.preferences.destinations.DebugMenuPreferences
 import app.lawnchair.ui.preferences.destinations.DismissedPredictionAppsPreferences
@@ -182,6 +183,9 @@ fun PreferenceNavigation(
         composable<AppDrawer>(
             deepLinks = getDeepLink(AppDrawer),
         ) { SectionTheme(SectionStyle.Drawer) { AppDrawerPreferences() } }
+        composable<Cards>(
+            deepLinks = getDeepLink(Cards),
+        ) { SectionTheme(SectionStyle.Cards) { CardsPreferences() } }
         composable<AppDrawerHiddenApps>(
             deepLinks = getDeepLink(AppDrawerHiddenApps),
         ) { HiddenAppsPreferences() }

@@ -275,6 +275,11 @@ class PreferenceManager @Inject constructor(
     val searchScope = StringPref("pref_searchScope", "all")
     val drawerSortMode = StringPref("pref_drawerSortMode", "alpha", recreate)
     val drawerLockBadge = BoolPref("pref_drawerLockBadge", true, recreate)
+    val cardsPlayerEnabled = BoolPref("pref_cardsPlayerEnabled", false, recreate)
+    val cardsPlayerStyle = StringPref("pref_cardsPlayerStyle", "surface", recreate)
+    val cardsPlayerProgress = StringPref("pref_cardsPlayerProgress", "wavy", recreate)
+    val cardsPlayerArtwork = BoolPref("pref_cardsPlayerArtwork", true, recreate)
+    val cardsPlayerCorner = IntPref("pref_cardsPlayerCorner", 28, recreate)
     val drawerLastTab = StringPref("pref_drawerLastTab", "")
 
     // Solina motion: master switch for the d3motion-inspired animations

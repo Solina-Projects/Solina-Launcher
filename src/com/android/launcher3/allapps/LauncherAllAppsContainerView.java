@@ -79,6 +79,44 @@ public class LauncherAllAppsContainerView extends ActivityAllAppsContainerView<L
         mSuggestionView.setPredictedApps(mLatestSuggestedApps);
         mAH.get(AdapterHolder.MAIN).mAppsList.setSuggestionComponent(
                 mSuggestionView, !isSuggestionPositionBottom());
+        if (app.lawnchair.preferences.PreferenceManager.getInstance(getContext())
+                .getCardsPlayerEnabled().get()) {
+            mPlayerCardController = new app.lawnchair.cards.PlayerCardController(
+                    getContext(), this::onPlayerChanged);
+        }
+    }
+
+    private app.lawnchair.cards.PlayerCardController mPlayerCardController;
+    private app.lawnchair.cards.PlayerCardView mPlayerCard;
+
+    private void onPlayerChanged(android.media.session.MediaController controller) {
+        if (controller != null) {
+            if (mPlayerCard == null) {
+                mPlayerCard = new app.lawnchair.cards.PlayerCardView(getContext());
+            }
+            mPlayerCard.bind(controller);
+        }
+        mAH.get(AdapterHolder.MAIN).mAppsList
+                .setPlayerCard(controller == null ? null : mPlayerCard);
+    }
+
+    @Override
+    protected void onAttachedToWindow() {
+        super.onAttachedToWindow();
+        if (mPlayerCardController != null) mPlayerCardController.refresh();
+    }
+
+    @Override
+    protected void onDetachedFromWindow() {
+        if (mPlayerCardController != null) mPlayerCardController.stop();
+        super.onDetachedFromWindow();
+    }
+
+    @Override
+    public void onWindowFocusChanged(boolean hasWindowFocus) {
+        super.onWindowFocusChanged(hasWindowFocus);
+        // Notification access may have just been granted in system settings.
+        if (hasWindowFocus && mPlayerCardController != null) mPlayerCardController.refresh();
     }
 
     /** Returns the independent suggestion view, or null if not ready. */

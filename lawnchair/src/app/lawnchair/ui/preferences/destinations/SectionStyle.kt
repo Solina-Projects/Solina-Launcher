@@ -59,6 +59,7 @@ internal enum class SectionStyle(
     Home(Color(0xFF26A69A), DashboardArt.HomeGrid, R.drawable.ic_home_screen, R.string.home_screen_label),
     Dock(Color(0xFF7E57C2), DashboardArt.Dock, R.drawable.ic_dock, R.string.dock_label),
     Drawer(Color(0xFF42A5F5), DashboardArt.Drawer, R.drawable.ic_apps, R.string.app_drawer_label),
+    Cards(Color(0xFF26C6DA), DashboardArt.Cards, R.drawable.ic_card_play, R.string.solina_cards_label),
     Search(Color(0xFFEC407A), DashboardArt.Search, R.drawable.ic_search, R.string.search_bar_label),
     Motion(Color(0xFF66BB6A), DashboardArt.Motion, R.drawable.ic_gestures, R.string.settings_motion_label),
     System(Color(0xFFEF5350), DashboardArt.Shield, R.drawable.ic_lock, R.string.settings_system_label),

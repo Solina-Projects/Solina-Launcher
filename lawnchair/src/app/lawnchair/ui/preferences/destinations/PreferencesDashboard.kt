@@ -78,6 +78,7 @@ import app.lawnchair.ui.preferences.navigation.About
 import app.lawnchair.ui.preferences.navigation.AppDrawer
 import app.lawnchair.ui.preferences.navigation.AppLock
 import app.lawnchair.ui.preferences.navigation.BackupAndRestore
+import app.lawnchair.ui.preferences.navigation.Cards
 import app.lawnchair.ui.preferences.navigation.DebugMenu
 import app.lawnchair.ui.preferences.navigation.Dock
 import app.lawnchair.ui.preferences.navigation.ExperimentalFeatures
@@ -171,6 +172,15 @@ fun PreferencesDashboard(
             art = DashboardArt.Drawer,
             accentColor = SectionStyle.Drawer.accent,
             children = listOf(Predictions),
+            visible = !deckLayout.state.value,
+        ),
+        DashboardCategoryItem(
+            label = stringResource(R.string.solina_cards_label),
+            description = stringResource(R.string.solina_cards_description),
+            iconResource = R.drawable.ic_card_play,
+            route = Cards,
+            art = DashboardArt.Cards,
+            accentColor = SectionStyle.Cards.accent,
             visible = !deckLayout.state.value,
         ),
         DashboardCategoryItem(
