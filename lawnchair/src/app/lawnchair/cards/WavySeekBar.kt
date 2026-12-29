@@ -62,7 +62,7 @@ class WavySeekBar(
     }
 
     fun advance() {
-        phase += 0.25f
+        phase += 0.08f
         invalidate()
     }
 
